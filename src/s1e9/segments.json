@@ -1,0 +1,370 @@
+{
+ "code": "S1E9",
+ "duration": 72.83,
+ "speech": [
+  0,
+  72.55
+ ],
+ "noiseDb": -32,
+ "minPause": 0.12,
+ "sentences": [
+  {
+   "n": 1,
+   "text": "Pernah melihat hasil tes HIV bertuliskan \"tidak terdeteksi\"?",
+   "a": 0,
+   "b": 3.66,
+   "pauseAfter": 0.5,
+   "clauses": [
+    {
+     "text": "Pernah melihat hasil tes HIV bertuliskan \"tidak terdeteksi\"?",
+     "a": 0,
+     "b": 3.66,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 2,
+   "text": "Apakah artinya virus sudah hilang?",
+   "a": 4.16,
+   "b": 6.16,
+   "pauseAfter": 0.5,
+   "clauses": [
+    {
+     "text": "Apakah artinya virus sudah hilang?",
+     "a": 4.16,
+     "b": 6.16,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 3,
+   "text": "Bayangkan viral load seperti jumlah mobil di jalan.",
+   "a": 6.66,
+   "b": 10.01,
+   "pauseAfter": 0.35,
+   "clauses": [
+    {
+     "text": "Bayangkan viral load seperti jumlah mobil di jalan.",
+     "a": 6.66,
+     "b": 10.01,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 4,
+   "text": "Semakin banyak virus, semakin ramai.",
+   "a": 10.37,
+   "b": 12.59,
+   "pauseAfter": 0.38,
+   "clauses": [
+    {
+     "text": "Semakin banyak virus,",
+     "a": 10.37,
+     "b": 11.57,
+     "anchored": true
+    },
+    {
+     "text": "semakin ramai.",
+     "a": 11.72,
+     "b": 12.59,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 5,
+   "text": "Semakin sedikit, semakin sepi.",
+   "a": 12.97,
+   "b": 14.95,
+   "pauseAfter": 0.52,
+   "clauses": [
+    {
+     "text": "Semakin sedikit,",
+     "a": 12.97,
+     "b": 13.77,
+     "anchored": true
+    },
+    {
+     "text": "semakin sepi.",
+     "a": 14.11,
+     "b": 14.95,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 6,
+   "text": "Viral load mengukur jumlah salinan HIV per mililiter darah.",
+   "a": 15.47,
+   "b": 19.22,
+   "pauseAfter": 0.41,
+   "clauses": [
+    {
+     "text": "Viral load mengukur jumlah salinan HIV per mililiter darah.",
+     "a": 15.47,
+     "b": 19.22,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 7,
+   "text": "Di atas 1.000, jalan masih ramai.",
+   "a": 19.63,
+   "b": 21.89,
+   "pauseAfter": 0.43,
+   "clauses": [
+    {
+     "text": "Di atas 1.000,",
+     "a": 19.63,
+     "b": 20.57,
+     "anchored": true
+    },
+    {
+     "text": "jalan masih ramai.",
+     "a": 20.75,
+     "b": 21.89,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 8,
+   "text": "Jika terdeteksi tetapi 1.000 atau kurang, jalan mulai sepi.",
+   "a": 22.32,
+   "b": 26.31,
+   "pauseAfter": 0.4,
+   "clauses": [
+    {
+     "text": "Jika terdeteksi tetapi 1.000 atau kurang,",
+     "a": 22.32,
+     "b": 24.91,
+     "anchored": true
+    },
+    {
+     "text": "jalan mulai sepi.",
+     "a": 25.16,
+     "b": 26.31,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 9,
+   "text": "Jika berada di bawah batas kemampuan alat pemeriksaan, jalan terlihat kosong.",
+   "a": 26.72,
+   "b": 31.24,
+   "pauseAfter": 0.42,
+   "clauses": [
+    {
+     "text": "Jika berada di bawah batas kemampuan alat pemeriksaan,",
+     "a": 26.72,
+     "b": 29.67,
+     "anchored": true
+    },
+    {
+     "text": "jalan terlihat kosong.",
+     "a": 29.94,
+     "b": 31.24,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 10,
+   "text": "Inilah yang disebut tidak terdeteksi.",
+   "a": 31.66,
+   "b": 33.93,
+   "pauseAfter": 0.44,
+   "clauses": [
+    {
+     "text": "Inilah yang disebut tidak terdeteksi.",
+     "a": 31.66,
+     "b": 33.93,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 11,
+   "text": "Tapi jalan kosong bukan berarti tak ada mobil.",
+   "a": 34.36,
+   "b": 37.09,
+   "pauseAfter": 0.3,
+   "clauses": [
+    {
+     "text": "Tapi jalan kosong bukan berarti tak ada mobil.",
+     "a": 34.36,
+     "b": 37.09,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 12,
+   "text": "Jumlahnya hanya terlalu sedikit untuk terbaca alat.",
+   "a": 37.39,
+   "b": 40.16,
+   "pauseAfter": 0.53,
+   "clauses": [
+    {
+     "text": "Jumlahnya hanya terlalu sedikit untuk terbaca alat.",
+     "a": 37.39,
+     "b": 40.16,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 13,
+   "text": "ARV membantu menekan replikasi HIV.",
+   "a": 40.69,
+   "b": 43.47,
+   "pauseAfter": 0.41,
+   "clauses": [
+    {
+     "text": "ARV membantu menekan replikasi HIV.",
+     "a": 40.69,
+     "b": 43.47,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 14,
+   "text": "Kebanyakan orang mencapai kondisi ini dalam enam bulan.",
+   "a": 43.88,
+   "b": 46.77,
+   "pauseAfter": 0.36,
+   "clauses": [
+    {
+     "text": "Kebanyakan orang mencapai kondisi ini dalam enam bulan.",
+     "a": 43.88,
+     "b": 46.77,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 15,
+   "text": "Obat tetap harus diminum teratur agar virus tidak kembali meningkat.",
+   "a": 47.12,
+   "b": 50.94,
+   "pauseAfter": 0.42,
+   "clauses": [
+    {
+     "text": "Obat tetap harus diminum teratur agar virus tidak kembali meningkat.",
+     "a": 47.12,
+     "b": 50.94,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 16,
+   "text": "Selama viral load tetap tidak terdeteksi, HIV tidak menular melalui hubungan seksual.",
+   "a": 51.36,
+   "b": 56.73,
+   "pauseAfter": 0.42,
+   "clauses": [
+    {
+     "text": "Selama viral load tetap tidak terdeteksi,",
+     "a": 51.36,
+     "b": 53.66,
+     "anchored": true
+    },
+    {
+     "text": "HIV tidak menular melalui hubungan seksual.",
+     "a": 54.01,
+     "b": 56.73,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 17,
+   "text": "Inilah U=U, Undetectable Equals Untransmittable: tidak terdeteksi sama dengan tidak menularkan.",
+   "a": 57.15,
+   "b": 64.96,
+   "pauseAfter": 0.43,
+   "clauses": [
+    {
+     "text": "Inilah U=U,",
+     "a": 57.15,
+     "b": 58.92,
+     "anchored": true
+    },
+    {
+     "text": "Undetectable Equals Untransmittable:",
+     "a": 59.26,
+     "b": 61.65,
+     "anchored": true
+    },
+    {
+     "text": "tidak terdeteksi sama dengan tidak menularkan.",
+     "a": 62.05,
+     "b": 64.96,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 18,
+   "text": "Jadi, tidak terdeteksi bukan berarti HIV hilang.",
+   "a": 65.39,
+   "b": 68.97,
+   "pauseAfter": 0.33,
+   "clauses": [
+    {
+     "text": "Jadi,",
+     "a": 65.39,
+     "b": 65.95,
+     "anchored": true
+    },
+    {
+     "text": "tidak terdeteksi bukan berarti HIV hilang.",
+     "a": 66.26,
+     "b": 68.97,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 19,
+   "text": "Ini tanda pengobatan bekerja dan harus terus dijaga.",
+   "a": 69.3,
+   "b": 72.55,
+   "pauseAfter": 0,
+   "clauses": [
+    {
+     "text": "Ini tanda pengobatan bekerja dan harus terus dijaga.",
+     "a": 69.3,
+     "b": 72.55,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  }
+ ]
+}

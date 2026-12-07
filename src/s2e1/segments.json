@@ -1,0 +1,314 @@
+{
+ "code": "S2E1",
+ "duration": 67,
+ "speech": [
+  0,
+  66.8
+ ],
+ "noiseDb": -38,
+ "minPause": 0.15,
+ "sentences": [
+  {
+   "n": 1,
+   "text": "Kamu baru saja menerima diagnosis yang mengubah cara pandangmu terhadap hidup.",
+   "a": 0,
+   "b": 4.33,
+   "pauseAfter": 0.6,
+   "clauses": [
+    {
+     "text": "Kamu baru saja menerima diagnosis yang mengubah cara pandangmu terhadap hidup.",
+     "a": 0,
+     "b": 4.33,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 2,
+   "text": "Dokter mengatakan, hasil pemeriksaanmu positif HIV.",
+   "a": 4.93,
+   "b": 8.94,
+   "pauseAfter": 0.54,
+   "clauses": [
+    {
+     "text": "Dokter mengatakan,",
+     "a": 4.93,
+     "b": 5.98,
+     "anchored": true
+    },
+    {
+     "text": "hasil pemeriksaanmu positif HIV.",
+     "a": 6.46,
+     "b": 8.94,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 3,
+   "text": "Pikiranmu mendadak penuh.",
+   "a": 9.48,
+   "b": 10.87,
+   "pauseAfter": 0.49,
+   "clauses": [
+    {
+     "text": "Pikiranmu mendadak penuh.",
+     "a": 9.48,
+     "b": 10.87,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 4,
+   "text": "Bukan hanya soal kesehatanmu, tetapi juga keluarga, teman, dan orang-orang di sekitarmu.",
+   "a": 11.36,
+   "b": 17.01,
+   "pauseAfter": 0.4,
+   "clauses": [
+    {
+     "text": "Bukan hanya soal kesehatanmu,",
+     "a": 11.36,
+     "b": 12.86,
+     "anchored": true
+    },
+    {
+     "text": "tetapi juga keluarga,",
+     "a": 13.13,
+     "b": 14.74,
+     "anchored": true
+    },
+    {
+     "text": "teman,",
+     "a": 14.95,
+     "b": 15.19,
+     "anchored": false
+    },
+    {
+     "text": "dan orang-orang di sekitarmu.",
+     "a": 15.19,
+     "b": 17.01,
+     "anchored": false
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 5,
+   "text": "Bagaimana kalau mereka tahu?",
+   "a": 17.41,
+   "b": 18.75,
+   "pauseAfter": 0.49,
+   "clauses": [
+    {
+     "text": "Bagaimana kalau mereka tahu?",
+     "a": 17.41,
+     "b": 18.75,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 6,
+   "text": "Bagaimana kalau mereka menjauh?",
+   "a": 19.24,
+   "b": 20.9,
+   "pauseAfter": 0.41,
+   "clauses": [
+    {
+     "text": "Bagaimana kalau mereka menjauh?",
+     "a": 19.24,
+     "b": 20.9,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 7,
+   "text": "Kadang, yang paling menakutkan bukan hanya virusnya, tetapi kehilangan penerimaan dari orang lain.",
+   "a": 21.31,
+   "b": 27.43,
+   "pauseAfter": 0.53,
+   "clauses": [
+    {
+     "text": "Kadang,",
+     "a": 21.31,
+     "b": 21.85,
+     "anchored": true
+    },
+    {
+     "text": "yang paling menakutkan bukan hanya virusnya,",
+     "a": 22.22,
+     "b": 24.7,
+     "anchored": true
+    },
+    {
+     "text": "tetapi kehilangan penerimaan dari orang lain.",
+     "a": 25.13,
+     "b": 27.43,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 8,
+   "text": "Padahal, diagnosis HIV bukan akhir kehidupan.",
+   "a": 27.97,
+   "b": 31.45,
+   "pauseAfter": 0.32,
+   "clauses": [
+    {
+     "text": "Padahal,",
+     "a": 27.97,
+     "b": 28.63,
+     "anchored": true
+    },
+    {
+     "text": "diagnosis HIV bukan akhir kehidupan.",
+     "a": 28.81,
+     "b": 31.45,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 9,
+   "text": "Dengan pengobatan antiretroviral atau ARV secara rutin, HIV dapat dikendalikan.",
+   "a": 31.76,
+   "b": 37.52,
+   "pauseAfter": 0.32,
+   "clauses": [
+    {
+     "text": "Dengan pengobatan antiretroviral atau ARV secara rutin,",
+     "a": 31.76,
+     "b": 35.5,
+     "anchored": true
+    },
+    {
+     "text": "HIV dapat dikendalikan.",
+     "a": 35.67,
+     "b": 37.52,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 10,
+   "text": "Jumlah virus dalam darah bisa ditekan hingga tidak terdeteksi.",
+   "a": 37.83,
+   "b": 41.31,
+   "pauseAfter": 0.31,
+   "clauses": [
+    {
+     "text": "Jumlah virus dalam darah bisa ditekan hingga tidak terdeteksi.",
+     "a": 37.83,
+     "b": 41.31,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 11,
+   "text": "Ketika jumlah virus dalam darah berhasil ditekan dan dipertahankan hingga tidak terdeteksi, HIV tidak lagi dapat ditularkan kepada orang lain.",
+   "a": 41.62,
+   "b": 50.12,
+   "pauseAfter": 0.3,
+   "clauses": [
+    {
+     "text": "Ketika jumlah virus dalam darah berhasil ditekan dan dipertahankan hingga tidak terdeteksi,",
+     "a": 41.62,
+     "b": 46.73,
+     "anchored": true
+    },
+    {
+     "text": "HIV tidak lagi dapat ditularkan kepada orang lain.",
+     "a": 46.93,
+     "b": 50.12,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 12,
+   "text": "Kamu tetap bisa bangun pagi, berangkat kerja, dan tertawa di meja makan bersama orang yang kamu sayang.",
+   "a": 50.42,
+   "b": 56.58,
+   "pauseAfter": 0.3,
+   "clauses": [
+    {
+     "text": "Kamu tetap bisa bangun pagi,",
+     "a": 50.42,
+     "b": 52.03,
+     "anchored": false
+    },
+    {
+     "text": "berangkat kerja,",
+     "a": 52.03,
+     "b": 52.99,
+     "anchored": false
+    },
+    {
+     "text": "dan tertawa di meja makan bersama orang yang kamu sayang.",
+     "a": 52.99,
+     "b": 56.58,
+     "anchored": false
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 13,
+   "text": "HIV adalah persoalan kesehatan yang butuh pengobatan, bukan alasan untuk menghakimi orang.",
+   "a": 56.88,
+   "b": 62.6,
+   "pauseAfter": 0.28,
+   "clauses": [
+    {
+     "text": "HIV adalah persoalan kesehatan yang butuh pengobatan,",
+     "a": 56.88,
+     "b": 60.23,
+     "anchored": true
+    },
+    {
+     "text": "bukan alasan untuk menghakimi orang.",
+     "a": 60.56,
+     "b": 62.6,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 14,
+   "text": "Karena yang perlu kita lawan adalah virusnya, bukan manusianya.",
+   "a": 62.88,
+   "b": 66.8,
+   "pauseAfter": 0,
+   "clauses": [
+    {
+     "text": "Karena yang perlu kita lawan adalah virusnya,",
+     "a": 62.88,
+     "b": 65.41,
+     "anchored": true
+    },
+    {
+     "text": "bukan manusianya.",
+     "a": 65.75,
+     "b": 66.8,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  }
+ ]
+}

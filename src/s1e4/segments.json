@@ -1,0 +1,524 @@
+{
+ "code": "S1E4",
+ "duration": 115.64,
+ "speech": [
+  0,
+  115.49
+ ],
+ "noiseDb": -38,
+ "minPause": 0.15,
+ "sentences": [
+  {
+   "n": 1,
+   "text": "HIV tidak punya mesin produksi sendiri.",
+   "a": 0,
+   "b": 2.28,
+   "pauseAfter": 0.44,
+   "clauses": [
+    {
+     "text": "HIV tidak punya mesin produksi sendiri.",
+     "a": 0,
+     "b": 2.28,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 2,
+   "text": "Tapi pada orang yang tidak diobati, tubuhnya bisa memproduksi sekitar sepuluh miliar virus baru.",
+   "a": 2.72,
+   "b": 8.81,
+   "pauseAfter": 0.3,
+   "clauses": [
+    {
+     "text": "Tapi pada orang yang tidak diobati,",
+     "a": 2.72,
+     "b": 4.99,
+     "anchored": true
+    },
+    {
+     "text": "tubuhnya bisa memproduksi sekitar sepuluh miliar virus baru.",
+     "a": 5.24,
+     "b": 8.81,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 3,
+   "text": "Setiap hari.",
+   "a": 9.11,
+   "b": 10.28,
+   "pauseAfter": 0.4,
+   "clauses": [
+    {
+     "text": "Setiap hari.",
+     "a": 9.11,
+     "b": 10.28,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 4,
+   "text": "Bagaimana caranya?",
+   "a": 10.68,
+   "b": 11.61,
+   "pauseAfter": 0.43,
+   "clauses": [
+    {
+     "text": "Bagaimana caranya?",
+     "a": 10.68,
+     "b": 11.61,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 5,
+   "text": "Targetnya sel CD4, pengatur sistem kekebalan tubuh.",
+   "a": 12.04,
+   "b": 15.67,
+   "pauseAfter": 0.32,
+   "clauses": [
+    {
+     "text": "Targetnya sel CD4,",
+     "a": 12.04,
+     "b": 13.61,
+     "anchored": true
+    },
+    {
+     "text": "pengatur sistem kekebalan tubuh.",
+     "a": 13.98,
+     "b": 15.67,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 6,
+   "text": "HIV menempel, masuk, lalu melepaskan materi genetiknya, semacam resep dirinya, berupa RNA.",
+   "a": 15.99,
+   "b": 23.37,
+   "pauseAfter": 0.43,
+   "clauses": [
+    {
+     "text": "HIV menempel,",
+     "a": 15.99,
+     "b": 17.13,
+     "anchored": true
+    },
+    {
+     "text": "masuk,",
+     "a": 17.44,
+     "b": 17.85,
+     "anchored": true
+    },
+    {
+     "text": "lalu melepaskan materi genetiknya,",
+     "a": 18.27,
+     "b": 20.12,
+     "anchored": true
+    },
+    {
+     "text": "semacam resep dirinya,",
+     "a": 20.37,
+     "b": 21.68,
+     "anchored": true
+    },
+    {
+     "text": "berupa RNA.",
+     "a": 21.98,
+     "b": 23.37,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 7,
+   "text": "Masalahnya, sel kita hanya bisa membaca resep berbentuk DNA.",
+   "a": 23.8,
+   "b": 28.12,
+   "pauseAfter": 0.3,
+   "clauses": [
+    {
+     "text": "Masalahnya,",
+     "a": 23.8,
+     "b": 24.56,
+     "anchored": true
+    },
+    {
+     "text": "sel kita hanya bisa membaca resep berbentuk DNA.",
+     "a": 24.76,
+     "b": 28.12,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 8,
+   "text": "Maka HIV membawa enzim reverse transcriptase, semacam mesin fotokopi yang mengubah RNA virus menjadi DNA.",
+   "a": 28.42,
+   "b": 36.26,
+   "pauseAfter": 0.32,
+   "clauses": [
+    {
+     "text": "Maka HIV membawa enzim reverse transcriptase,",
+     "a": 28.42,
+     "b": 31.71,
+     "anchored": true
+    },
+    {
+     "text": "semacam mesin fotokopi yang mengubah RNA virus menjadi DNA.",
+     "a": 31.99,
+     "b": 36.26,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 9,
+   "text": "Lalu enzim integrase menyelipkan DNA virus ke dalam DNA sel kita.",
+   "a": 36.58,
+   "b": 41.09,
+   "pauseAfter": 0.41,
+   "clauses": [
+    {
+     "text": "Lalu enzim integrase menyelipkan DNA virus ke dalam DNA sel kita.",
+     "a": 36.58,
+     "b": 41.09,
+     "anchored": true
+    }
+   ],
+   "flags": [
+    "menyimpang 1.89s dari perkiraan"
+   ]
+  },
+  {
+   "n": 10,
+   "text": "Mulai saat itu, resep virus jadi bagian dari sel itu sendiri.",
+   "a": 41.49,
+   "b": 45.4,
+   "pauseAfter": 0.36,
+   "clauses": [
+    {
+     "text": "Mulai saat itu,",
+     "a": 41.49,
+     "b": 40.14,
+     "anchored": false
+    },
+    {
+     "text": "resep virus jadi bagian dari sel itu sendiri.",
+     "a": 40.14,
+     "b": 45.4,
+     "anchored": false
+    }
+   ],
+   "flags": [
+    "menyimpang 2.04s dari perkiraan"
+   ]
+  },
+  {
+   "n": 11,
+   "text": "Setiap kali sel bekerja, resep virus ikut terbaca, dan sel mulai memproduksi bahan-bahan virus yang lalu keluar sebagai virus baru.",
+   "a": 45.76,
+   "b": 54.01,
+   "pauseAfter": 0.33,
+   "clauses": [
+    {
+     "text": "Setiap kali sel bekerja,",
+     "a": 45.76,
+     "b": 44.86,
+     "anchored": false
+    },
+    {
+     "text": "resep virus ikut terbaca,",
+     "a": 44.86,
+     "b": 47.18,
+     "anchored": false
+    },
+    {
+     "text": "dan sel mulai memproduksi bahan-bahan virus yang lalu keluar sebagai virus baru.",
+     "a": 47.46,
+     "b": 54.01,
+     "anchored": true
+    }
+   ],
+   "flags": [
+    "menyimpang 1.72s dari perkiraan"
+   ]
+  },
+  {
+   "n": 12,
+   "text": "Tapi virus baru ini belum siap.",
+   "a": 54.35,
+   "b": 56.26,
+   "pauseAfter": 0.33,
+   "clauses": [
+    {
+     "text": "Tapi virus baru ini belum siap.",
+     "a": 54.35,
+     "b": 56.26,
+     "anchored": true
+    }
+   ],
+   "flags": [
+    "menyimpang 1.69s dari perkiraan"
+   ]
+  },
+  {
+   "n": 13,
+   "text": "Enzim protease bertindak seperti gunting, memotong bahan virus di titik yang tepat sehingga matang dan siap menginfeksi sel lain.",
+   "a": 56.59,
+   "b": 64.33,
+   "pauseAfter": 0.31,
+   "clauses": [
+    {
+     "text": "Enzim protease bertindak seperti gunting,",
+     "a": 56.59,
+     "b": 58.99,
+     "anchored": true
+    },
+    {
+     "text": "memotong bahan virus di titik yang tepat sehingga matang dan siap menginfeksi sel lain.",
+     "a": 59.22,
+     "b": 64.33,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 14,
+   "text": "Dan ini yang mencengangkan.",
+   "a": 64.64,
+   "b": 66.25,
+   "pauseAfter": 0.33,
+   "clauses": [
+    {
+     "text": "Dan ini yang mencengangkan.",
+     "a": 64.64,
+     "b": 66.25,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 15,
+   "text": "Mesin fotokopi tadi ceroboh.",
+   "a": 66.58,
+   "b": 68.31,
+   "pauseAfter": 0.25,
+   "clauses": [
+    {
+     "text": "Mesin fotokopi tadi ceroboh.",
+     "a": 66.58,
+     "b": 68.31,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 16,
+   "text": "Ia tidak bisa memeriksa salinannya, sehingga kesalahan muncul di sekitar sepertiga sampai satu dari setiap salinan.",
+   "a": 68.57,
+   "b": 75.7,
+   "pauseAfter": 0.29,
+   "clauses": [
+    {
+     "text": "Ia tidak bisa memeriksa salinannya,",
+     "a": 68.57,
+     "b": 70.47,
+     "anchored": true
+    },
+    {
+     "text": "sehingga kesalahan muncul di sekitar sepertiga sampai satu dari setiap salinan.",
+     "a": 70.79,
+     "b": 75.7,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 17,
+   "text": "Banyak virus baru jadi cacat dan tidak berfungsi.",
+   "a": 76,
+   "b": 78.87,
+   "pauseAfter": 0.35,
+   "clauses": [
+    {
+     "text": "Banyak virus baru jadi cacat dan tidak berfungsi.",
+     "a": 76,
+     "b": 78.87,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 18,
+   "text": "Tapi dengan miliaran salinan per hari, selalu ada yang kebetulan lebih tahan obat.",
+   "a": 79.22,
+   "b": 84.25,
+   "pauseAfter": 0.35,
+   "clauses": [
+    {
+     "text": "Tapi dengan miliaran salinan per hari,",
+     "a": 79.22,
+     "b": 81.6,
+     "anchored": true
+    },
+    {
+     "text": "selalu ada yang kebetulan lebih tahan obat.",
+     "a": 81.89,
+     "b": 84.25,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 19,
+   "text": "Mutasinya acak; obatlah yang menyisakan virus tahan itu.",
+   "a": 84.6,
+   "b": 87.97,
+   "pauseAfter": 0.32,
+   "clauses": [
+    {
+     "text": "Mutasinya acak;",
+     "a": 84.6,
+     "b": 85.47,
+     "anchored": true
+    },
+    {
+     "text": "obatlah yang menyisakan virus tahan itu.",
+     "a": 85.81,
+     "b": 87.97,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 20,
+   "text": "Inilah seleksi alam dalam skala mikroskopis.",
+   "a": 88.29,
+   "b": 91.2,
+   "pauseAfter": 0.31,
+   "clauses": [
+    {
+     "text": "Inilah seleksi alam dalam skala mikroskopis.",
+     "a": 88.29,
+     "b": 91.2,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 21,
+   "text": "Itulah sebabnya pengobatan HIV, yang disebut ARV atau antiretroviral, selalu memakai kombinasi beberapa obat yang menyerang tahapan berbeda.",
+   "a": 91.5,
+   "b": 100.85,
+   "pauseAfter": 0.33,
+   "clauses": [
+    {
+     "text": "Itulah sebabnya pengobatan HIV,",
+     "a": 91.5,
+     "b": 93.43,
+     "anchored": false
+    },
+    {
+     "text": "yang disebut ARV atau antiretroviral,",
+     "a": 93.43,
+     "b": 96.62,
+     "anchored": false
+    },
+    {
+     "text": "selalu memakai kombinasi beberapa obat yang menyerang tahapan berbeda.",
+     "a": 96.83,
+     "b": 100.85,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 22,
+   "text": "Satu obat mudah dikalahkan mutasi, beberapa obat sekaligus jauh lebih sulit.",
+   "a": 101.18,
+   "b": 106.14,
+   "pauseAfter": 0.31,
+   "clauses": [
+    {
+     "text": "Satu obat mudah dikalahkan mutasi,",
+     "a": 101.18,
+     "b": 103.35,
+     "anchored": true
+    },
+    {
+     "text": "beberapa obat sekaligus jauh lebih sulit.",
+     "a": 103.66,
+     "b": 106.14,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 23,
+   "text": "HIV memang licik dan cepat berubah.",
+   "a": 106.45,
+   "b": 108.77,
+   "pauseAfter": 0.31,
+   "clauses": [
+    {
+     "text": "HIV memang licik dan cepat berubah.",
+     "a": 106.45,
+     "b": 108.77,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 24,
+   "text": "Tapi begitu cara kerjanya dipahami, titik lemahnya terlihat, dan di situlah ilmu pengetahuan menyerang.",
+   "a": 109.08,
+   "b": 115.49,
+   "pauseAfter": 0,
+   "clauses": [
+    {
+     "text": "Tapi begitu cara kerjanya dipahami,",
+     "a": 109.08,
+     "b": 111.34,
+     "anchored": true
+    },
+    {
+     "text": "titik lemahnya terlihat,",
+     "a": 111.58,
+     "b": 112.79,
+     "anchored": true
+    },
+    {
+     "text": "dan di situlah ilmu pengetahuan menyerang.",
+     "a": 113.09,
+     "b": 115.49,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  }
+ ]
+}
