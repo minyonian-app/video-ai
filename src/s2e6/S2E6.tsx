@@ -5,6 +5,8 @@ import { ez, lerp, win, out3, sine, back, in3 } from '../motion';
 import * as L from '../shared/library';
 import { LIB_COL } from '../shared/library';
 import { FlatVirus, FlatCell, SHAPE_COL } from '../shared/shapes';
+import { Actor } from '../shared/actor';
+import type { ActorRole, Pose, SidePose } from '../shared/actor';
 import { CUES, CLOSE, SCENE_T, T, TE, CL, EP_DUR } from './timeline';
 
 export const S2E6_FRAMES = Math.ceil(EP_DUR * FPS);
@@ -216,39 +218,50 @@ const Arrow2: React.FC<{ x1: number; x2: number; y: number; color?: string; op?:
   );
 const MiniCouple: React.FC<{ x: number; y: number; k: number; ok: number }> = ({ x, y, k, ok }) =>
   k < 0.02 ? null : (
-    <g opacity={k} transform={`translate(${x} ${y}) scale(${k})`}>
-      <L.Person cx={-26} cy={0} s={0.38} color={ok > 0.5 ? '#72E3D3' : '#EAF2FB'} />
-      <L.Person cx={26} cy={0} s={0.38} color={ok > 0.5 ? '#72E3D3' : '#B9C3D0'} />
+    <g opacity={k}>
+      <circle cx={x} cy={y} r={58 * k} fill="#72E3D3" opacity={0.3 * ok} />
+      <Fr x={x - 24} gy={y + 52} s={0.145 * k} role="blue" />
+      <Fr x={x + 24} gy={y + 52} s={0.145 * k} role="pink" />
     </g>
   );
+
+// ---- karakter modular (src/shared/actor.tsx): peran blue = kamu, yellow = pasangan (orang dengan HIV), teal = masyarakat ----
+type J3 = [number, number, number];
+const mj = (a: J3, b: J3, k: number): J3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+const Fr: React.FC<{ x: number; gy: number; s: number; role: ActorRole; pose?: Pose; op?: number; }> = ({ x, gy, s, role, pose, op = 1 }) =>
+  op < 0.005 || s < 0.01 ? null : <Actor cx={x} cy={gy - 354 * s} s={s} role={role} pose={pose} op={op} />;
+// pelukan: lengan sisi dalam melingkar ke arah pasangan, kepala saling condong (k 0..1). dir = +1 untuk tokoh di kiri layar, -1 di kanan
+const hugPose = (k: number, dir: 1 | -1): Pose => {
+  const arm = mj([7, 0, 0], [88, -30, 0], k);
+  return { head: 12 * k * dir, lean: 4 * k * dir, ...(dir === 1 ? { armR: arm } : { armL: arm }) };
+};
+const GROUND = 1440;
+const Floor: React.FC = () => <rect x={-300} y={GROUND} width={1700} height={900} fill="#030E26" opacity={0.34} />;
 const fmt = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
-// ---- Adegan 1 (kalimat 1): ARV bekerja di tubuh orang dengan HIV (virus mengecil tapi tetap ada), lalu pelukan tanpa virus berpindah
+// ---- Adegan 1 (kalimat 1): ARV bekerja di tubuh pasangan (virus mengecil, tetap ada), lalu keduanya berpelukan; virus tidak berpindah
 const Scene1: React.FC<{ t: number }> = ({ t }) => {
-  const S = 2.1, CY = 980;
+  const S = 0.9, GY = GROUND, CHY = GY - 354 * S - 118 * S;
   const pl = pop(t, 0.25, 0.5), pg = pop(t, 0.45, 0.5);
   const tab = pop(t, 1.0, 0.4);
   const fly = pr(t, 1.5, 2.6, in3);
   const tabOp = tab * (1 - pr(t, 2.55, 2.85));
   const shrink = pr(t, 2.6, 3.7, sine);
   const glow = pr(t, 2.6, 3.4) * (t > 2.6 ? 1 : 0);
-  const close = pr(t, 3.1, 3.9, sine);
-  const ee = pr(t, 3.85, 4.2);
-  const lavX = lerp(270, 456, close), grX = lerp(810, 624, close);
-  const lensX = lerp(grX, 607, ee);
-  const chk = pop(t, 4.45, 0.5);
+  const close = pr(t, 3.1, 4.0, sine);
+  const hug = pr(t, 3.7, 4.4, sine);
+  const lavX = lerp(260, 435, close), grX = lerp(820, 645, close);
+  const heart = pop(t, 4.4, 0.5);
+  const chk = pop(t, 4.9, 0.5);
   return (
     <>
-      <g opacity={1 - ee}>
-        <L.Person cx={lavX} cy={CY} s={S * pl} op={pl} color={KAMU} />
-        <L.Person cx={grX} cy={CY} s={S * pg} op={pg} color={PAS} />
-      </g>
-      <g opacity={ee}>
-        <L.Embrace cx={540} cy={CY} s={S} colorA={KAMU} colorB={PAS} />
-      </g>
-      <Lens2 x={lensX} y={CY + lerp(63, 64, ee)} vr={lerp(44, 18, shrink)} k={pg} t={t} glow={glow} ls={1.3} />
-      <L.Tablet cx={810} cy={lerp(560, CY + 63, fly)} s={1.2 * tab} op={tabOp} />
-      <L.CheckBadge cx={540} cy={490} s={0.9 * chk} op={chk} />
+      <Floor />
+      <Fr x={lavX} gy={GY} s={S * pl} role="blue" pose={hugPose(hug, 1)} op={pl} />
+      <Fr x={grX} gy={GY} s={S * pg} role="pink" pose={hugPose(hug, -1)} op={pg} />
+      <Lens2 x={grX} y={CHY} vr={lerp(40, 16, shrink)} k={pg} t={t} glow={glow} ls={1.15} />
+      <L.Tablet cx={820} cy={lerp(560, CHY, fly)} s={1.3 * tab} op={tabOp} />
+      <L.Heart cx={540} cy={600} s={0.8 * heart} op={heart} color="#F4A6C8" />
+      <L.CheckBadge cx={540} cy={450} s={0.85 * chk} op={chk} />
     </>
   );
 };
@@ -296,36 +309,49 @@ const Scene2: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-// ---- Adegan 3 (kalimat 3): peneliti (kaca pembesar) mengikuti pasangan satu orang dengan HIV, enam bulan tidak terdeteksi
+// ---- Adegan 3 (kalimat 3): peneliti memantau pasangan (satu positif dengan virus di badan, satu negatif); enam bulan = lembar kalender dirobek Jan sampai Jun
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN'];
+const CalPage: React.FC<{ i: number; tear: number; w?: number; h?: number }> = ({ i, tear, w = 380, h = 330 }) =>
+  tear > 0.995 ? null : (
+    <g transform={`translate(${tear * 70} ${tear * 330}) rotate(${tear * 24} ${-w / 2} ${-h / 2})`} opacity={1 - tear * tear}>
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={30} fill={LIB_COL.light} />
+      <path d={`M ${-w / 2} ${-h / 2 + 34} A 30 30 0 0 1 ${-w / 2 + 30} ${-h / 2} H ${w / 2 - 30} A 30 30 0 0 1 ${w / 2} ${-h / 2 + 34} V ${-h / 2 + 84} H ${-w / 2} Z`} fill={LIB_COL.bad} />
+      <rect x={-w / 2 + 70} y={-h / 2 - 16} width={16} height={40} rx={8} fill={LIB_COL.ink} />
+      <rect x={w / 2 - 86} y={-h / 2 - 16} width={16} height={40} rx={8} fill={LIB_COL.ink} />
+      <text x={0} y={-h / 2 + 62} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={30} letterSpacing={4} fill="#fff">2026</text>
+      <text x={0} y={52} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={130} fill={LIB_COL.ink}>{MONTHS[i]}</text>
+    </g>
+  );
 const Scene3: React.FC<{ t: number }> = ({ t }) => {
   const s = T(3);
-  const mag = pop(t, s + 0.15, 0.5);
   const c1 = CL(3, 1), c2 = CL(3, 2);
-  const pg = pop(t, c1 + 0.2, 0.5), pl = pop(t, c1 + 0.8, 0.5);
-  const drift = pr(t, c1 + 0.4, c2 + 4.0, sine);
-  const cx = lerp(380, 600, drift);
-  const mx = lerp(300, cx, pr(t, c1 - 0.2, c1 + 1.2, sine));
-  const my = 765 + Math.sin(t * 2.2) * 8;
+  const res = pop(t, s + 0.15, 0.5);
+  const pgy = pop(t, c1 + 0.15, 0.5), pm = pop(t, c1 + 0.4, 0.5);
+  const mag = pop(t, c1 + 0.9, 0.45);
+  const scan = pr(t, c1 + 1.2, c1 + 4.2, sine);
+  const mx = scan < 0.5 ? lerp(600, 820, scan * 2) : lerp(820, 600, (scan - 0.5) * 2);
+  const mxx = t < c1 + 4.2 ? mx : 820;
+  const my = 1100 + Math.sin(t * 3) * 6;
   const cal = pop(t, c2 + 0.1, 0.5);
-  const n = Math.min(6, Math.floor(pr(t, c2 + 0.5, c2 + 3.6, sine) * 6.999));
-  const bar = pop(t, c2 + 0.3, 0.4);
-  const pill = pr(t, c2 + 3.2, c2 + 3.6);
-  const shrink = pr(t, s + 5, s + 6, sine);
+  const tearK = (i: number) => pr(t, c2 + 0.5 + i * 0.62, c2 + 0.5 + i * 0.62 + 0.5, in3);
+  const pill = pr(t, c2 + 3.6, c2 + 4.0);
+  const S = 0.8, GY = GROUND;
   return (
     <>
-      <L.Calendar cx={540} cy={500} s={1.35 * cal} op={cal} marks={Array.from({ length: n }, (_, i) => 7 + i)} markColor="#2FB9A6" />
-      <L.Person cx={cx - 150} cy={1050} s={1.8 * pl} op={pl} color={KAMU} />
-      <L.Person cx={cx + 150} cy={1050} s={1.8 * pg} op={pg} color={PAS} />
-      <Lens2 x={cx + 150} y={1050 + 54} vr={17} k={pg} t={t} ls={1.2} />
-      <g opacity={mag}>
-        <L.Magnifier cx={mx - 20} cy={my} s={1.05 * mag} />
-      </g>
-      <g opacity={bar}>
-        {Array.from({ length: 6 }, (_, i) => (
-          <rect key={i} x={205 + i * 114} y={1290} width={100} height={46} rx={16} fill={i < n ? '#72E3D3' : '#B3C7DC'} opacity={i < n ? 1 : 0.4} />
+      <Floor />
+      <g transform="translate(540 520)" opacity={cal}>
+        {[5, 4, 3, 2, 1, 0].map((i) => (
+          <CalPage key={i} i={i} tear={i === 5 ? 0 : tearK(i)} />
         ))}
       </g>
-      <SvgPill x={540} y={1385} text="enam bulan" k="neutral" size={32} op={pill} />
+      <SvgPill x={540} y={760} text="enam bulan" k="neutral" size={36} op={pill} />
+      <Fr x={220} gy={GY} s={S * res} role="purple" pose={{ armR: mj([7, 0, 0], [78, -8, 0], pr(t, c1 + 0.5, c1 + 1.1)) }} op={res} />
+      <Fr x={600} gy={GY} s={S * pm} role="blue" op={pm} />
+      <Fr x={820} gy={GY} s={S * pgy} role="pink" op={pgy} />
+      <Lens2 x={820} y={GY - 354 * S - 112 * S} vr={15} k={pgy} t={t} ls={0.95} />
+      <g opacity={mag}>
+        <L.Magnifier cx={mxx - 30} cy={my - 40} s={0.9 * mag} />
+      </g>
     </>
   );
 };
@@ -344,39 +370,44 @@ const Scene4: React.FC<{ t: number }> = ({ t }) => {
   for (let j = 0; j < 5; j++)
     for (let i = 0; i < 6; i++) {
       const k = j * 6 + i;
-      cells.push(<MiniCouple key={k} x={165 + i * 150} y={790 + j * 120} k={pop(t, s + 0.8 + k * 0.14, 0.35)} ok={ok} />);
+      cells.push(<MiniCouple key={k} x={165 + i * 150} y={820 + j * 118} k={pop(t, s + 0.8 + k * 0.14, 0.35)} ok={ok} />);
     }
   const w = 'PARTNER 2'.length * 34 * 0.56 + 51;
   return (
     <>
-      <SvgPill x={540} y={440} text="PARTNER 2" k="cell" size={34} op={lbl} />
+      <g opacity={lbl}>
+        <rect x={90} y={350} width={900} height={170} rx={44} fill="#fff" fillOpacity={0.14} />
+        <SvgTxt x={540} y={410} text="PARTNER" size={46} color="#72E3D3" />
+        <SvgTxt x={540} y={460} text="Partners of People on ART—" size={31} color="#EAF2FB" />
+        <SvgTxt x={540} y={500} text="A New Evaluation of the Risks" size={31} color="#EAF2FB" />
+      </g>
       <g opacity={cntOp}>
-        <rect x={540 - 150} y={565} width={300} height={72} rx={36} fill="#EAF2FB" />
-        <SvgTxt x={540} y={618} text={fmt(76000 * cnt)} size={44} color="#12304F" />
+        <rect x={540 - 150} y={560} width={300} height={72} rx={36} fill="#EAF2FB" />
+        <SvgTxt x={540} y={613} text={fmt(58000 * cnt)} size={44} color="#12304F" />
       </g>
       <g opacity={vir}>
-        <FlatVirus cx={450} cy={630} r={58 * vir} rot={t * 12} />
-        <L.CrossBadge cx={590} cy={630} s={0.7 * cr} op={cr} />
+        <FlatVirus cx={450} cy={655} r={52 * vir} rot={t * 12} />
+        <L.CrossBadge cx={590} cy={655} s={0.65 * cr} op={cr} />
       </g>
       {cells}
     </>
   );
 };
 
-// ---- Adegan 5 (kalimat 5): dua studi besar lain, hasilnya serupa
+// ---- Adegan 5 (kalimat 5): dua studi besar lain, hasilnya serupa (nama studi saja)
 const Scene5: React.FC<{ t: number }> = ({ t }) => {
   const s = T(5);
   const d0 = pop(t, s + 0.05, 0.5);
   const d1 = pr(t, s + 0.5, s + 1.2, out3), d2 = pr(t, s + 0.9, s + 1.6, out3);
-  const k0 = pop(t, s + 0.7, 0.4), k1 = pop(t, s + 1.3, 0.4), k2 = pop(t, s + 1.7, 0.4);
+  const n0 = pr(t, s + 0.4, s + 0.8), n1 = pr(t, s + 1.2, s + 1.6), n2 = pr(t, s + 1.6, s + 2.0);
   return (
     <>
-      <L.Document cx={540} cy={860} s={1.9 * d0} op={d0} stamp />
+      <L.Document cx={540} cy={880} s={1.9 * d0} op={d0} stamp />
       <L.Document cx={lerp(540, 190, d1)} cy={900} s={1.5 * d1} op={d1} stamp />
       <L.Document cx={lerp(540, 890, d2)} cy={900} s={1.5 * d2} op={d2} stamp />
-      <L.CheckBadge cx={540} cy={1200} s={0.7 * k0} op={k0} />
-      <L.CheckBadge cx={190} cy={1200} s={0.6 * k1} op={k1} />
-      <L.CheckBadge cx={890} cy={1200} s={0.6 * k2} op={k2} />
+      <SvgPill x={540} y={1180} text="PARTNER" k="cell" size={36} op={n0} />
+      <SvgPill x={190} y={1180} text="HPTN 052" k="arv" size={34} op={n1} />
+      <SvgPill x={880} y={1180} text="Opposites Attract" k="arv" size={34} op={n2} />
     </>
   );
 };
@@ -401,8 +432,9 @@ const Scene6: React.FC<{ t: number }> = ({ t }) => {
       <SvgPill x={780} y={840} text="Untransmittable" k="cell" size={34} op={w2} />
       <L.TestKit cx={300} cy={1100} s={0.95 * kit} op={kit} lines={1} />
       <Arrow2 x1={440} x2={640} y={1110} op={arr} />
-      <L.Embrace cx={780} cy={1100} s={1.2 * emb} op={emb} colorA={KAMU} colorB={PAS} heart={false} />
-      <L.CheckBadge cx={780} cy={925} s={0.5 * chk} op={chk} />
+      <Fr x={705} gy={1240} s={0.5 * emb} role="blue" pose={hugPose(emb, 1)} op={emb} />
+      <Fr x={855} gy={1240} s={0.5 * emb} role="pink" pose={hugPose(emb, -1)} op={emb} />
+      <L.CheckBadge cx={780} cy={930} s={0.5 * chk} op={chk} />
       <SvgPill x={300} y={1300} text="tidak terdeteksi" k="neutral" size={32} op={kit} />
       <SvgPill x={780} y={1300} text="tidak menular" k="neutral" size={32} op={emb} />
     </>
@@ -453,21 +485,26 @@ const Scene8: React.FC<{ t: number }> = ({ t }) => {
   const sh = pop(t, c1 + 0.1, 0.45);
   const go = pr(t, c1 + 0.3, c1 + 2.0, sine);
   const micro = pop(t, c1 + 0.2, 0.4);
-  const mx = lerp(950, 760, go), my = lerp(1000, 1050, go);
+  const mx = lerp(990, 800, go), my = lerp(1160, 1250, go);
   const cr = pop(t, c1 + 2.0, 0.4);
   const shDim = 1 - 0.55 * pr(t, c1 + 1.9, c1 + 2.3);
   const pill = pr(t, c1 + 0.9, c1 + 1.3);
+  const S = 0.8, GY = GROUND;
   return (
     <>
-      <L.CheckBadge cx={540} cy={560} s={0.7 * chk} op={chk} />
-      <SvgPill x={540} y={700} text="penularan seksual" k="neutral" size={36} op={lab} />
-      <L.Embrace cx={540} cy={1060} s={1.7 * emb} op={emb} colorA={KAMU} colorB={PAS} />
+      <Floor />
+      <L.CheckBadge cx={540} cy={440} s={0.7 * chk} op={chk} />
+      <SvgPill x={540} y={570} text="penularan seksual" k="neutral" size={36} op={lab} />
+      <L.Heart cx={540} cy={690} s={0.7 * emb} op={emb} color="#F4A6C8" />
+      <Fr x={430} gy={GY} s={S * emb} role="blue" pose={hugPose(1, 1)} op={emb} />
+      <Fr x={650} gy={GY} s={S * emb} role="pink" pose={hugPose(1, -1)} op={emb} />
+      <Lens2 x={650} y={GY - 354 * S - 118 * S} vr={14} k={emb} t={t} ls={1.0} />
       <g opacity={shDim}>
-        <L.Shield cx={190} cy={1050} s={0.75 * sh} op={sh} />
+        <L.Shield cx={170} cy={1200} s={0.75 * sh} op={sh} />
       </g>
-      <L.CrossBadge cx={190} cy={1050} s={0.55 * cr} op={cr} />
+      <L.CrossBadge cx={170} cy={1200} s={0.55 * cr} op={cr} />
       <L.Microbe cx={mx} cy={my} s={1.15 * micro} op={micro} rot={Math.sin(t * 3) * 6} />
-      <SvgPill x={640} y={1335} text="infeksi menular seksual lain" k="gray" size={28} op={pill} />
+      <SvgPill x={700} y={1385} text="infeksi menular seksual lain" k="gray" size={28} op={pill} />
     </>
   );
 };
@@ -486,9 +523,11 @@ const Scene9: React.FC<{ t: number }> = ({ t }) => {
   const chk = pop(t, s + 4.4, 0.45);
   return (
     <>
-      <L.Document cx={290} cy={840} s={1.9 * doc} op={doc} stamp />
-      <SvgPill x={290} y={1140} text="WHO" k="neutral" size={40} op={who} />
-      <SvgPill x={290} y={1255} text="2023" k="gray" size={36} op={yr} />
+      <g opacity={doc} transform={`translate(290 ${840}) scale(${doc})`}>
+        <clipPath id="whoclip"><rect x={-250} y={-123} width={500} height={246} rx={30} /></clipPath>
+        <image href={staticFile('who-logo.png')} x={-250} y={-123} width={500} height={246} clipPath="url(#whoclip)" preserveAspectRatio="xMidYMid slice" />
+      </g>
+      <SvgPill x={290} y={1040} text="2023" k="gray" size={40} op={yr} />
       <g opacity={m}>
         <rect x={680} y={580} width={120} height={560} rx={60} fill="#fff" fillOpacity={0.14} />
         <rect x={690} y={1130 - fill - 10} width={100} height={fill + 0.001} rx={50} fill="#FF6B4D" opacity={fill > 8 ? 1 : 0} />
@@ -499,28 +538,30 @@ const Scene9: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-// ---- Adegan 10 (kalimat 10): pasangan tidak perlu takut; orang dengan HIV tidak dipandang sebagai ancaman (tangan menuding mundur, orang lain mendekat)
+// ---- Adegan 10 (kalimat 10): pasangan tidak perlu takut; orang dengan HIV tidak dipandang sebagai ancaman (yang menuding menurunkan tangan, orang lain mendekat)
 const Scene10: React.FC<{ t: number }> = ({ t }) => {
   const c0 = CL(10, 0), c1 = CL(10, 1);
   const emb = pop(t, c0 - 0.2, 0.5);
   const bub = pop(t, c0 + 0.3, 0.4) * (1 - pr(t, c0 + 1.5, c0 + 1.9));
   const heart = pop(t, c0 + 1.7, 0.5);
   const hIn = pr(t, c1 + 0.1, c1 + 0.8, out3);
-  const hOut = pr(t, c1 + 1.6, c1 + 2.4, in3);
-  const hx = lerp(1180, 860, hIn) + 260 * hOut;
-  const hop = hIn * (1 - hOut);
+  const hOut = pr(t, c1 + 1.6, c1 + 2.4, sine);
+  const arm = mj([7, 0, 0], [100, -4, 0], hIn * (1 - hOut));
   const cr = pop(t, c1 + 1.3, 0.4) * (1 - pr(t, c1 + 2.2, c1 + 2.6));
-  const gA = pop(t, c1 + 2.0, 0.5), gB = pop(t, c1 + 2.3, 0.5);
+  const gA = pop(t, c1 + 2.0, 0.5);
+  const wave = mj([7, 0, 0], [60, -40, 0], gA);
+  const S = 0.8, GY = GROUND;
   return (
     <>
-      <L.Embrace cx={540} cy={1060} s={1.8 * emb} op={emb} colorA={KAMU} colorB={PAS} heart={false} />
-      <Lens2 x={540 + 31.7 * 1.8} y={1060 + 30.6 * 1.8} vr={14} k={emb} t={t} ls={1.1} />
-      <L.SpeechBubble cx={420} cy={680} s={0.9 * bub} op={bub} text="..." w={220} tail="r" />
-      <L.Heart cx={540} cy={690} s={1.0 * heart} op={heart} color="#F4A6C8" />
-      <L.PointHand cx={hx} cy={1010} s={0.95} op={hop} />
-      <L.CrossBadge cx={800} cy={880} s={0.55 * cr} op={cr} />
-      <L.Person cx={130} cy={1100} s={1.3 * gA} op={gA} color="#F4D77E" />
-      <L.Person cx={950} cy={1100} s={1.3 * gB} op={gB} color="#8FBDF7" />
+      <Floor />
+      <L.Heart cx={540} cy={700} s={0.8 * heart} op={heart} color="#F4A6C8" />
+      <L.SpeechBubble cx={380} cy={720} s={0.9 * bub} op={bub} text="..." w={220} tail="r" />
+      <Fr x={400} gy={GY} s={S * emb} role="blue" pose={hugPose(1, 1)} op={emb} />
+      <Fr x={620} gy={GY} s={S * emb} role="pink" pose={hugPose(1, -1)} op={emb} />
+      <Lens2 x={620} y={GY - 354 * S - 118 * S} vr={14} k={emb} t={t} ls={1.0} />
+      <Fr x={975} gy={GY} s={S * pop(t, c1 + 0.0, 0.4)} role="teal" pose={{ armL: arm, head: -6 * hIn * (1 - hOut) }} />
+      <L.CrossBadge cx={860} cy={880} s={0.55 * cr} op={cr} />
+      <Fr x={150} gy={GY} s={S * gA} role="yellow" pose={{ armR: wave, head: 8 * gA }} />
     </>
   );
 };
