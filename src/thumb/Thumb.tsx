@@ -24,11 +24,7 @@ export const THEMES = {
   teal: ['#082C3A', '#0E5A63', '#1C8A85'] as [string, string, string], // hijau teal (ARV/pemulihan)
   biruLembut: ['#14264A', '#2A4F7E', '#3F7C9A'] as [string, string, string], // biru lembut (penutup)
   ungu: ['#14183F', '#2A2A6B', '#3B4A8A'] as [string, string, string], // ungu-indigo (di dalam sel)
-  senja: ['#2A1426', '#5B2638', '#8E4A3E'] as [string, string, string], // merah bata hangat (keseharian, rumah, makan)
-  zaitun: ['#0D2219', '#1A3D2B', '#2E5E3F'] as [string, string, string], // hijau zaitun (keseharian, rumah, makan)
 };
-// Warna glow radial per tema (default biru muda).
-const GLOW: Partial<Record<keyof typeof THEMES, string>> = { senja: 'rgba(255,190,140,0.22)', zaitun: 'rgba(200,235,160,0.18)' };
 
 const useFonts = () => {
   const [handle] = React.useState(() => delayRender('fonts'));
@@ -50,9 +46,9 @@ const RED = '#FF8A7A';
 const TEAL = '#72E3D3';
 const WHITE = '#FFFFFF';
 
-const Bg: React.FC<{ g: [string, string, string]; glowY?: number; glow?: string }> = ({ g, glowY = 1200, glow = 'rgba(120,190,255,0.22)' }) => (
+const Bg: React.FC<{ g: [string, string, string]; glowY?: number }> = ({ g, glowY = 1200 }) => (
   <AbsoluteFill style={{ background: `linear-gradient(180deg,${g[0]} 0%,${g[1]} 55%,${g[2]} 100%)` }}>
-    <AbsoluteFill style={{ background: `radial-gradient(800px 800px at 540px ${glowY}px, ${glow}, transparent 70%)` }} />
+    <AbsoluteFill style={{ background: `radial-gradient(800px 800px at 540px ${glowY}px, rgba(120,190,255,0.22), transparent 70%)` }} />
   </AbsoluteFill>
 );
 
@@ -104,7 +100,7 @@ export const ThumbFrame: React.FC<{ theme: keyof typeof THEMES; title: React.Rea
   useFonts();
   return (
     <AbsoluteFill>
-      <Bg g={THEMES[theme]} glowY={glowY} glow={GLOW[theme]} />
+      <Bg g={THEMES[theme]} glowY={glowY} />
       <AbsoluteFill style={{ transformOrigin: '0 0', transform: `translate(${SAFE_DX}px, ${SAFE_DY}px) scale(${SAFE_S})` }}>
         <Logo x={390} y={90} w={300} />
         <div style={{ position: 'absolute', left: 0, width: THUMB_W, top: 320, textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: 116, lineHeight: 1.12, color: WHITE, whiteSpace: 'nowrap' }}>{title}</div>
@@ -581,7 +577,7 @@ export const ThumbS2E4: React.FC = () => {
   );
 };
 
-// "Makan sepiring dengan ODHIV, tertular nggak ya?" (tema zaitun): ODHIV (perempuan, pink, virus kecil di dada) dan kamu (biru) duduk berhadapan di meja lebar, masing-masing piring dan sendok sendiri (sendok digenggam di tengah gagang, mengaduk di piring, tidak ke mulut); lantai area gelap; pill "makan bersama"
+// "Makan sepiring dengan ODHIV, tertular nggak ya?" (tema ungu): ODHIV (perempuan, pink, virus kecil di dada) dan kamu (biru) duduk berhadapan di meja lebar, masing-masing piring dan sendok sendiri (sendok digenggam di tengah gagang, mengaduk di piring, tidak ke mulut); lantai area gelap; pill "makan bersama"
 const ikThumb = (x: number, cy: number, s: number, face: 1 | -1, tx: number, ty: number): [number, number, number] => {
   const lx = ((tx - x) * face) / s, ly = (ty - cy) / s + 50;
   const vx = lx - 4, vy = ly + 196 - 50 + 50 - 50;
@@ -630,7 +626,7 @@ export const ThumbS2E5: React.FC = () => {
   const pR = { ...POSES_SIDE.duduk, lean: 6, armN: ikThumb(XR5, cy, S5, -1, hR.x, hR.y), armF: [6, 96, 0] as [number, number, number] };
   return (
     <ThumbFrame
-      theme="zaitun"
+      theme="ungu"
       title={
         <>
           Makan sepiring
@@ -645,7 +641,7 @@ export const ThumbS2E5: React.FC = () => {
       glowY={1450}
     >
       <svg width={THUMB_W} height={THUMB_H} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
-        <rect x={-600} y={GR} width={2300} height={1200} fill="#04110A" opacity={0.34} />
+        <rect x={-600} y={GR} width={2300} height={1200} fill="#030E26" opacity={0.34} />
         <rect x={526} y={TTt + 30} width={28} height={GR - TTt - 44} rx={12} fill="#B3C7DC" />
         <rect x={450} y={GR - 22} width={180} height={22} rx={11} fill="#B3C7DC" />
         <g>
@@ -667,7 +663,7 @@ export const ThumbS2E5: React.FC = () => {
         <circle cx={hL.x} cy={hL.y} r={26} fill="#FF9EC4" />
         <circle cx={hR.x} cy={hR.y} r={26} fill="#7FB3FF" />
       </svg>
-      <Pill cx={540} cy={1790} text="makan bersama" bg="#EAF2FB" fg="#163322" size={52} />
+      <Pill cx={540} cy={1790} text="makan bersama" bg="#EAF2FB" fg="#12304F" size={52} />
     </ThumbFrame>
   );
 };
