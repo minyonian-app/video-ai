@@ -720,34 +720,39 @@ export const ThumbS2E6: React.FC = () => {
   );
 };
 
-// ---- S2E7: "Nyamuk gigit ODHIV, lalu gigit kamu. Bisa ketularan?" (tema biru)
-export const ThumbS2E7: React.FC = () => (
-  <ThumbFrame
-    theme="biru"
-    title={
-      <>
-        Nyamuk gigit
-        <br />
-        <span style={{ color: CORAL }}>ODHIV</span>, lalu
-        <br />
-        gigit kamu.
-        <br />
-        Bisa ketularan?
-      </>
-    }
-    glowY={1450}
-  >
-    <Svg>
-      <Person cx={170} cy={1560} s={2.0} color="#7ED6A8" />
-      <circle cx={170} cy={1610} r={62} fill="#fff" opacity={0.26} />
-      <FlatVirus cx={170} cy={1610} r={26} />
-      <Person cx={920} cy={1560} s={2.0} color="#B9A2F5" />
-      <Mosquito cx={520} cy={1430} s={1.9} belly={1} wing={0.5} />
-      <CrossBadge cx={660} cy={1290} s={0.8} />
-    </Svg>
-    <Pill cx={540} cy={1790} text="bisa ketularan" bg="#EAF2FB" fg="#12304F" size={52} />
-  </ThumbFrame>
-);
+// ---- S2E7: "Nyamuk gigit ODHIV, lalu gigit kamu. Bisa ketularan?" (tema indigo; karakter modular: ODHIV = kuning dengan virus di dada, kamu = biru; nyamuk di tengah disilang)
+export const ThumbS2E7: React.FC = () => {
+  const S7 = 0.8, GR = 1720;
+  const cy = GR - 354 * S7, chestY = cy - 120 * S7;
+  return (
+    <ThumbFrame
+      theme="indigo"
+      title={
+        <>
+          Nyamuk gigit
+          <br />
+          <span style={{ color: CORAL }}>ODHIV</span>, lalu
+          <br />
+          gigit kamu.
+          <br />
+          Bisa ketularan?
+        </>
+      }
+      glowY={1400}
+    >
+      <svg width={THUMB_W} height={THUMB_H} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
+        <rect x={-600} y={GR} width={2300} height={1200} fill="#030E26" opacity={0.34} />
+        <Actor cx={190} cy={cy} s={S7} role="yellow" />
+        <circle cx={190} cy={chestY} r={46} fill="#fff" opacity={0.26} />
+        <FlatVirus cx={190} cy={chestY} r={19} />
+        <Actor cx={890} cy={cy} s={S7} role="blue" />
+        <Mosquito cx={575} cy={1330} s={1.5} belly={1} wing={0.5} />
+        <CrossBadge cx={650} cy={1140} s={0.85} />
+      </svg>
+      <Pill cx={540} cy={1800} text="bisa ketularan" bg="#EAF2FB" fg="#12304F" size={52} />
+    </ThumbFrame>
+  );
+};
 
 // ---- S2E8: "Kenapa HIV belum bisa benar-benar disembuhkan?" (tema biru)
 export const ThumbS2E8: React.FC = () => (

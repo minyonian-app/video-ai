@@ -948,26 +948,39 @@ export const Microbe: React.FC<P & { color?: string }> = ({ color = '#C7A6E8', .
   </G>
 );
 
-// Nyamuk (analogi/mitos penularan lewat gigitan): tubuh abu kebiruan bergaris, sayap tipis, belalai panjang ke kanan, enam kaki.
-// belly 0..1 = perut terisi darah (merah), wing = fase kepakan sayap (radian), prob = panjang belalai 0..1. Bukan varian virus HIV.
+// Nyamuk (mitos penularan lewat gigitan): tubuh ramping beruas (perut belang), dada bungkuk, kepala kecil bermata, antena, belalai tipis panjang ke kanan,
+// tiga pasang kaki panjang bersendi, dua sayap sempit di atas punggung. belly 0..1 = perut terisi darah, wing = fase kepakan sayap (radian), prob = panjang belalai 0..1.
+// Garis belalai ada di y=0 (ujung di x = 72 + 90*prob). Bukan varian virus HIV.
 export const Mosquito: React.FC<P & { belly?: number; wing?: number; prob?: number }> = ({ belly = 0, wing = 0, prob = 1, ...p }) => {
-  const fl = Math.sin(wing) * 16;
+  const fl = Math.sin(wing) * 14;
+  const BODY = '#6F82A3', DARK = '#4D6189', BAND = '#C9D6E8';
+  const legs = ['M 30 16 L 66 58 L 76 118', 'M 14 18 L 6 72 L 0 128', 'M -2 18 L -48 60 L -88 116'];
+  const far = ['M 38 14 L 82 44 L 98 100', 'M 20 16 L 24 68 L 26 122', 'M 4 16 L -32 64 L -64 118'];
   return (
     <G {...p}>
-      {[-62, -34, -6].map((x, i) => (
-        <path key={x} d={`M ${x} 14 Q ${x - 14} 52 ${x - 30 - i * 4} 74`} fill="none" stroke="#7388A6" strokeWidth={6} strokeLinecap="round" />
+      {far.map((d) => (
+        <path key={d} d={d} fill="none" stroke={DARK} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" opacity={0.55} />
       ))}
-      <ellipse cx={-14} cy={-26} rx={74} ry={16} fill="#fff" opacity={0.55} transform={`rotate(${-22 - fl} 14 -14)`} />
-      <ellipse cx={-30} cy={-22} rx={64} ry={13} fill="#fff" opacity={0.4} transform={`rotate(${-8 + fl * 0.6} 14 -14)`} />
-      <ellipse cx={-62} cy={2} rx={72} ry={24} fill="#8E9FBB" />
-      {[-90, -66, -42].map((x) => (
-        <rect key={x} x={x} y={-22} width={8} height={44} rx={4} fill="#5E7392" opacity={0.7} />
+      <g transform={`translate(6 -22) rotate(${34 + fl * 0.7})`} opacity={0.38}>
+        <ellipse cx={-76} cy={0} rx={80} ry={10} fill="#fff" />
+      </g>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <ellipse key={i} cx={-34 - i * 30} cy={4 + i * 0.6} rx={i === 4 ? 15 : 21} ry={Math.max(7, 17 - i * 2)} fill={i % 2 ? BAND : BODY} />
       ))}
-      {belly > 0.02 && <ellipse cx={-70} cy={4} rx={50 * belly} ry={16 * belly + 2} fill={LIB_COL.blood} />}
-      <ellipse cx={14} cy={-3} rx={36} ry={27} fill="#7388A6" />
-      <circle cx={58} cy={0} r={17} fill="#8E9FBB" />
-      <rect x={72} y={-3} width={Math.max(2, 90 * prob)} height={6} rx={3} fill="#C9D6E3" />
-      <circle cx={-2} cy={-12} r={8} fill="#fff" opacity={0.2} />
+      {belly > 0.02 && <ellipse cx={-76} cy={5} rx={44 * belly} ry={12 * belly + 1} fill={LIB_COL.blood} />}
+      {legs.map((d) => (
+        <path key={d} d={d} fill="none" stroke={DARK} strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round" />
+      ))}
+      <ellipse cx={14} cy={-5} rx={34} ry={27} fill={DARK} />
+      <ellipse cx={6} cy={-16} rx={16} ry={8} fill="#fff" opacity={0.16} />
+      <circle cx={56} cy={0} r={15} fill={BODY} />
+      <ellipse cx={61} cy={-4} rx={7} ry={8} fill={DARK} />
+      <path d="M 64 -12 Q 84 -34 108 -30" fill="none" stroke={DARK} strokeWidth={3.5} strokeLinecap="round" />
+      <rect x={70} y={-2.5} width={Math.max(2, 92 * prob)} height={5} rx={2.5} fill="#2F3E5C" />
+      <g transform={`translate(8 -26) rotate(${16 + fl})`}>
+        <ellipse cx={-80} cy={0} rx={86} ry={12} fill="#fff" opacity={0.62} />
+        <line x1={-150} y1={0} x2={-10} y2={0} stroke="#fff" strokeWidth={2} opacity={0.7} />
+      </g>
     </G>
   );
 };
