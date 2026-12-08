@@ -4,7 +4,7 @@ import { FONT } from '../Board';
 import { FlatCell, FlatVirus, Figure, SHAPE_COL } from '../shared/shapes';
 import { Glass, VDot, WATER_CLEAR } from '../ep5/shapes5';
 import { Actor, ActorSide, Chair, POSES_FRONT, POSES_SIDE } from '../shared/actor';
-import { BodyLens, Calendar, Capsule, Clock, CrossBadge, Group, LineChart, Person, TestKit, Document, Clinic, Tablet, PersonPose, Heart, Mosquito, Seed, Home, PointHand } from '../shared/library';
+import { BodyLens, Calendar, Capsule, Clock, CrossBadge, Group, LineChart, Person, TestKit, Document, Clinic, Tablet, PersonPose, Heart, Mosquito, Seed, Home, PointHand, BloodTube, Magnifier } from '../shared/library';
 
 // Thumbnail 9:16 (1080x1920) untuk "Apa bedanya HIV dan AIDS?". Tokoh dari src/shared/shapes.tsx, logo asli.
 export const THUMB_W = 1080;
@@ -671,7 +671,9 @@ export const ThumbS2E5: React.FC = () => {
 // ---- S2E6: "Tidak terdeteksi maka tidak menularkan. Ini Buktinya."
 export const ThumbS2E6: React.FC = () => {
   // pasangan berpelukan (kamu = biru laki-laki, ODHIV = pink perempuan) tampak depan; virus kecil di dada pink dibuat samar = tidak terdeteksi
-  const S6 = 0.82, GR = 1720, XL6 = 445, XR6 = 635;
+  const S6 = 0.82, GR = 1720, XL6 = 590, XR6 = 780;
+  // tabung darah + kaca pembesar di kiri: isi lensa = darah tanpa virus
+  const TX = 290, TY = 1400, MX = 300, MY = 1500;
   const cy = GR - 354 * S6, chestY = cy - 118 * S6;
   return (
     <ThumbFrame
@@ -697,7 +699,21 @@ export const ThumbS2E6: React.FC = () => {
         <g opacity={0.45}>
           <FlatVirus cx={XR6} cy={chestY} r={16} />
         </g>
-        <Heart cx={540} cy={1035} s={0.62} color="#F4A6C8" />
+        <Heart cx={(XL6 + XR6) / 2} cy={1035} s={0.62} color="#F4A6C8" />
+        <BloodTube cx={TX} cy={TY} s={1.4} level={0.7} />
+        <defs>
+          <clipPath id="lensS2E6"><circle cx={MX} cy={MY} r={92 * 0.95} /></clipPath>
+        </defs>
+        <g clipPath="url(#lensS2E6)">
+          <rect x={MX - 110} y={MY - 110} width={220} height={220} fill="#E8505B" />
+          {([[-40, -30], [30, -45], [45, 25], [-25, 40], [0, -2]] as [number, number][]).map(([dx, dy], i) => (
+            <g key={i} transform={`translate(${MX + dx} ${MY + dy})`}>
+              <ellipse rx={24} ry={20} fill="#F47A80" />
+              <ellipse rx={10} ry={8} fill="#D9434E" />
+            </g>
+          ))}
+        </g>
+        <Magnifier cx={MX} cy={MY} s={0.95} rot={90} />
       </svg>
       <Pill cx={540} cy={1790} text="tidak menular" bg="#EAF2FB" fg="#12304F" size={52} />
     </ThumbFrame>
