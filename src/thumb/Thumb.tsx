@@ -673,7 +673,7 @@ export const ThumbS2E6: React.FC = () => {
   // pasangan berpelukan (kamu = biru laki-laki, ODHIV = pink perempuan) tampak depan; virus kecil di dada pink dibuat samar = tidak terdeteksi
   const S6 = 0.82, GR = 1720, XL6 = 590, XR6 = 780;
   // tabung darah + kaca pembesar di kiri: isi lensa = darah tanpa virus
-  const TX = 290, TY = 1400, MX = 300, MY = 1500;
+  const TX = 290, TY = 1400, MX = 290, MY = 1400;
   const cy = GR - 354 * S6, chestY = cy - 118 * S6;
   return (
     <ThumbFrame
@@ -700,7 +700,7 @@ export const ThumbS2E6: React.FC = () => {
           <FlatVirus cx={XR6} cy={chestY} r={16} />
         </g>
         <Heart cx={(XL6 + XR6) / 2} cy={1035} s={0.62} color="#F4A6C8" />
-        <BloodTube cx={TX} cy={TY} s={1.4} level={0.7} />
+        <BloodTube cx={TX} cy={TY} s={1.4} level={0.85} />
         <defs>
           <clipPath id="lensS2E6"><circle cx={MX} cy={MY} r={92 * 0.95} /></clipPath>
         </defs>
