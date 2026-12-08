@@ -985,6 +985,55 @@ export const Mosquito: React.FC<P & { belly?: number; wing?: number; prob?: numb
   );
 };
 
+// Nyamuk mendarat dan menusuk (S2E7): kaki berpijak di permukaan kulit (garis y=0 di koordinat lokal, kulit di bawah), tubuh miring kepala ke bawah,
+// belalai miring (sekitar 58 derajat) menembus kulit. Titik (cx,cy) = titik belalai masuk di permukaan kulit. depth 0..1 = seberapa dalam belalai menembus (sedalam dmax satuan lokal, miring ke kanan-bawah); tubuh dan kaki tetap diam di kulit.
+// belly 0..1 = perut terisi darah, wing = getar sayap kecil (radian). Menghadap kanan; balik dengan scale(-1 1). Bukan varian virus HIV.
+export const MosquitoFeed: React.FC<P & { depth?: number; dmax?: number; belly?: number; wing?: number }> = ({ depth = 0, dmax = 16, belly = 0, wing = 0, ...p }) => {
+  const BODY = '#6F82A3', DARK = '#4D6189', BAND = '#C9D6E8';
+  const rd = (d: number) => (d * Math.PI) / 180;
+  const a = 16, th = 58, PLa = 80;
+  const ca = Math.cos(rd(a)), sa = Math.sin(rd(a));
+  const tipY = dmax * depth;
+  const tipX = tipY / Math.tan(rd(th));
+  const Ex = -PLa * Math.cos(rd(th)) - 70 * ca;
+  const Ey = -PLa * Math.sin(rd(th)) - 70 * sa;
+  const bp = (x: number, y: number) => [Ex + x * ca - y * sa, Ey + x * sa + y * ca];
+  const fl = Math.sin(wing) * 3;
+  const leg = (ax: number, ay: number, fx: number, out: number, col: string, op: number) => {
+    const [x0, y0] = bp(ax, ay);
+    const dx = fx - x0, dy = 0 - y0, d = Math.hypot(dx, dy);
+    const nx = dy / d, ny = -dx / d;
+    const sg = ny < 0 ? 1 : -1;
+    const kx = (x0 + fx) / 2 + sg * nx * d * 0.3 + out, ky = y0 / 2 + sg * ny * d * 0.3;
+    return <path key={`${ax}${fx}`} d={`M ${x0} ${y0} L ${kx} ${ky} L ${fx} 0`} fill="none" stroke={col} strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" opacity={op} />;
+  };
+  return (
+    <G {...p}>
+      {leg(38, 14, 52, 6, DARK, 0.5)}
+      {leg(20, 16, -20, 0, DARK, 0.5)}
+      {leg(4, 16, -100, -10, DARK, 0.5)}
+      <g transform={`translate(${Ex} ${Ey}) rotate(${a})`}>
+        <g transform={`translate(6 -22) rotate(${12 + fl})`} opacity={0.5}>
+          <ellipse cx={-76} cy={0} rx={80} ry={10} fill="#fff" />
+        </g>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <ellipse key={i} cx={-34 - i * 30} cy={4 + i * 0.6} rx={i === 4 ? 15 : 21} ry={Math.max(7, 17 - i * 2)} fill={i % 2 ? BAND : BODY} />
+        ))}
+        {belly > 0.02 && <ellipse cx={-76} cy={5} rx={44 * belly} ry={12 * belly + 1} fill={LIB_COL.blood} />}
+        <ellipse cx={14} cy={-5} rx={34} ry={27} fill={DARK} />
+        <ellipse cx={6} cy={-16} rx={16} ry={8} fill="#fff" opacity={0.16} />
+        <circle cx={56} cy={0} r={15} fill={BODY} />
+        <ellipse cx={61} cy={-4} rx={7} ry={8} fill={DARK} />
+        <path d="M 64 -12 Q 84 -34 108 -30" fill="none" stroke={DARK} strokeWidth={3.5} strokeLinecap="round" />
+      </g>
+      <line x1={Ex + 66 * ca} y1={Ey + 66 * sa} x2={tipX} y2={tipY} stroke="#2F3E5C" strokeWidth={5} strokeLinecap="round" />
+      {leg(30, 16, 36, 10, DARK, 1)}
+      {leg(14, 18, -45, -4, DARK, 1)}
+      {leg(-2, 18, -125, -12, DARK, 1)}
+    </G>
+  );
+};
+
 // Biji (analogi virus yang tertidur di dalam tanah, S2E8): biji oval cokelat muda dengan belahan dan kilau. sprout 0..1 = tunas hijau tumbuh. Bukan varian virus HIV.
 export const Seed: React.FC<P & { sprout?: number }> = ({ sprout = 0, ...p }) => (
   <G {...p}>
