@@ -1,5 +1,7 @@
 # video-ai
 
+> **Wajib baca juga: [INSIGHT-REVISI.md](INSIGHT-REVISI.md)** = daftar selera/larangan pemilik konten hasil revisi berulang (tokoh, tampilan, singkatan, adegan makan, dst.). Tambahkan aturan baru di sana tiap kali ada revisi yang mengungkap preferensi baru.
+
 Template video edukasi HIV/ARV (9:16, hybrid 3D + flat), dibuat dengan Remotion.
 
 Alur: baris GSheet "Antrean Konten AI (HIV)" -> mp3 dari Drive -> segmentasi jeda -> render lapisan 3D (Plate3D) + lapisan label (Overlay) -> komposit ffmpeg + loudnorm.

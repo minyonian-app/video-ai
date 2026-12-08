@@ -1,0 +1,33 @@
+# Insight revisi (preferensi tetap pemilik konten)
+
+Dicatat dari revisi berulang. README.md = cara kerja pipeline; berkas ini = SELERA dan larangan yang sudah terbukti diminta berulang. Baca penuh sebelum membuat atau merevisi episode apa pun. Tambah satu baris tiap kali revisi mengungkap aturan baru (sebut episode sumbernya).
+
+Cara memakai: pemilik cukup bilang "ingat insight revisi" atau "terapkan INSIGHT-REVISI.md ke S2Exx". Lalu periksa satu per satu seluruh adegan episode itu terhadap daftar di bawah, perbaiki yang melanggar, dan catat pelanggaran yang ditemukan.
+
+## Tokoh
+- Pasangan selalu laki-laki + perempuan (perempuan = `pink`, atau peran lain + rambut). Tidak ada adegan sesama jenis. (README, S2E4)
+- "Kamu" = biru, laki-laki. ODHIV/orang dengan HIV yang digambar = perempuan pink bila berpasangan dengan kamu. (S2E5)
+- Hanya karakter modular `src/shared/actor.tsx`; jangan membuat tokoh sendiri. (S2E5)
+- Gerak tokoh harus wajar: lengan menekuk natural, tangan menggenggam benda di tempat yang benar (sendok digenggam di tengah gagang). Tidak ada benda melayang antar dua orang. (S2E5)
+
+## Tampilan
+- Lantai = area gelap dari garis tanah ke bawah layar, tanpa garis tipis; adegan abstrak tanpa lantai. (README)
+- Singkatan tidak boleh muncul di visual tanpa kepanjangan: tulis "National Institutes of Health (NIH)", "World Health Organization (WHO)". (S2E5)
+- Tidak ada teks karangan di label; pill hanya memakai kata dari narasi. (README)
+- Visual biologis (pembuluh darah dst.) memenuhi lebar layar sampai ujung, bukan bentuk kapsul/pil. (S2E5)
+- Jangan tambah objek dekoratif yang tidak realistis atau tidak diminta (mis. piring tambahan di dekat tokoh pada "meja ramai"). Kalau ragu, hapus. (S2E5)
+- Gambar sederhana lebih baik daripada animasi berlebihan: kalau cukup piring + sendok, jangan tambah keran, busa, dsb. (S2E5)
+- Warna biru dipakai hanya untuk "kamu". Samakan gaya visual dengan episode tetangga (mis. S2E4: tetes, jaringan, pembuluh, kotak titik). (README, S2E5)
+
+## Makan dan benda sehari-hari
+- Adegan makan berdua: masing-masing punya piring sendiri, meja cukup lebar, sendok mengaduk/memotong makanan di piring, TIDAK disuapkan ke mulut. (S2E5)
+- "Satu piring, satu sendok" = alat makan rumah yang dicuci lalu dipakai orang lain, bukan dua orang makan sepiring. (S2E5)
+- "Berbagi makanan" = satu orang menyodorkan piring ke orang lain. (S2E5)
+
+## Narasi dan suara
+- Jangan mengubah `narasi_final`. Bila mp3 diganti pemilik (mis. singkatan diucapkan penuh), subtitle dan label mengikuti ucapan, lalu sinkron ulang dan koreksi klausa manual. (S2E5)
+- Cairan tubuh yang tidak menular (air liur dst.) digambar statis dan disilang, jangan dianimasikan berpindah dari orang ke orang. (S2E5)
+
+## Proses
+- Revisi menimpa versi lama; jangan membuat versi alternatif berdampingan. (S2E4, S2E5)
+- Setelah revisi: render ulang penuh dan kirim mp4 + thumbnail; lapor singkat dalam bahasa Indonesia santai.

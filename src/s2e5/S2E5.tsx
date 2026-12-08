@@ -471,11 +471,6 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
         <rect x={540 - hw} y={TT} width={2 * hw} height={26} rx={13} fill={LIB_COL.light} />
         <rect x={540 - hw + 20} y={TT + 26} width={22} height={GY - TT - 26} rx={10} fill={LIB_COL.track} />
         <rect x={540 + hw - 42} y={TT + 26} width={22} height={GY - TT - 26} rx={10} fill={LIB_COL.track} />
-        {ext > 0.01 && [170, 910].map((x) => (
-          <g key={x} opacity={ext}>
-            <Plate x={x} y={TT - 14} s={0.8} />
-          </g>
-        ))}
         <Plate x={pxL} y={TT - 12} s={0.85 * plateIn} op={plateIn} />
         <Plate x={pxR} y={TT - 12} s={0.85 * plateIn} op={plateIn} />
         <g opacity={bar}>
@@ -502,26 +497,10 @@ const Scene1: React.FC<{ t: number }> = ({ t }) => {
   const pk = pop(t, c0 + 0.05, 0.5);
   const sk = pop(t, c1, 0.5);
   const gone = 1 - pr(t, T(2) - 0.4, T(2) - 0.05);
-  const water = pr(t, c0 + 0.1, c0 + 0.4) * (1 - pr(t, c1 + 0.6, c1 + 0.85));
-  const suds = pr(t, c0 + 0.4, c0 + 0.75) * (1 - pr(t, c1 + 0.45, c1 + 0.75));
-  const clean = pr(t, c1 + 0.6, c1 + 0.9);
-  const star = 'M0 -16 L5 -5 L16 0 L5 5 L0 16 L-5 5 L-16 0 L-5 -5 Z';
-  const bub = [[-150, -10, 26], [-70, -34, 20], [20, -8, 30], [110, -28, 22], [170, 4, 18], [-20, 26, 16]];
   return (
     <g opacity={gone}>
-      <path d="M 860 420 V 700 H 560" fill="none" stroke="#CBD8E6" strokeWidth={44} strokeLinecap="round" strokeLinejoin="round" />
-      <rect x={510} y={680} width={74} height={50} rx={16} fill="#E3ECF6" />
-      <line x1={540} y1={740} x2={540} y2={970} stroke="#7ED0F5" strokeWidth={16} strokeLinecap="round" strokeDasharray="22 16" strokeDashoffset={-t * 220} opacity={water} />
-      <Plate x={540} y={1040} s={2.2 * pk} op={pk} />
-      <Spoon x={820} y={920} rot={35} s={1.7 * sk} op={sk} />
-      <g transform="translate(540 1020)">
-        {bub.map(([x, y, r], i) => (
-          <circle key={i} cx={x} cy={y + Math.sin(t * 5 + i) * 3} r={r} fill="#fff" opacity={0.85 * suds * pk} />
-        ))}
-      </g>
-      {[[400, 1000], [700, 1040], [830, 860], [560, 980]].map(([x, y], i) => (
-        <path key={i} d={star} transform={`translate(${x} ${y}) scale(${clean * (1.0 + 0.3 * Math.sin(t * 9 + i)) * 1.3})`} fill="#FFF8C8" opacity={clean} />
-      ))}
+      <Plate x={540} y={900} s={2.4 * pk} op={pk} />
+      <Spoon x={830} y={790} rot={35} s={1.8 * sk} op={sk} />
     </g>
   );
 };
@@ -625,13 +604,13 @@ const Scene6: React.FC<{ t: number }> = ({ t }) => {
   return (
     <>
       <g opacity={nih * fade}>
-        <L.Document cx={370} cy={470} s={1.0 * nih} stamp />
-        <SvgPill x={370} y={640} text="NIH" k="neutral" size={38} op={nih} />
-        <Drop x={650} y={490 + bob(t, 1, 4)} s={1.2 * dk} color={SAL} op={dk} virus={false} />
+        <L.Document cx={250} cy={470} s={1.0 * nih} stamp />
+        <SvgPill x={540} y={650} text="National Institutes of Health (NIH)" k="neutral" size={32} op={nih} />
+        <Drop x={600} y={490 + bob(t, 1, 4)} s={1.2 * dk} color={SAL} op={dk} virus={false} />
         <g opacity={vk}>
-          <FlatVirus cx={830} cy={490} r={32} rot={t * 14} />
+          <FlatVirus cx={800} cy={490} r={32} rot={t * 14} />
         </g>
-        <Badge kind="no" x={830} y={490} s={0.85} k={xk} />
+        <Badge kind="no" x={800} y={490} s={0.85} k={xk} />
       </g>
       <Badge kind="ok" x={XR + 70} y={770} s={0.7} k={okB} />
     </>
@@ -775,8 +754,8 @@ const Scene11: React.FC<{ t: number }> = ({ t }) => {
     <>
       <Floor op={Math.min(1, who)} />
       <g opacity={who}>
-        <L.Document cx={470} cy={480} s={0.85 * who} stamp />
-        <SvgPill x={650} y={480} text="WHO" k="neutral" size={40} op={who} />
+        <L.Document cx={190} cy={480} s={0.85 * who} stamp />
+        <SvgPill x={600} y={480} text="World Health Organization (WHO)" k="neutral" size={32} op={who} />
       </g>
       {cols.map((cx, i) => {
         const k = pop(t, starts[i], 0.5);
