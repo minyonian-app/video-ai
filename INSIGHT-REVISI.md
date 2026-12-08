@@ -17,6 +17,7 @@ Cara memakai: pemilik cukup bilang "ingat insight revisi" atau "terapkan INSIGHT
 - Visual biologis (pembuluh darah dst.) memenuhi lebar layar sampai ujung, bukan bentuk kapsul/pil. (S2E5)
 - Jangan tambah objek dekoratif yang tidak realistis atau tidak diminta (mis. piring tambahan di dekat tokoh pada "meja ramai"). Kalau ragu, hapus. (S2E5)
 - Gambar sederhana lebih baik daripada animasi berlebihan: kalau cukup piring + sendok, jangan tambah keran, busa, dsb. (S2E5)
+- Latar thumbnail jangan biru terus: pilih tema sesuai suasana topik dan jangan sama dengan episode sebelum/sesudahnya. (S2E5)
 - Warna biru dipakai hanya untuk "kamu". Samakan gaya visual dengan episode tetangga (mis. S2E4: tetes, jaringan, pembuluh, kotak titik). (README, S2E5)
 
 ## Makan dan benda sehari-hari

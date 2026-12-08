@@ -24,7 +24,11 @@ export const THEMES = {
   teal: ['#082C3A', '#0E5A63', '#1C8A85'] as [string, string, string], // hijau teal (ARV/pemulihan)
   biruLembut: ['#14264A', '#2A4F7E', '#3F7C9A'] as [string, string, string], // biru lembut (penutup)
   ungu: ['#14183F', '#2A2A6B', '#3B4A8A'] as [string, string, string], // ungu-indigo (di dalam sel)
+  senja: ['#2A1426', '#5B2638', '#8E4A3E'] as [string, string, string], // merah bata hangat (keseharian, rumah, makan)
+  zaitun: ['#0D2219', '#1A3D2B', '#2E5E3F'] as [string, string, string], // hijau zaitun (keseharian, rumah, makan)
 };
+// Warna glow radial per tema (default biru muda).
+const GLOW: Partial<Record<keyof typeof THEMES, string>> = { senja: 'rgba(255,190,140,0.22)', zaitun: 'rgba(200,235,160,0.18)' };
 
 const useFonts = () => {
   const [handle] = React.useState(() => delayRender('fonts'));
@@ -46,9 +50,9 @@ const RED = '#FF8A7A';
 const TEAL = '#72E3D3';
 const WHITE = '#FFFFFF';
 
-const Bg: React.FC<{ g: [string, string, string]; glowY?: number }> = ({ g, glowY = 1200 }) => (
+const Bg: React.FC<{ g: [string, string, string]; glowY?: number; glow?: string }> = ({ g, glowY = 1200, glow = 'rgba(120,190,255,0.22)' }) => (
   <AbsoluteFill style={{ background: `linear-gradient(180deg,${g[0]} 0%,${g[1]} 55%,${g[2]} 100%)` }}>
-    <AbsoluteFill style={{ background: `radial-gradient(800px 800px at 540px ${glowY}px, rgba(120,190,255,0.22), transparent 70%)` }} />
+    <AbsoluteFill style={{ background: `radial-gradient(800px 800px at 540px ${glowY}px, ${glow}, transparent 70%)` }} />
   </AbsoluteFill>
 );
 
@@ -100,7 +104,7 @@ export const ThumbFrame: React.FC<{ theme: keyof typeof THEMES; title: React.Rea
   useFonts();
   return (
     <AbsoluteFill>
-      <Bg g={THEMES[theme]} glowY={glowY} />
+      <Bg g={THEMES[theme]} glowY={glowY} glow={GLOW[theme]} />
       <AbsoluteFill style={{ transformOrigin: '0 0', transform: `translate(${SAFE_DX}px, ${SAFE_DY}px) scale(${SAFE_S})` }}>
         <Logo x={390} y={90} w={300} />
         <div style={{ position: 'absolute', left: 0, width: THUMB_W, top: 320, textAlign: 'center', fontFamily: FONT, fontWeight: 800, fontSize: 116, lineHeight: 1.12, color: WHITE, whiteSpace: 'nowrap' }}>{title}</div>
@@ -577,7 +581,7 @@ export const ThumbS2E4: React.FC = () => {
   );
 };
 
-// "Makan sepiring dengan ODHIV, tertular nggak ya?" (tema biru): ODHIV (perempuan, pink, virus kecil di dada) dan kamu (biru) duduk di meja, satu piring, masing-masing sendok sendiri; lantai area gelap; pill "sepiring"
+// "Makan sepiring dengan ODHIV, tertular nggak ya?" (tema zaitun): ODHIV (perempuan, pink, virus kecil di dada) dan kamu (biru) duduk berhadapan di meja lebar, masing-masing piring dan sendok sendiri (sendok digenggam di tengah gagang, mengaduk di piring, tidak ke mulut); lantai area gelap; pill "makan bersama"
 const ikThumb = (x: number, cy: number, s: number, face: 1 | -1, tx: number, ty: number): [number, number, number] => {
   const lx = ((tx - x) * face) / s, ly = (ty - cy) / s + 50;
   const vx = lx - 4, vy = ly + 196 - 50 + 50 - 50;
@@ -592,20 +596,41 @@ const ikThumb = (x: number, cy: number, s: number, face: 1 | -1, tx: number, ty:
 export const ThumbS2E5: React.FC = () => {
   const S5 = 1.15, GR = 1720;
   const cy = GR - 218 * S5, TTt = Math.round(cy - 44 * S5);
-  const XL5 = 300, XR5 = 780;
-  const spoon = (x: number, y: number, rot: number) => (
-    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(1.15)`}>
-      <rect x={-8} y={0} width={16} height={120} rx={8} fill="#EAF2FB" />
-      <ellipse cx={0} cy={-18} rx={26} ry={36} fill="#EAF2FB" />
-      <ellipse cx={-8} cy={-26} rx={7} ry={15} fill="#fff" opacity={0.6} />
+  const XL5 = 230, XR5 = 850;
+  const PL = 420, PR = 660;
+  // sendok: (bx,by) = pusat cekungan di makanan; gagang miring ke arah tangan (dir 1 = ke kiri atas, -1 = ke kanan atas)
+  const ANG = 116, SS = 1.15, GRIP = 66;
+  const rad = (ANG * Math.PI) / 180;
+  const spoonGeo = (bx: number, by: number, dir: 1 | -1) => {
+    const ox = bx - 20 * SS * Math.sin(rad) * dir, oy = by + 20 * SS * Math.cos(rad);
+    return { ox, oy, gx: ox - GRIP * SS * Math.sin(rad) * dir, gy: oy + GRIP * SS * Math.cos(rad) };
+  };
+  const spoon = (bx: number, by: number, dir: 1 | -1) => {
+    const { ox, oy } = spoonGeo(bx, by, dir);
+    return (
+      <g transform={`translate(${ox} ${oy}) rotate(${ANG * dir}) scale(${SS})`}>
+        <rect x={-7} y={0} width={14} height={118} rx={7} fill="#EAF2FB" />
+        <ellipse cx={0} cy={-18} rx={20} ry={27} fill="#EAF2FB" />
+      </g>
+    );
+  };
+  const plate = (x: number, k: number) => (
+    <g transform={`translate(${x} ${TTt - 10})`}>
+      <ellipse cx={0} cy={8} rx={100} ry={26} fill="#B3C7DC" />
+      <ellipse cx={0} cy={0} rx={100} ry={26} fill="#FFFFFF" />
+      <ellipse cx={0} cy={-2} rx={66} ry={15} fill="#F3E9DA" />
+      <ellipse cx={-14 * k} cy={-8} rx={28} ry={14} fill="#F4D77E" />
+      <circle cx={18 * k} cy={-10} r={12} fill="#7ED6A8" />
     </g>
   );
-  const tL = { x: 490, y: TTt - 24 }, tR = { x: 590, y: TTt - 24 };
-  const pL = { ...POSES_SIDE.duduk, lean: 4, armN: ikThumb(XL5, cy, S5, 1, tL.x, tL.y), armF: [6, 96, 0] as [number, number, number] };
-  const pR = { ...POSES_SIDE.duduk, lean: 4, armN: ikThumb(XR5, cy, S5, -1, tR.x, tR.y), armF: [6, 96, 0] as [number, number, number] };
+  const sL = { x: PL + 6, y: TTt - 22 }, sR = { x: PR - 6, y: TTt - 22 };
+  const gL = spoonGeo(sL.x, sL.y, 1), gR = spoonGeo(sR.x, sR.y, -1);
+  const hL = { x: gL.gx, y: gL.gy }, hR = { x: gR.gx, y: gR.gy };
+  const pL = { ...POSES_SIDE.duduk, lean: 6, armN: ikThumb(XL5, cy, S5, 1, hL.x, hL.y), armF: [6, 96, 0] as [number, number, number] };
+  const pR = { ...POSES_SIDE.duduk, lean: 6, armN: ikThumb(XR5, cy, S5, -1, hR.x, hR.y), armF: [6, 96, 0] as [number, number, number] };
   return (
     <ThumbFrame
-      theme="biru"
+      theme="zaitun"
       title={
         <>
           Makan sepiring
@@ -620,7 +645,9 @@ export const ThumbS2E5: React.FC = () => {
       glowY={1450}
     >
       <svg width={THUMB_W} height={THUMB_H} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
-        <rect x={-600} y={GR} width={2300} height={1200} fill="#030E26" opacity={0.34} />
+        <rect x={-600} y={GR} width={2300} height={1200} fill="#04110A" opacity={0.34} />
+        <rect x={526} y={TTt + 30} width={28} height={GR - TTt - 44} rx={12} fill="#B3C7DC" />
+        <rect x={450} y={GR - 22} width={180} height={22} rx={11} fill="#B3C7DC" />
         <g>
           <Chair cx={XL5} cy={cy} s={S5} />
           <ActorSide cx={XL5} cy={cy} s={S5} role="pink" pose={pL} />
@@ -631,21 +658,16 @@ export const ThumbS2E5: React.FC = () => {
         </g>
         <circle cx={XL5 + 40} cy={cy - 124 * S5 + 20} r={46} fill="#fff" opacity={0.26} />
         <FlatVirus cx={XL5 + 40} cy={cy - 124 * S5 + 20} r={32} />
-        <rect x={190} y={TTt} width={700} height={30} rx={15} fill="#EAF2FB" />
-        <rect x={220} y={TTt + 30} width={26} height={GR - TTt - 30} rx={12} fill="#B3C7DC" />
-        <rect x={834} y={TTt + 30} width={26} height={GR - TTt - 30} rx={12} fill="#B3C7DC" />
-        <g transform={`translate(540 ${TTt - 12}) scale(1.1)`}>
-          <ellipse cx={0} cy={10} rx={130} ry={34} fill="#B3C7DC" />
-          <ellipse cx={0} cy={0} rx={130} ry={34} fill="#FFFFFF" />
-          <ellipse cx={0} cy={-2} rx={86} ry={20} fill="#DDEBFF" />
-          <ellipse cx={-26} cy={-10} rx={34} ry={20} fill="#F4D77E" />
-          <circle cx={22} cy={-12} r={16} fill="#7ED6A8" />
-          <circle cx={44} cy={-6} r={11} fill="#FFB07A" />
-        </g>
-        {spoon(tL.x, tL.y + 10, 70)}
-        {spoon(tR.x, tR.y + 10, -70)}
+        <rect x={250} y={TTt} width={580} height={30} rx={15} fill="#EAF2FB" />
+        {plate(PL, 1)}
+        {plate(PR, -1)}
+        {spoon(sL.x, sL.y, 1)}
+        {spoon(sR.x, sR.y, -1)}
+        {/* kepalan tangan menggenggam tengah gagang (di atas sendok) */}
+        <circle cx={hL.x} cy={hL.y} r={26} fill="#FF9EC4" />
+        <circle cx={hR.x} cy={hR.y} r={26} fill="#7FB3FF" />
       </svg>
-      <Pill cx={540} cy={1790} text="sepiring" bg="#EAF2FB" fg="#12304F" size={52} />
+      <Pill cx={540} cy={1790} text="makan bersama" bg="#EAF2FB" fg="#163322" size={52} />
     </ThumbFrame>
   );
 };
