@@ -669,34 +669,40 @@ export const ThumbS2E5: React.FC = () => {
 };
 
 // ---- S2E6: "Tidak terdeteksi maka tidak menularkan. Ini Buktinya."
-export const ThumbS2E6: React.FC = () => (
-  <ThumbFrame
-    theme="teal"
-    title={
-      <>
-        <span style={{ color: TEAL }}>Tidak terdeteksi</span>
-        <br />
-        maka tidak
-        <br />
-        menularkan.
-        <br />
-        Ini Buktinya.
-      </>
-    }
-    glowY={1450}
-  >
-    <Svg>
-      <TestKit cx={250} cy={1470} s={1.4} lines={1} />
-      <Document cx={540} cy={1500} s={1.5} stamp />
-      <Person cx={800} cy={1530} s={1.4} color="#B9A2F5" />
-      <Person cx={950} cy={1530} s={1.4} color="#7ED6A8" />
-      <circle cx={950} cy={1575} r={50} fill="#fff" opacity={0.26} />
-      <FlatVirus cx={950} cy={1575} r={14} />
-      <Heart cx={875} cy={1330} s={0.6} color="#F4A6C8" />
-    </Svg>
-    <Pill cx={540} cy={1790} text="tidak menular" bg="#EAF2FB" fg="#12304F" size={52} />
-  </ThumbFrame>
-);
+export const ThumbS2E6: React.FC = () => {
+  // pasangan berpelukan (kamu = biru laki-laki, ODHIV = pink perempuan) tampak depan; virus kecil di dada pink dibuat samar = tidak terdeteksi
+  const S6 = 0.82, GR = 1720, XL6 = 445, XR6 = 635;
+  const cy = GR - 354 * S6, chestY = cy - 118 * S6;
+  return (
+    <ThumbFrame
+      theme="teal"
+      title={
+        <>
+          <span style={{ color: TEAL }}>Tidak terdeteksi</span>
+          <br />
+          maka tidak
+          <br />
+          menularkan.
+          <br />
+          Ini Buktinya.
+        </>
+      }
+      glowY={1400}
+    >
+      <svg width={THUMB_W} height={THUMB_H} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
+        <rect x={-600} y={GR} width={2300} height={1200} fill="#030E26" opacity={0.34} />
+        <Actor cx={XL6} cy={cy} s={S6} role="blue" pose={{ head: 12, lean: 4, armR: [88, -30, 0] }} />
+        <Actor cx={XR6} cy={cy} s={S6} role="pink" pose={{ head: -12, lean: -4, armL: [88, -30, 0] }} />
+        <circle cx={XR6} cy={chestY} r={40} fill="#fff" opacity={0.22} />
+        <g opacity={0.45}>
+          <FlatVirus cx={XR6} cy={chestY} r={16} />
+        </g>
+        <Heart cx={540} cy={1035} s={0.62} color="#F4A6C8" />
+      </svg>
+      <Pill cx={540} cy={1790} text="tidak menular" bg="#EAF2FB" fg="#12304F" size={52} />
+    </ThumbFrame>
+  );
+};
 
 // ---- S2E7: "Nyamuk gigit ODHIV, lalu gigit kamu. Bisa ketularan?" (tema biru)
 export const ThumbS2E7: React.FC = () => (
