@@ -4,7 +4,7 @@ import { FONT } from '../Board';
 import { FlatCell, FlatVirus, Figure, SHAPE_COL } from '../shared/shapes';
 import { Glass, VDot, WATER_CLEAR } from '../ep5/shapes5';
 import { Actor, ActorSide, Chair, POSES_FRONT, POSES_SIDE } from '../shared/actor';
-import { BodyLens, Calendar, Capsule, Clock, CrossBadge, Group, LineChart, Person, TestKit, Document, Clinic, Tablet, PersonPose, Heart, Mosquito, Seed, Home, PointHand, BloodTube, Magnifier } from '../shared/library';
+import { BodyLens, Calendar, Capsule, Clock, CrossBadge, Group, LineChart, Person, TestKit, Document, Clinic, Tablet, PersonPose, Heart, MosquitoFeed, Seed, Home, PointHand, BloodTube, Magnifier } from '../shared/library';
 
 // Thumbnail 9:16 (1080x1920) untuk "Apa bedanya HIV dan AIDS?". Tokoh dari src/shared/shapes.tsx, logo asli.
 export const THUMB_W = 1080;
@@ -746,8 +746,8 @@ export const ThumbS2E7: React.FC = () => {
         <circle cx={190} cy={chestY} r={46} fill="#fff" opacity={0.26} />
         <FlatVirus cx={190} cy={chestY} r={19} />
         <Actor cx={890} cy={cy} s={S7} role="blue" />
-        <Mosquito cx={575} cy={1330} s={1.5} belly={1} wing={0.5} />
-        <CrossBadge cx={650} cy={1140} s={0.85} />
+        <MosquitoFeed cx={831} cy={1259} s={0.85} depth={0.8} belly={1} wing={0.5} />
+        <CrossBadge cx={545} cy={1290} s={0.85} />
       </svg>
       <Pill cx={540} cy={1800} text="bisa ketularan" bg="#EAF2FB" fg="#12304F" size={52} />
     </ThumbFrame>

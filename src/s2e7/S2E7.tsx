@@ -276,29 +276,48 @@ const S0 = 0.95; // skala tokoh dua orang
 const MS = 1.4; // skala nyamuk utama
 const YX = 170, BX = 910; // orang dengan HIV (kuning) kiri, kamu (biru) kanan
 const BR = 20; // sudut gigitan di sisi lengan
+const MQS = 0.5; // nyamuk terbang (kecil)
+const MFS = 0.5; // nyamuk mendarat di kulit
+// titik belalai masuk di puncak bahu (permukaan kulit mendatar); side 'R' = bahu di kanan layar
+const feedTip = (x: number, s: number, side: 'L' | 'R') => [x + (side === 'R' ? 1 : -1) * s * 74, cyOf(GROUND, s) - 222 * s];
+// nyamuk mendarat: kaki di kulit, belalai miring masuk. (x,y) = titik belalai masuk; flip = menghadap kiri
+const Mf: React.FC<{ x: number; y: number; s?: number; flip?: boolean; depth?: number; dmax?: number; belly?: number; t: number; op?: number }> = ({ x, y, s = MFS, flip = false, depth = 0, dmax, belly = 0, t, op = 1 }) =>
+  op < 0.01 ? null : (
+    <g transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`} opacity={op}>
+      <L.MosquitoFeed cx={0} cy={0} s={s} depth={depth} dmax={dmax} belly={belly} wing={t * 34} />
+    </g>
+  );
+// pusat badan nyamuk terbang yang akan mendarat di titik (tx,ty)
+const flyAt = (tx: number, ty: number, flip: boolean, s = MQS) => bodyFor(tx, ty, s, 35, flip);
 
 // ---- Adegan 1 (kalimat 1): nyamuk menggigit lengan orang dengan HIV (perut terisi darah), lalu terbang dan menggigit lengan kamu
 const Scene1: React.FC<{ t: number }> = ({ t }) => {
   const c1 = CL(1, 1);
   const pp = pr(t, 0.0, 0.6, back);
-  const [yx, yy] = armEdge(YX, GROUND, S0, 'R');
-  const [bx, by] = armEdge(BX, GROUND, S0, 'L');
-  const [gx, gy] = bodyFor(yx, yy, MS, BR, true);
-  const [lx, ly] = bodyFor(bx, by, MS, BR, false);
+  const [ytx, yty] = feedTip(YX, S0, 'R');
+  const [btx, bty] = feedTip(BX, S0, 'L');
+  const [gx, gy] = flyAt(ytx, yty, true);
+  const [lx, ly] = flyAt(btx, bty, false);
   const fin = pr(t, 0, 1.2, sine);
-  const belly = pr(t, 1.4, 2.5, sine);
   const mv = pr(t, c1, c1 + 1.1, sine);
   const arc = Math.sin(mv * Math.PI) * 190;
   const x = t < c1 ? lerp(560, gx, fin) : lerp(gx, lx, mv);
   const y = t < c1 ? lerp(520, gy, fin) : lerp(gy, ly, mv) - arc;
   const flip = !(t >= c1 && mv > 0.5);
+  const belly = pr(t, 1.5, 2.6, sine);
+  const dY = pr(t, 1.2, 1.6) * (1 - pr(t, c1 - 0.5, c1 - 0.15));
+  const lY = t < c1 ? pr(fin, 0.9, 1) : 1 - pr(mv, 0, 0.1);
+  const lB = pr(mv, 0.9, 1);
+  const dB = pr(t, c1 + 1.15, c1 + 1.5);
   return (
     <>
       <Floor />
       <Fr x={YX} s={S0 * pp} role="yellow" op={pp} />
       <Lens x={YX} s={S0} op={pp} />
       <Fr x={BX} s={S0 * pp} role="blue" op={pp} />
-      <Mq x={x} y={y} s={MS} rot={BR} flip={flip} belly={t < c1 ? belly : 1} t={t} fly={fin < 1 || (mv > 0 && mv < 1)} />
+      <Mq x={x} y={y} s={MQS} rot={35} flip={flip} belly={t < c1 ? belly : 1} t={t} fly op={1 - Math.max(lY, lB)} />
+      <Mf x={ytx} y={yty} flip depth={dY} belly={belly} t={t} op={lY} />
+      <Mf x={btx} y={bty} depth={dB} belly={1} t={t} op={lB} />
     </>
   );
 };
@@ -306,7 +325,7 @@ const Scene1: React.FC<{ t: number }> = ({ t }) => {
 // ---- Adegan 2 (kalimat 2-3): virus mencoba berpindah lewat nyamuk ke "kamu"; "Tidak." = terpental kembali
 const Scene2: React.FC<{ t: number }> = ({ t }) => {
   const [bx, by] = armEdge(BX, GROUND, S0, 'L');
-  const [lx, ly] = bodyFor(bx, by, MS, BR, false);
+  const [btx, bty] = feedTip(BX, S0, 'L');
   const [cx0, cy0] = chest(YX, GROUND, S0);
   const go = pr(t, T(2) + 0.15, T(2) + 1.9, sine) * 0.8;
   const back_ = pr(t, T(3) + 0.1, T(3) + 1.0, sine);
@@ -321,7 +340,7 @@ const Scene2: React.FC<{ t: number }> = ({ t }) => {
       <Fr x={YX} s={S0} role="yellow" />
       <Lens x={YX} s={S0} />
       <Fr x={BX} s={S0} role="blue" pose={{ head: 14 * tilt }} />
-      <Mq x={lx} y={ly} s={MS} rot={BR} belly={1} t={t} fly={false} />
+      <Mf x={btx} y={bty} depth={0.9} belly={1} t={t} />
       <L.SpeechBubble cx={BX - 40} cy={headTop(GROUND, S0) - 130} s={0.85 * q} op={q} text="?" w={200} tail="r" />
       <FlatVirus cx={vx} cy={vy} r={28} rot={t * 30} />
       <Badge kind="no" x={vx} y={vy - 95} s={0.7} k={cr} />
@@ -338,15 +357,14 @@ const Scene3: React.FC<{ t: number }> = ({ t }) => {
   const wideOp = 1 - pr(t, cA + 0.35, cB - 0.1);
   const macroOp = pr(t, cA + 0.4, cB);
   // ---- tampak lebar (lanjutan adegan 2): kamu digigit di sisi lengan
-  const [bx, by] = armEdge(BX, GROUND, S0, 'L');
-  const [lx, ly] = bodyFor(bx, by, MS, BR, false);
+  const [bx, by] = feedTip(BX, S0, 'L');
   const zs = lerp(1, 5.2, zoom * zoom);
   // ---- tampak makro
   const pierce = pr(t, CL(5, 1) - 0.1, CL(5, 1) + 0.85, sine);
-  const SM = 2.0;
-  const tipY = lerp(780, VESSEL_Y - 40, pierce);
-  const [mbx, mby] = bodyFor(540, tipY, SM, 90, false);
-  const hover = t < CL(5, 1) - 0.1 ? 10 * Math.sin(t * 6) : 0;
+  const SM = 1.5, DM = 150; // skala nyamuk makro, kedalaman belalai (satuan lokal)
+  const dpx = DM * SM * pierce; // kedalaman belalai (px kanvas)
+  const tipY = SURF + dpx;
+  const tipX = 540 + dpx / Math.tan(rad(58));
   const c2 = CL(5, 2);
   const c3 = CL(5, 3);
   const drops = [0, 1, 2, 3].map((i) => {
@@ -356,15 +374,14 @@ const Scene3: React.FC<{ t: number }> = ({ t }) => {
   const lab = pr(t, c2 + 0.1, c2 + 0.5) * (1 - pr(t, c3 - 0.2, c3 + 0.1));
   const rd = pop(t, c3, 0.5);
   const crs = pop(t, c3 + 0.9, 0.4);
-  const dent = 24 * pierce;
+  const dent = 10 * pierce;
   const skinTop = `M -60 ${SURF} L 470 ${SURF} Q 540 ${SURF + dent * 1.6} 610 ${SURF} L 1140 ${SURF} L 1140 1420 L -60 1420 Z`;
-  const [tx, ty] = [540, tipY];
-  return (
+    return (
     <>
       <g opacity={wideOp} transform={`translate(${bx} ${by}) scale(${zs}) translate(${-bx} ${-by})`}>
         <Floor />
         <Fr x={BX} s={S0} role="blue" />
-        <Mq x={lx} y={ly} s={MS} rot={BR} belly={1} t={t} fly={false} />
+        <Mf x={bx} y={by} depth={0.9} belly={1} t={t} />
       </g>
       <g opacity={macroOp} transform={`translate(540 1100) scale(${lerp(0.45, 1, zoom)}) translate(-540 -1100)`}>
         <path d={skinTop} fill="#E7A98B" />
@@ -380,22 +397,22 @@ const Scene3: React.FC<{ t: number }> = ({ t }) => {
         {drops.map((d) =>
           d ? (
             <g key={d.i} opacity={Math.sin(d.u * Math.PI)}>
-              <circle cx={540} cy={lerp(tipY - 150, tipY, Math.min(1, d.u * 1.4))} r={15} fill={SAL} />
+              <circle cx={lerp(540, tipX, Math.min(1, d.u * 1.4))} cy={lerp(SURF, tipY, Math.min(1, d.u * 1.4))} r={15} fill={SAL} />
               {d.u > 0.7 &&
                 [-1, 0, 1].map((k) => (
-                  <circle key={k} cx={540 + k * 46 * (d.u - 0.7) * 3.3} cy={tipY + 20 + (1 - Math.abs(k)) * 40 * (d.u - 0.7) * 3.3} r={20} fill={SAL} />
+                  <circle key={k} cx={tipX + k * 46 * (d.u - 0.7) * 3.3} cy={tipY + 20 + (1 - Math.abs(k)) * 40 * (d.u - 0.7) * 3.3} r={20} fill={SAL} />
                 ))}
             </g>
           ) : null,
         )}
-        <Mq x={mbx + (hover ? hover * 0.3 : 0)} y={mby - hover} s={SM} rot={90} belly={0.35} t={t} fly={pierce < 0.02} />
+        <Mf x={540} y={SURF} s={SM} depth={pierce} dmax={DM} belly={0.35} t={t} />
         <SvgPill x={800} y={1130} text="air liur" k="neutral" size={38} op={lab} />
         <g opacity={rd}>
-          <g transform={`translate(230 700) scale(${1.3 * rd})`}>
+          <g transform={`translate(230 520) scale(${1.3 * rd})`}>
             <path d={DROP_D} fill={BLOOD} />
             <FlatVirus cx={4} cy={30} r={25} rot={t * 24} />
           </g>
-          <Badge kind="no" x={230} y={715} s={1.1} k={crs} />
+          <Badge kind="no" x={230} y={535} s={1.1} k={crs} />
         </g>
       </g>
     </>
@@ -404,9 +421,9 @@ const Scene3: React.FC<{ t: number }> = ({ t }) => {
 
 // ---- Adegan 4 (kalimat 6): belalai hanya menyisakan darah sangat kecil (tetes mengecil jauh di bawah ukuran semula)
 const Scene4: React.FC<{ t: number }> = ({ t }) => {
-  const s = 1.9;
+  const s = 1.1;
   const fin = pop(t, T(6), 0.6);
-  const mx = 360, my = 900;
+  const mx = 330, my = 900;
   const [tx, ty] = tipOf(mx, my, s, 0, false);
   const c = CL(6, 1);
   const shrink = pr(t, c + 0.4, c + 3.0, sine);
@@ -442,6 +459,8 @@ const Scene5: React.FC<{ t: number }> = ({ t }) => {
   const cr = pop(t, c2 + 0.9, 0.5);
   const bs = 0.9;
   const [sx, sy] = chest(880, GROUND, bs);
+  const [ltx, lty] = [400, 1192];
+  const [lfx, lfy] = flyAt(ltx, lty, false, 0.7);
   return (
     <>
       <Floor />
@@ -449,7 +468,8 @@ const Scene5: React.FC<{ t: number }> = ({ t }) => {
         <ellipse cx={0} cy={0} rx={290} ry={52} fill="#5FBF8F" />
         <path d="M -260 2 Q 0 -6 260 2" fill="none" stroke="#3FAF7C" strokeWidth={8} />
       </g>
-      <Mq x={lerp(220, 320, land)} y={lerp(720, 1090, land)} s={1.35} rot={0} belly={lerp(1, 0.15, digest)} t={t} fly={land < 1} />
+      <Mq x={lerp(220, lfx, land)} y={lerp(720, lfy, land)} s={0.7} rot={35} belly={lerp(1, 0.15, digest)} t={t} fly op={1 - pr(land, 0.9, 1)} />
+      <Mf x={ltx} y={lty} s={0.7} belly={lerp(1, 0.15, digest)} t={t} op={pr(land, 0.9, 1)} />
       <g opacity={clk}>
         <L.Clock cx={620} cy={700} s={1.15 * clk} frac={digest * 0.8 + 0.1} hour={3} />
       </g>
@@ -464,7 +484,7 @@ const Scene5: React.FC<{ t: number }> = ({ t }) => {
 
 // ---- Adegan 6 (kalimat 8): HIV tidak berkembang biak dan tidak bertahan hidup di dalam serangga (nyamuk melayang naik turun)
 const Scene6: React.FC<{ t: number }> = ({ t }) => {
-  const s = 2.3;
+  const s = 1.6;
   const mx = 450, my0 = 960;
   const big = pop(t, T(8), 0.6);
   const hov = 44 * Math.sin(t * 2.6);
@@ -489,7 +509,7 @@ const Scene6: React.FC<{ t: number }> = ({ t }) => {
           <FlatVirus cx={bx + (i ? 56 : -56) * tryA} cy={by + (i ? -30 : 36) * tryA} r={30 * tryA} />
         </g>
       ))}
-      <Virus x={bx} y={by} r={42 * vin * (1 - 0.35 * die)} dim={1 - 0.7 * die} t={t} />
+      <Virus x={bx} y={by} r={34 * vin * (1 - 0.35 * die)} dim={1 - 0.7 * die} t={t} />
       <Badge kind="no" x={bx + 10} y={by - 170 - hov * 0.2} s={0.9} k={cr} />
     </>
   );
@@ -526,7 +546,7 @@ const SwarmArea: React.FC<{ t: number; a: number }> = ({ t, a }) => (
     })}
     {SWARM.map(([x, y, s, ph], i) => {
       const k = pop(t, a + 0.2 + i * 0.12, 0.5);
-      return <Mq key={i} x={x + 40 * Math.sin(t * 1.6 + ph)} y={y + 30 * Math.cos(t * 2.1 + ph)} s={s * k} rot={Math.sin(t * 2 + ph) * 8} flip={Math.cos(t * 1.6 + ph) < 0} t={t + ph} op={k} />;
+      return <Mq key={i} x={x + 40 * Math.sin(t * 1.6 + ph)} y={y + 30 * Math.cos(t * 2.1 + ph)} s={s * 0.6 * k} rot={Math.sin(t * 2 + ph) * 8} flip={Math.cos(t * 1.6 + ph) < 0} t={t + ph} op={k} />;
     })}
   </>
 );
@@ -665,7 +685,7 @@ const Scene11: React.FC<{ t: number }> = ({ t }) => {
       <Fr x={yx} gy={gy} s={0.88 * g} role="yellow" op={g} pose={{ armL: mj([7, 0, 0], HUG_L, touch) }} />
       <Lens x={yx} gy={gy} s={0.88} op={g} />
       <L.Heart cx={540} cy={640} s={0.75 * heart} op={heart} color="#F4A6C8" />
-      <Mq x={880 + 30 * Math.sin(t * 1.4)} y={560 + 20 * Math.cos(t * 1.9)} s={0.9 * lv} rot={Math.sin(t * 2) * 6} t={t} op={lv} />
+      <Mq x={880 + 30 * Math.sin(t * 1.4)} y={560 + 20 * Math.cos(t * 1.9)} s={0.5 * lv} rot={Math.sin(t * 2) * 6} t={t} op={lv} />
       <Badge kind="ok" x={880} y={430} s={0.7} k={ok} />
     </>
   );
@@ -674,24 +694,27 @@ const Scene11: React.FC<{ t: number }> = ({ t }) => {
 // ---- Adegan 12 (kalimat 14): dari gigitan nyamuk, yang perlu dikhawatirkan hanya gatalnya
 const Scene12: React.FC<{ t: number }> = ({ t }) => {
   const BS2 = 1.0, X = 700;
-  const [ax, ay] = armEdge(X, GROUND, BS2, 'L');
-  const [bx, by] = bodyFor(ax, ay, MS, BR, false);
+  const [ax, ay] = feedTip(X, BS2, 'L');
+  const [fx, fy] = flyAt(ax, ay, false);
   const p = pop(t, T(14), 0.5);
   const fin = pr(t, T(14), CL(14, 0) + 0.8, sine);
   const leave = pr(t, CL(14, 1) - 0.3, CL(14, 1) + 1.2, in3);
-  const x = lerp(lerp(160, bx, fin), -140, leave), y = lerp(lerp(620, by, fin), 380, leave);
-  const bump = pop(t, CL(14, 0) + 0.8, 0.5);
+  const x = lerp(lerp(160, fx, fin), -140, leave), y = lerp(lerp(620, fy, fin), 380, leave);
+  const landed = pr(fin, 0.9, 1) * (1 - pr(leave, 0, 0.05));
+  const dep = pr(t, CL(14, 0) + 0.8, CL(14, 0) + 1.1) * (1 - pr(t, CL(14, 1) - 0.6, CL(14, 1) - 0.3));
+  const bump = pop(t, CL(14, 0) + 1.1, 0.5);
   const wig = Math.sin(t * 22) * 4;
   const itch = pop(t, CL(14, 1) + 0.1, 0.5);
   return (
     <>
       <Floor />
       <Fr x={X} s={BS2 * p} role="blue" op={p} />
-      <Mq x={x} y={y} s={MS} rot={BR} belly={0.4} t={t} fly={fin < 1 || leave > 0} />
-      <circle cx={ax + 4} cy={ay + 4} r={20 * bump} fill="#FF8A7A" />
+      <Mq x={x} y={y} s={MQS} rot={35} belly={0.4} t={t} fly op={1 - landed} />
+      <Mf x={ax} y={ay} depth={dep} belly={0.4} t={t} op={landed} />
+      <circle cx={ax + 30} cy={ay + 6} r={16 * bump} fill="#FF8A7A" />
       <g opacity={itch} stroke="#FF8A7A" strokeWidth={9} strokeLinecap="round">
         {[0, 1, 2].map((i) => (
-          <line key={i} x1={ax - 90 + i * 36 + wig} y1={ay - 56 - (i === 1 ? 16 : 0)} x2={ax - 72 + i * 36 + wig} y2={ay - 26 - (i === 1 ? 16 : 0)} />
+          <line key={i} x1={ax - 150 + i * 36 + wig} y1={ay - 56 - (i === 1 ? 16 : 0)} x2={ax - 132 + i * 36 + wig} y2={ay - 26 - (i === 1 ? 16 : 0)} />
         ))}
       </g>
     </>
