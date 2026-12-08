@@ -8,9 +8,9 @@ export type { Seg, Cue } from '../shared/cues';
 const fixClauses = (n: number, cl: [string, number, number][]) => cl.map(([text, a, b]) => ({ text, a, b, anchored: true }));
 export const SYNC_SEGS = RAW.map((s) =>
   s.n === 4
-    ? { ...s, clauses: fixClauses(4, [['HIV hanya menular lewat lima cairan:', 6.61, 9.32], ['darah,', 9.78, 10.38], ['air mani,', 10.58, 11.31], ['cairan vagina,', 11.49, 12.46], ['cairan dubur,', 12.68, 13.7], ['dan ASI.', 13.74, 14.54]]) }
+    ? { ...s, clauses: fixClauses(4, [['HIV hanya menular lewat lima cairan:', 6.47, 9.02], ['darah,', 9.48, 10.07], ['air mani,', 10.3, 11.0], ['cairan vagina,', 11.25, 12.23], ['cairan dubur,', 12.55, 13.39], ['dan air susu ibu.', 13.52, 14.79]]) }
     : s.n === 8
-      ? { ...s, clauses: fixClauses(8, [['Keringat,', 31.91, 32.38], ['air mata,', 32.67, 33.35], ['dan urine pun bukan.', 33.4, 34.48]]) }
+      ? { ...s, clauses: fixClauses(8, [['Keringat,', 32.16, 32.63], ['air mata,', 32.92, 33.6], ['dan urine pun bukan.', 33.65, 34.73]]) }
       : s,
 );
 

@@ -309,70 +309,52 @@ const ikSide = (x: number, gy: number, s: number, pose: SidePose, face: 1 | -1, 
   return [phi - al, 180 - ga, 0];
 };
 const Floor: React.FC<{ op?: number }> = ({ op = 1 }) => (op < 0.01 ? null : <rect x={-300} y={GROUND} width={1700} height={900} fill="#030E26" opacity={0.34 * op} />);
-// ======== karakter modular: panggung makan (dua orang duduk di meja), semua gerak lewat sudut sendi ========
+// ======== karakter modular: panggung makan (dua orang duduk di meja lebar, masing-masing piring dan sendok sendiri), semua gerak lewat sudut sendi ========
 type V2 = { x: number; y: number };
 const lv = (a: V2, b: V2, k: number): V2 => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) });
 const ss = (t: number, a: number, b: number) => ez(t, a, b, sine);
 const S = 1.1; // skala tokoh
 const GY = GROUND; // kaki kursi menapak lantai
-const XL = 350; // orang dengan HIV (perempuan, pink), menghadap kanan
-const XR = 730; // kamu (biru), menghadap kiri
+const XL = 215; // orang dengan HIV (perempuan, pink), menghadap kanan
+const XR = 865; // kamu (biru), menghadap kiri
 const SEAT: SidePose = POSES_SIDE.duduk;
 const CYS = cyOf(GY, S, true);
 const TT = Math.round(CYS - 44); // permukaan meja
-const mouthAt = (who: 0 | 1, lean: number): V2 => sideW(who === 0 ? XL : XR, CYS, S, who === 0 ? 1 : -1, lean, 56, -292);
-const mouthL = mouthAt(0, 0);
-const mouthR = mouthAt(1, 0);
 const chestL = sideW(XL, CYS, S, 1, 0, 22, -124);
-const REST_A: V2 = { x: 440, y: TT - 12 }; // sendok orang dengan HIV tergeletak di meja
-const REST_B: V2 = { x: 640, y: TT - 12 }; // sendok kamu
-const RH_L: V2 = { x: XL + 112, y: TT - 10 };
-const RH_R: V2 = { x: XR - 112, y: TT - 10 };
+const PLX0 = 430; // piring orang dengan HIV
+const PLX1 = 650; // piring kamu
+const SP = 0.85; // skala sendok
+const rad = (d: number) => (d * Math.PI) / 180;
+// sendok digambar dari titik pangkal gagang; "bowl" = pusat sendok (kepala), grip = titik tengah gagang tempat telapak tangan menggenggam
+const anchorOf = (b: V2, r: number): V2 => ({ x: b.x - 18 * SP * Math.sin(rad(r)), y: b.y + 18 * SP * Math.cos(rad(r)) });
+const gripOf = (b: V2, r: number): V2 => ({ x: b.x - 78 * SP * Math.sin(rad(r)), y: b.y + 78 * SP * Math.cos(rad(r)) });
+type SpS = { b: V2; r: number };
+const REST_A: SpS = { b: { x: PLX0 + 28, y: TT - 30 }, r: 100 }; // sendok tergeletak di piring
+const REST_B: SpS = { b: { x: PLX1 - 28, y: TT - 30 }, r: -100 };
+const RH_L: V2 = { x: XL + 112, y: TT - 12 };
+const RH_R: V2 = { x: XR - 112, y: TT - 12 };
 const sitPose = (x: number, face: 1 | -1, tgt: V2, extra: SidePose = {}): SidePose => {
   const base = { ...SEAT, ...extra };
   return { ...base, armN: ikSide(x, GY, S, base, face, true, tgt), armF: [6, 96, 0] };
 };
 
-// Siklus makan: tiap orang pakai sendoknya SENDIRI. Sendok turun ke piring (menyendok), naik ke mulut, mengunyah, turun lagi.
-const LC = [3.4, 3.9];
-const PH = [0, 1.7];
-const loopSpoon = (who: 0 | 1, t: number, t0: number, split: number) => {
+// Kerja sendok: tiap orang pakai sendoknya SENDIRI dan hanya mengaduk/memotong makanan di piringnya (tidak ke mulut).
+const workSpoon = (who: 0 | 1, t: number, t0: number, merge: number) => {
   const face = who === 0 ? 1 : -1;
-  const D: V2 = who === 0 ? { x: 490 - 78 * split, y: TT - 28 } : { x: 590 + 78 * split, y: TT - 28 };
+  const px = who === 0 ? lerp(PLX0, 540, merge) : lerp(PLX1, 540, merge);
   const rest = who === 0 ? REST_A : REST_B;
-  const lc = LC[who];
-  const u = ((((t - t0 - PH[who]) % lc) + lc) % lc) / lc;
-  const m = u < 0.12 ? 0 : u < 0.5 ? ss(u, 0.12, 0.5) : u < 0.72 ? 1 : 1 - ss(u, 0.72, 1);
-  const lean = 6 * m;
-  const M = mouthAt(who, lean);
-  const scoop = u < 0.12 ? Math.sin((u / 0.12) * Math.PI) : 0;
-  const x = lerp(D.x, M.x, m);
-  const y = lerp(D.y + 8 * scoop, M.y, m) - 36 * Math.sin(m * Math.PI);
-  const rot = face * lerp(78, 38, m);
-  const chew = u >= 0.5 && u < 0.72 ? Math.sin(((u - 0.5) / 0.22) * Math.PI * 3) * 3 : 0;
+  const per = who === 0 ? 1.7 : 2.0;
+  const w = (2 * Math.PI * (t - t0 - (who === 0 ? 0 : 0.9))) / per;
+  const cur: V2 = { x: px - face * 16 + 22 * Math.sin(w), y: TT - 30 - 7 * (0.5 + 0.5 * Math.sin(2 * w + 1)) };
   const kin = ss(t, t0, t0 + 0.6);
-  return { pos: lv(rest, { x, y }, kin), rot: lerp(face * 80, rot, kin), lean: lean * kin, head: (3 * m + chew) * kin };
+  return { b: lv(rest.b, cur, kin), r: lerp(rest.r, face * (122 + 8 * Math.sin(w)), kin), lean: 3 * kin, head: 4 * kin };
 };
 
 // Rantai sendok: dipakai orang dengan HIV, diletakkan, DICUCI (inset keran), lalu dipakai lagi oleh kamu. Bukan sendok yang terbang antar orang.
 const CH = 4.3;
-const CH_KEYS: [number, V2, number][] = [
-  [0, REST_A, 80], [0.3, REST_A, 80], [1.0, mouthL, 38], [1.4, mouthL, 38], [1.9, REST_A, 80], [2.95, REST_A, 80],
-  [3.0, REST_B, -80], [3.25, REST_B, -80], [3.85, mouthR, -38], [4.15, mouthR, -38], [4.3, REST_B, -80],
-];
-const chainSpoon = (p: number) => {
-  const K = CH_KEYS;
-  if (p <= 0) return { pos: K[0][1], rot: K[0][2] };
-  for (let i = 0; i < K.length - 1; i++)
-    if (p <= K[i + 1][0]) {
-      const k = ss(p, K[i][0], K[i + 1][0]);
-      return { pos: lv(K[i][1], K[i + 1][1], k), rot: lerp(K[i][2], K[i + 1][2], k) };
-    }
-  return { pos: K[K.length - 1][1], rot: K[K.length - 1][2] };
-};
-const chainOp = (p: number) => (p < 2.5 ? 1 - ss(p, 1.95, 2.05) : ss(p, 2.95, 3.05)) * (p <= CH ? 1 : 0);
+const chainOp = (p: number) => (p < 0 || p > CH ? 0 : p < 2.5 ? 1 - ss(p, 1.95, 2.05) : ss(p, 2.95, 3.05));
 
-const WIN_STAGE: [number, number][] = [[-1, T(4) + 0.2], [T(5) - 0.3, T(8) + 0.2], [T(10) - 0.3, T(11) + 0.2], [CL(12, 0) - 0.3, T(13) + 0.1], [T(14) - 0.3, CLOSE]];
+const WIN_STAGE: [number, number][] = [[T(2) - 0.3, T(4) + 0.2], [T(5) - 0.3, T(8) + 0.2], [T(10) - 0.3, T(11) + 0.2], [CL(12, 0) - 0.3, T(13) + 0.1], [T(14) - 0.3, CLOSE]];
 const SEQ_A = CL(7, 2) + 0.05;
 const SEQ_B = CL(12, 1) + 0.2;
 const VIR_P0: V2 = chestL;
@@ -418,19 +400,20 @@ const WashInset: React.FC<{ p: number; t: number }> = ({ p, t }) => {
 const Stage: React.FC<{ t: number }> = ({ t }) => {
   const op = Math.max(...WIN_STAGE.map(([a, b]) => win(t, a, b, 0.4)));
   if (op < 0.01) return null;
-  const enter = t < 2 ? pr(t, 0.05, 0.8, back) : 1;
+  const enter = t < T(2) + 1 ? pr(t, T(2) - 0.2, T(2) + 0.5, back) : 1;
   const s = S * Math.max(0.02, enter);
   const s14 = T(14);
-  const split = pr(t, s14 + 0.3, s14 + 1.0, sine) * (1 - pr(t, s14 + 2.0, s14 + 2.7, sine));
-  const t0 = CL(1, 1) + 0.9;
-  const spIn = pr(t, CL(1, 1), CL(1, 1) + 0.5, back);
-  const L0 = loopSpoon(0, t, t0, split), L1 = loopSpoon(1, t, t0, split);
+  const merge = pr(t, CL(15, 0) + 0.1, CL(15, 0) + 0.9, sine);
+  const t0 = T(2) + 0.8;
+  const spIn = pr(t, T(2) + 0.1, T(2) + 0.6, back);
+  const plateIn = pr(t, T(2) - 0.1, T(2) + 0.4, back);
+  const L0 = workSpoon(0, t, t0, merge), L1 = workSpoon(1, t, t0, merge);
   const hk = ss(t, t0 - 0.3, t0 + 0.3);
-  let sA = { pos: L0.pos, rot: L0.rot, op: spIn };
-  let sB = { pos: L1.pos, rot: L1.rot, op: spIn };
-  let sC = { pos: REST_A, rot: 80, op: 0 };
-  let hL: V2 = lv(RH_L, L0.pos, hk), hR: V2 = lv(RH_R, L1.pos, hk);
-  let leanL = L0.lean, leanR = L1.lean, headL = L0.head, headR = L1.head;
+  const G0 = gripOf(L0.b, L0.r), G1 = gripOf(L1.b, L1.r);
+  let sA = { b: L0.b, r: L0.r, op: spIn };
+  let sB = { b: L1.b, r: L1.r, op: spIn };
+  let sC = { b: REST_A.b, r: REST_A.r, op: 0 };
+  let hL: V2 = lv(RH_L, G0, hk), hR: V2 = lv(RH_R, G1, hk);
   let ip = -9;
   const seq = [SEQ_A, SEQ_B].find((s0) => t >= s0 - 0.8 && t < s0 + CH + 0.9);
   if (seq !== undefined) {
@@ -438,23 +421,24 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
     ip = p;
     if (p < CH) {
       const a = ss(p, -0.7, -0.1);
-      sA = { pos: lv(L0.pos, REST_A, a), rot: lerp(L0.rot, 80, a), op: spIn * (p < 0 ? 1 : 0) };
-      sB = { pos: lv(L1.pos, REST_B, a), rot: lerp(L1.rot, -80, a), op: spIn * (1 - ss(p, -0.1, 0.25)) };
-      const c = chainSpoon(p);
-      sC = { pos: c.pos, rot: c.rot, op: p >= 0 ? chainOp(p) : 0 };
-      hL = p < 0 ? sA.pos : p < 1.9 ? c.pos : lv(c.pos, RH_L, ss(p, 1.9, 2.3));
-      hR = p < 2.8 ? lv(sB.pos, RH_R, ss(p, -0.1, 0.3)) : lv(RH_R, c.pos, ss(p, 2.8, 3.1));
-      const mA = ss(p, 0.3, 1.0) * (1 - ss(p, 1.4, 1.9));
-      const mB = ss(p, 3.25, 3.85) * (1 - ss(p, 4.15, 4.3));
-      leanL = lerp(L0.lean, 6 * mA, a); headL = lerp(L0.head, 3 * mA, a);
-      leanR = lerp(L1.lean, 6 * mB, a); headR = lerp(L1.head, 3 * mB, a);
+      sA = { b: L0.b, r: L0.r, op: spIn * (p < 0 ? 1 : 0) };
+      sB = { b: lv(L1.b, REST_B.b, a), r: lerp(L1.r, REST_B.r, a), op: spIn * (1 - ss(p, -0.1, 0.25)) };
+      let c: SpS;
+      if (p < 1.1) c = { b: L0.b, r: L0.r };
+      else if (p < 1.7) { const k = ss(p, 1.1, 1.7); c = { b: lv(L0.b, REST_A.b, k), r: lerp(L0.r, REST_A.r, k) }; }
+      else if (p < 2.95) c = REST_A;
+      else if (p < 3.2) c = REST_B;
+      else { const k = ss(p, 3.2, 3.7); c = { b: lv(REST_B.b, L1.b, k), r: lerp(REST_B.r, L1.r, k) }; }
+      sC = { b: c.b, r: c.r, op: chainOp(p) };
+      const gC = gripOf(c.b, c.r);
+      hL = p < 0 ? G0 : p < 1.7 ? gC : lv(gripOf(REST_A.b, REST_A.r), RH_L, ss(p, 1.7, 2.1));
+      hR = p < 2.9 ? lv(gripOf(sB.b, sB.r), RH_R, ss(p, -0.1, 0.3)) : lv(RH_R, gC, ss(p, 2.9, 3.25));
     } else {
       const post = ss(p, CH, CH + 0.8);
-      sA = { pos: lv(REST_A, L0.pos, post), rot: lerp(80, L0.rot, post), op: spIn * ss(p, CH, CH + 0.3) };
-      sB = { pos: lv(REST_B, L1.pos, post), rot: lerp(-80, L1.rot, post), op: spIn };
-      hL = lv(RH_L, sA.pos, ss(p, CH, CH + 0.4));
-      hR = sB.pos;
-      leanL = L0.lean * post; leanR = L1.lean * post; headL = L0.head * post; headR = L1.head * post;
+      sA = { b: lv(REST_A.b, L0.b, post), r: lerp(REST_A.r, L0.r, post), op: spIn * ss(p, CH, CH + 0.3) };
+      sB = { b: L1.b, r: L1.r, op: spIn };
+      hL = lv(RH_L, gripOf(sA.b, sA.r), ss(p, CH, CH + 0.5));
+      hR = G1;
     }
   }
   // "Tidak." = kamu menggeleng
@@ -462,17 +446,18 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
   const curious = pr(t, T(2) + 0.6, T(2) + 1.3, sine) * (1 - pr(t, T(3), T(3) + 0.3));
   const br = (ph: number) => 1.3 * Math.sin(t * 1.7 + ph);
   const hb = (ph: number) => 1.6 * Math.sin(t * 1.2 + ph);
-  const PL = sitPose(XL, 1, hL, { lean: (SEAT.lean ?? 0) + leanL + br(0), head: headL + hb(0) });
-  const PR = sitPose(XR, -1, hR, { lean: (SEAT.lean ?? 0) + leanR + br(2), head: headR + shake + 10 * curious + hb(2) });
+  const PL = sitPose(XL, 1, hL, { lean: (SEAT.lean ?? 0) + L0.lean + br(0), head: L0.head + hb(0) });
+  const PR = sitPose(XR, -1, hR, { lean: (SEAT.lean ?? 0) + L1.lean + br(2), head: L1.head + shake + 10 * curious + hb(2) });
   const vp = virusPos(t);
-  const plateIn = pr(t, CL(1, 0), CL(1, 0) + 0.5, back);
   const bar = pop(t, s14 + 0.8, 0.4) * (1 - pr(t, s14 + 1.9, s14 + 2.3));
   const xk = pop(t, s14 + 1.2, 0.4) * (1 - pr(t, s14 + 1.9, s14 + 2.3));
   const c1 = CL(15, 1);
   const ext = pop(t, c1 - 0.3, 0.6);
-  const hw = lerp(230, 470, ext);
+  const hw = lerp(400, 470, ext);
   const gx = [75, 195, 885, 1005];
   const gr: ActorRole[] = ['yellow', 'teal', 'yellow', 'teal'];
+  const pxL = lerp(PLX0, 540, merge), pxR = lerp(PLX1, 540, merge);
+  const spoons = [sA, sB, sC];
   return (
     <g opacity={op}>
       <Floor />
@@ -486,19 +471,13 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
         <rect x={540 - hw} y={TT} width={2 * hw} height={26} rx={13} fill={LIB_COL.light} />
         <rect x={540 - hw + 20} y={TT + 26} width={22} height={GY - TT - 26} rx={10} fill={LIB_COL.track} />
         <rect x={540 + hw - 42} y={TT + 26} width={22} height={GY - TT - 26} rx={10} fill={LIB_COL.track} />
-        {ext > 0.01 && [-1, 1].map((sg) => (
-          <g key={sg} opacity={ext}>
-            <Plate x={540 + sg * 330} y={TT - 14} s={0.8} />
+        {ext > 0.01 && [170, 910].map((x) => (
+          <g key={x} opacity={ext}>
+            <Plate x={x} y={TT - 14} s={0.8} />
           </g>
         ))}
-        {split < 0.01 ? (
-          <Plate x={540} y={TT - 12} s={0.9 * plateIn} op={plateIn} />
-        ) : (
-          <>
-            <Plate x={lerp(540, 462, split)} y={TT - 12} s={0.8} />
-            <Plate x={lerp(540, 618, split)} y={TT - 12} s={0.8} />
-          </>
-        )}
+        <Plate x={pxL} y={TT - 12} s={0.85 * plateIn} op={plateIn} />
+        <Plate x={pxR} y={TT - 12} s={0.85 * plateIn} op={plateIn} />
         <g opacity={bar}>
           <rect x={522} y={TT - 232} width={36} height={240} rx={18} fill="#EAF2FB" />
         </g>
@@ -506,9 +485,10 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
       </g>
       <circle cx={chestL.x} cy={chestL.y} r={40} fill="#fff" opacity={0.26 * enter} />
       <FlatVirus cx={vp.x} cy={vp.y} r={26} rot={t * 14} />
-      <Spoon x={sA.pos.x} y={sA.pos.y + 10} rot={sA.rot} s={0.85} op={sA.op} />
-      <Spoon x={sB.pos.x} y={sB.pos.y + 10} rot={sB.rot} s={0.85} op={sB.op} />
-      <Spoon x={sC.pos.x} y={sC.pos.y + 10} rot={sC.rot} s={0.85} op={sC.op} />
+      {spoons.map((sp, i) => {
+        const a = anchorOf(sp.b, sp.r);
+        return <Spoon key={i} x={a.x} y={a.y} rot={sp.r} s={SP} op={sp.op} />;
+      })}
       <WashInset p={ip} t={t} />
     </g>
   );
@@ -517,7 +497,34 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
 
 // ================= adegan =================
 // Adegan 1 (kalimat 1): panggung (dua orang duduk, meja, piring, sendok) dirender oleh Stage
-const Scene1: React.FC<{ t: number }> = () => null;
+const Scene1: React.FC<{ t: number }> = ({ t }) => {
+  const c0 = CL(1, 0), c1 = CL(1, 1);
+  const pk = pop(t, c0 + 0.05, 0.5);
+  const sk = pop(t, c1, 0.5);
+  const gone = 1 - pr(t, T(2) - 0.4, T(2) - 0.05);
+  const water = pr(t, c0 + 0.1, c0 + 0.4) * (1 - pr(t, c1 + 0.6, c1 + 0.85));
+  const suds = pr(t, c0 + 0.4, c0 + 0.75) * (1 - pr(t, c1 + 0.45, c1 + 0.75));
+  const clean = pr(t, c1 + 0.6, c1 + 0.9);
+  const star = 'M0 -16 L5 -5 L16 0 L5 5 L0 16 L-5 5 L-16 0 L-5 -5 Z';
+  const bub = [[-150, -10, 26], [-70, -34, 20], [20, -8, 30], [110, -28, 22], [170, 4, 18], [-20, 26, 16]];
+  return (
+    <g opacity={gone}>
+      <path d="M 860 420 V 700 H 560" fill="none" stroke="#CBD8E6" strokeWidth={44} strokeLinecap="round" strokeLinejoin="round" />
+      <rect x={510} y={680} width={74} height={50} rx={16} fill="#E3ECF6" />
+      <line x1={540} y1={740} x2={540} y2={970} stroke="#7ED0F5" strokeWidth={16} strokeLinecap="round" strokeDasharray="22 16" strokeDashoffset={-t * 220} opacity={water} />
+      <Plate x={540} y={1040} s={2.2 * pk} op={pk} />
+      <Spoon x={820} y={920} rot={35} s={1.7 * sk} op={sk} />
+      <g transform="translate(540 1020)">
+        {bub.map(([x, y, r], i) => (
+          <circle key={i} cx={x} cy={y + Math.sin(t * 5 + i) * 3} r={r} fill="#fff" opacity={0.85 * suds * pk} />
+        ))}
+      </g>
+      {[[400, 1000], [700, 1040], [830, 860], [560, 980]].map(([x, y], i) => (
+        <path key={i} d={star} transform={`translate(${x} ${y}) scale(${clean * (1.0 + 0.3 * Math.sin(t * 9 + i)) * 1.3})`} fill="#FFF8C8" opacity={clean} />
+      ))}
+    </g>
+  );
+};
 
 // Adegan 2 (kalimat 2-3): virus mencoba berpindah ke "kamu" (kamu memiringkan kepala, "?"); "Tidak." = terpental kembali, kamu menggeleng
 const Scene2: React.FC<{ t: number }> = ({ t }) => {
@@ -535,7 +542,7 @@ const Scene2: React.FC<{ t: number }> = ({ t }) => {
 // Adegan 3 (kalimat 4): lima cairan disebut satu per satu, tiap tetes membawa virus
 const Scene3: React.FC<{ t: number }> = ({ t }) => {
   const xs = [130, 335, 540, 745, 950];
-  const labels = ['darah', 'air mani', 'cairan vagina', 'cairan dubur', 'ASI'];
+  const labels = ['darah', 'air mani', 'cairan vagina', 'cairan dubur', 'air susu ibu'];
   const ly = [1060, 1160, 1060, 1160, 1060];
   return (
     <>
@@ -591,18 +598,17 @@ const Scene4: React.FC<{ t: number }> = ({ t }) => {
 
 // Adegan 5 (kalimat 6): air liur keluar dari mulut orang dengan HIV: tetes bening tanpa virus, melayang ke tengah, disilang
 const Scene5: React.FC<{ t: number }> = ({ t }) => {
-  const s = T(6);
-  const mv = pr(t, s + 0.1, s + 1.0, out3);
-  const sl = pop(t, s + 0.1, 0.4);
-  const x1 = pop(t, s + 1.2, 0.45);
+  const st = T(6);
+  const sl = pop(t, st + 0.1, 0.45);
+  const x1 = pop(t, st + 1.2, 0.45);
   return (
     <>
       {FLUIDS.map((c, i) => (
         <Drop key={i} x={150 + i * 195} y={400 + bob(t, i, 3)} s={0.55} color={c} op={0.7} t={t} />
       ))}
-      <Drop x={lerp(mouthL.x, 540, mv)} y={lerp(mouthL.y, 640, mv) + bob(t, 2, 4) * mv} s={lerp(0.3, 1.5, mv) * sl} color={SAL} op={sl} virus={false} />
-      <SvgPill x={540} y={810} text="air liur" k="neutral" size={40} op={pop(t, s + 0.8, 0.3)} />
-      <Badge kind="no" x={680} y={560} s={0.8} k={x1} />
+      <Drop x={540} y={640 + bob(t, 2, 4)} s={1.5 * sl} color={SAL} op={sl} virus={false} />
+      <SvgPill x={540} y={830} text="air liur" k="neutral" size={40} op={pop(t, st + 0.5, 0.3)} />
+      <Badge kind="no" x={700} y={560} s={0.8} k={x1} />
     </>
   );
 };
@@ -610,20 +616,23 @@ const Scene5: React.FC<{ t: number }> = ({ t }) => {
 // Adegan 6 (kalimat 7): dokumen NIH; tetes air liur melayang ke kamu tanpa virus; sendok dari mulut orang dengan HIV dioper ke kamu, virus tetap di dada
 const Scene6: React.FC<{ t: number }> = ({ t }) => {
   const nih = pop(t, T(7) + 0.1, 0.5);
-  const c1 = CL(7, 1);
-  const dr = pr(t, c1 + 0.1, c1 + 1.7, sine);
-  const [dx, dy] = bez(dr, [mouthL.x + 20, mouthL.y - 10], [540, 640], [mouthR.x - 10, mouthR.y - 20]);
-  const drO = pop(t, c1 + 0.05, 0.3) * (1 - pr(t, c1 + 1.7, c1 + 2.0));
-  const okA = pop(t, c1 + 1.5, 0.4) * (1 - pr(t, CL(7, 2) - 0.3, CL(7, 2)));
-  const okB = pop(t, CL(7, 2) + 3.5, 0.45);
+  const c1 = CL(7, 1), c2 = CL(7, 2);
+  const fade = 1 - pr(t, c2 - 0.35, c2 + 0.1);
+  const dk = pop(t, c1 + 0.1, 0.45);
+  const vk = pop(t, c1 + 0.3, 0.45);
+  const xk = pop(t, c1 + 0.9, 0.4);
+  const okB = pop(t, c2 + 3.5, 0.45);
   return (
     <>
-      <g opacity={nih * (1 - pr(t, CL(7, 2) - 0.35, CL(7, 2) + 0.1))}>
-        <L.Document cx={540} cy={470} s={1.0 * nih} stamp />
-        <SvgPill x={540} y={640} text="NIH" k="neutral" size={38} op={nih} />
+      <g opacity={nih * fade}>
+        <L.Document cx={370} cy={470} s={1.0 * nih} stamp />
+        <SvgPill x={370} y={640} text="NIH" k="neutral" size={38} op={nih} />
+        <Drop x={650} y={490 + bob(t, 1, 4)} s={1.2 * dk} color={SAL} op={dk} virus={false} />
+        <g opacity={vk}>
+          <FlatVirus cx={830} cy={490} r={32} rot={t * 14} />
+        </g>
+        <Badge kind="no" x={830} y={490} s={0.85} k={xk} />
       </g>
-      <Drop x={dx} y={dy} s={0.5} color={SAL} op={drO} virus={false} />
-      <Badge kind="ok" x={XR + 70} y={770} s={0.7} k={okA} />
       <Badge kind="ok" x={XR + 70} y={770} s={0.7} k={okB} />
     </>
   );
@@ -663,7 +672,7 @@ const Scene8: React.FC<{ t: number }> = ({ t }) => {
   const B = win(t, c2 + 2.2, T(10) + 0.2, 0.35);
   const pa = pr(t, c2 + 0.3, c2 + 1.9, sine);
   const pb = pr(t, c2 + 2.3, c2 + 3.9, sine);
-  const flowX = (t * 36) % 160;
+  const flowX = (t * 270) % 1240;
   return (
     <>
       <g transform={`translate(540 ${lkY})`}>
@@ -678,9 +687,9 @@ const Scene8: React.FC<{ t: number }> = ({ t }) => {
         <SvgPill x={540} y={1250} text="selaput lendir" k="neutral" size={42} op={A} />
       </g>
       <g opacity={B}>
-        <L.Vessel cx={540} cy={1010} w={940} h={190} op={1} />
-        {Array.from({ length: 6 }, (_, i) => (
-          <ellipse key={i} cx={90 + ((i * 150 + flowX * 5.25) % 900)} cy={1010 + (i % 2 ? 22 : -22)} rx={26} ry={15} fill="#C9434D" opacity={0.75} />
+        <L.Vessel cx={540} cy={1010} w={1500} h={190} op={1} />
+        {Array.from({ length: 7 }, (_, i) => (
+          <ellipse key={i} cx={-80 + ((i * 190 + flowX) % 1240)} cy={1010 + (i % 2 ? 22 : -22)} rx={26} ry={15} fill="#C9434D" opacity={0.75} />
         ))}
         <Drop x={540} y={lerp(720, 1010, pb)} s={0.8 * (1 - 0.6 * pb)} color={FL.darah} op={1 - pb} t={t} />
         <SvgPill x={540} y={1250} text="aliran darah" k="neutral" size={42} op={B} />
@@ -758,10 +767,10 @@ const Scene10: React.FC<{ t: number }> = ({ t }) => {
 // Adegan 11 (kalimat 13): menurut WHO, ciuman, pelukan, berbagi makanan tidak menularkan HIV; tiga vignet pasangan (perempuan pink + laki-laki biru) di atas lantai
 const Scene11: React.FC<{ t: number }> = ({ t }) => {
   const who = pop(t, T(13) + 0.1, 0.5);
-  const cols = [180, 540, 900];
+  const cols = [165, 500, 850];
   const starts = [CL(13, 1), CL(13, 2), CL(13, 3)];
   const labels = ['ciuman', 'pelukan', 'berbagi makanan'];
-  const GYV = GROUND, SV = 0.95;
+  const GYV = GROUND, SV = 0.88;
   return (
     <>
       <Floor op={Math.min(1, who)} />
@@ -773,23 +782,25 @@ const Scene11: React.FC<{ t: number }> = ({ t }) => {
         const k = pop(t, starts[i], 0.5);
         const c = pop(t, starts[i] + 0.9, 0.45);
         const mv = pr(t, starts[i] + 0.1, starts[i] + 0.8, sine);
-        const A: SidePose = i === 0 ? { lean: lerp(0, 14, mv), head: lerp(0, 8, mv) } : i === 1 ? { lean: lerp(0, 8, mv), armN: [lerp(10, 80, mv), lerp(10, 25, mv), 0], armF: [lerp(10, 70, mv), 20, 0] } : { armN: [lerp(10, 70, mv), 18, 0], armF: [8, 8, 0] };
-        const gap = i === 0 ? lerp(230, 150, mv) : i === 1 ? lerp(230, 160, mv) : 230;
+        const gap = i === 0 ? lerp(220, 140, mv) : i === 1 ? lerp(220, 150, mv) : 300;
+        // berbagi makanan: perempuan menyodorkan piring, laki-laki menerima
+        const PP: SidePose = { armN: [lerp(10, 40, mv), lerp(10, 80, mv), 0], armF: [8, 8, 0] };
+        const PB: SidePose = { armN: [lerp(10, 40, mv), lerp(10, 80, mv), 0], armF: [8, 8, 0] };
+        const A: SidePose = i === 0 ? { lean: lerp(0, 14, mv), head: lerp(0, 8, mv) } : i === 1 ? { lean: lerp(0, 8, mv), armN: [lerp(10, 80, mv), lerp(10, 25, mv), 0], armF: [lerp(10, 70, mv), 20, 0] } : PP;
+        const B: SidePose = i === 2 ? PB : A;
+        const xp = cx - gap / 2, xb = cx + gap / 2;
+        const hp = handSide(xp, GYV, SV * k, A, 1);
+        const hb2 = handSide(xb, GYV, SV * k, B, -1);
+        const give = pr(t, starts[i] + 0.5, starts[i] + 1.2, sine);
+        const plate: V2 = i === 2 ? { x: lerp(hp.x, (hp.x + hb2.x) / 2, give), y: lerp(hp.y, (hp.y + hb2.y) / 2, give) - 12 } : { x: cx, y: 0 };
         return (
           <React.Fragment key={i}>
-            {i === 2 && (
-              <g opacity={k}>
-                <rect x={cx - 130} y={GYV - 270} width={260} height={14} rx={7} fill={LIB_COL.light} />
-                <rect x={cx - 112} y={GYV - 256} width={12} height={256} rx={6} fill={LIB_COL.track} />
-                <rect x={cx + 100} y={GYV - 256} width={12} height={256} rx={6} fill={LIB_COL.track} />
-              </g>
-            )}
-            <Hum x={cx - gap / 2} gy={GYV} s={SV * k} role="pink" pose={A} op={k} />
-            <Hum x={cx + gap / 2} gy={GYV} s={SV * k} role="blue" pose={A} face={-1} op={k} />
-            {i === 0 && <L.Heart cx={cx} cy={770} s={0.34 * mv} op={mv} color="#F4A6C8" />}
-            {i === 2 && <Plate x={cx} y={GYV - 282} s={0.55 * k} op={k} />}
-            <Badge kind="ok" x={cx} y={640} s={0.6} k={c} />
-            <SvgPill x={cx} y={700} text={labels[i]} k="neutral" size={34} op={k} />
+            <Hum x={xp} gy={GYV} s={SV * k} role="pink" pose={A} op={k} />
+            <Hum x={xb} gy={GYV} s={SV * k} role="blue" pose={B} face={-1} op={k} />
+            {i === 0 && <L.Heart cx={cx} cy={800} s={0.34 * mv} op={mv} color="#F4A6C8" />}
+            {i === 2 && <Plate x={plate.x} y={plate.y} s={0.5 * k} op={k * mv} />}
+            <Badge kind="ok" x={cx} y={660} s={0.6} k={c} />
+            <SvgPill x={cx} y={720} text={labels[i]} k="neutral" size={34} op={k} />
           </React.Fragment>
         );
       })}
@@ -968,7 +979,7 @@ export const S2E5Full: React.FC = () => {
             ))}
           </svg>
           <Pills t={t} />
-          <LegendBox t={t} a={T(1) + 0.6} b={T(4) - 0.1} items={[['#FF9C85', 'Virus HIV']]} />
+          <LegendBox t={t} a={T(2) + 0.3} b={T(4) - 0.1} items={[['#FF9C85', 'Virus HIV']]} />
         </AbsoluteFill>
       )}
       {subOn && cue && (
