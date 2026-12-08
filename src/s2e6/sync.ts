@@ -47,12 +47,12 @@ export const SYNC_SEGS: SyncSeg[] = [
    {
     "text": "Untuk membuktikannya,",
     "a": 12.01,
-    "b": 13.27,
+    "b": 13.25,
     "anchored": false
    },
    {
     "text": "peneliti mengikuti pasangan yang satu orang dengan HIV dan satu lagi tidak,",
-    "a": 13.27,
+    "a": 13.25,
     "b": 18.15,
     "anchored": false
    },
@@ -66,22 +66,22 @@ export const SYNC_SEGS: SyncSeg[] = [
  },
  {
   "n": 4,
-  "text": "Studi PARTNER dua mencatat lebih dari tujuh puluh enam ribu hubungan seks tanpa kondom antarpasangan laki-laki, dan tidak ada satu pun penularan.",
-  "sa": 22.56,
-  "sb": 31.78,
+  "text": "Studi PARTNER mencatat sekitar lima puluh delapan ribu hubungan seks tanpa kondom antarpasangan, dan tidak ada satu pun penularan dari pasangannya.",
+  "sa": 22.51,
+  "sb": 31.83,
   "a": 23.15,
-  "b": 32.37,
+  "b": 32.47,
   "clauses": [
    {
-    "text": "Studi PARTNER dua mencatat lebih dari tujuh puluh enam ribu hubungan seks tanpa kondom antarpasangan laki-laki,",
+    "text": "Studi PARTNER mencatat sekitar lima puluh delapan ribu hubungan seks tanpa kondom antarpasangan,",
     "a": 23.15,
-    "b": 29.76,
+    "b": 28.83,
     "anchored": true
    },
    {
-    "text": "dan tidak ada satu pun penularan.",
-    "a": 29.91,
-    "b": 32.37,
+    "text": "dan tidak ada satu pun penularan dari pasangannya.",
+    "a": 29.08,
+    "b": 32.47,
     "anchored": true
    }
   ]
@@ -89,15 +89,15 @@ export const SYNC_SEGS: SyncSeg[] = [
  {
   "n": 5,
   "text": "Dua studi besar lain menemukan hasil serupa.",
-  "sa": 32.15,
-  "sb": 34.66,
-  "a": 33.37,
-  "b": 35.88,
+  "sa": 32.37,
+  "sb": 34.87,
+  "a": 33.47,
+  "b": 35.97,
   "clauses": [
    {
     "text": "Dua studi besar lain menemukan hasil serupa.",
-    "a": 33.37,
-    "b": 35.88,
+    "a": 33.47,
+    "b": 35.97,
     "anchored": true
    }
   ]
@@ -105,27 +105,27 @@ export const SYNC_SEGS: SyncSeg[] = [
  {
   "n": 6,
   "text": "Hasilnya dirangkum jadi U sama dengan U: Undetectable sama dengan Untransmittable, tidak terdeteksi berarti tidak menular.",
-  "sa": 35.04,
-  "sb": 44.15,
-  "a": 36.23,
-  "b": 45.34,
+  "sa": 35.25,
+  "sb": 44.36,
+  "a": 36.32,
+  "b": 45.43,
   "clauses": [
    {
     "text": "Hasilnya dirangkum jadi U sama dengan U:",
-    "a": 36.23,
-    "b": 39.19,
+    "a": 36.32,
+    "b": 39.28,
     "anchored": true
    },
    {
     "text": "Undetectable sama dengan Untransmittable,",
-    "a": 39.53,
-    "b": 42.2,
+    "a": 39.62,
+    "b": 42.29,
     "anchored": true
    },
    {
     "text": "tidak terdeteksi berarti tidak menular.",
-    "a": 42.52,
-    "b": 45.34,
+    "a": 42.61,
+    "b": 45.43,
     "anchored": true
    }
   ]
@@ -133,21 +133,21 @@ export const SYNC_SEGS: SyncSeg[] = [
  {
   "n": 7,
   "text": "Tapi ada syaratnya: ARV diminum teratur dan hasil tidak terdeteksi bertahan.",
-  "sa": 44.59,
-  "sb": 50.23,
-  "a": 46.14,
-  "b": 51.78,
+  "sa": 44.8,
+  "sb": 50.45,
+  "a": 46.23,
+  "b": 51.88,
   "clauses": [
    {
     "text": "Tapi ada syaratnya:",
-    "a": 46.14,
-    "b": 47.43,
+    "a": 46.23,
+    "b": 47.53,
     "anchored": true
    },
    {
     "text": "ARV diminum teratur dan hasil tidak terdeteksi bertahan.",
-    "a": 47.82,
-    "b": 51.78,
+    "a": 47.92,
+    "b": 51.88,
     "anchored": true
    }
   ]
@@ -155,21 +155,21 @@ export const SYNC_SEGS: SyncSeg[] = [
  {
   "n": 8,
   "text": "Ini hanya berlaku untuk penularan seksual, dan tidak melindungi dari infeksi menular seksual lain.",
-  "sa": 50.63,
-  "sb": 56.47,
-  "a": 52.13,
-  "b": 57.97,
+  "sa": 50.84,
+  "sb": 56.68,
+  "a": 52.23,
+  "b": 58.07,
   "clauses": [
    {
     "text": "Ini hanya berlaku untuk penularan seksual,",
-    "a": 52.13,
-    "b": 54.71,
+    "a": 52.23,
+    "b": 54.85,
     "anchored": false
    },
    {
     "text": "dan tidak melindungi dari infeksi menular seksual lain.",
-    "a": 54.71,
-    "b": 57.97,
+    "a": 54.85,
+    "b": 58.07,
     "anchored": false
    }
   ]
@@ -177,15 +177,15 @@ export const SYNC_SEGS: SyncSeg[] = [
  {
   "n": 9,
   "text": "WHO menegaskan pada tahun dua ribu dua puluh tiga bahwa risikonya nol.",
-  "sa": 56.88,
-  "sb": 61.76,
-  "a": 58.32,
-  "b": 63.2,
+  "sa": 57.09,
+  "sb": 61.97,
+  "a": 58.42,
+  "b": 63.3,
   "clauses": [
    {
     "text": "WHO menegaskan pada tahun dua ribu dua puluh tiga bahwa risikonya nol.",
-    "a": 58.32,
-    "b": 63.2,
+    "a": 58.42,
+    "b": 63.3,
     "anchored": true
    }
   ]
@@ -193,26 +193,26 @@ export const SYNC_SEGS: SyncSeg[] = [
  {
   "n": 10,
   "text": "Artinya pasangan tidak perlu takut, dan orang dengan HIV tidak perlu dipandang sebagai ancaman.",
-  "sa": 62.1,
-  "sb": 68.36,
-  "a": 64,
-  "b": 70.26,
+  "sa": 62.31,
+  "sb": 68.58,
+  "a": 64.1,
+  "b": 70.37,
   "clauses": [
    {
     "text": "Artinya pasangan tidak perlu takut,",
-    "a": 64,
-    "b": 66.34,
+    "a": 64.1,
+    "b": 66.45,
     "anchored": true
    },
    {
     "text": "dan orang dengan HIV tidak perlu dipandang sebagai ancaman.",
-    "a": 66.62,
-    "b": 70.26,
+    "a": 66.72,
+    "b": 70.37,
     "anchored": true
    }
   ]
  }
 ];
-export const AUDIO_END = 70.26; // akhir ucapan terakhir (waktu video)
+export const AUDIO_END = 70.37; // akhir ucapan terakhir (waktu video)
 export const TAIL = 8; // ekor diam setelah ucapan terakhir
-export const SYNC_DUR = 78.26;
+export const SYNC_DUR = 78.37;
