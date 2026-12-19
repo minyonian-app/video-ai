@@ -262,6 +262,7 @@ Dipilih Arso (Nov 2026) dan berlaku untuk SEMUA episode. Kalau Arso bilang "buat
 - "Kenapa HIV belum bisa benar-benar disembuhkan?": tema `biru`, `media/cover/S2E8.png` (komposisi `ThumbS2E8`). Judul 4 baris (HIV aksen koral); tanah berisi tiga biji + kapsul ARV di atasnya, pill "belum bisa".
 - "Hidup serumah dengan ODHIV, perlu takut tertular?": tema `biru`, `media/cover/S2E9.png` (komposisi `ThumbS2E9`). Judul 4 baris (ODHIV aksen koral); rumah dengan tiga orang di depannya (hijau berlensa virus = ODHIV, lavender = kamu, biru kecil = anak), pill "serumah".
 - "Kenapa hasil tes HIV bisa salah?": tema `biru`, `media/cover/S2E10.png` (komposisi `ThumbS2E10`). Judul 3 baris (HIV aksen koral); orang lavender berlensa virus + alat tes satu garis (negatif padahal virus ada), pill "bisa salah".
+- "Bisa lihat HIV dari wajah seseorang?": tema `indigo`, `media/cover/S2E11.png` (komposisi `ThumbS2E11`). Judul 3 baris (HIV aksen koral); orang kuning berlensa virus + orang teal, kaca pembesar di tengah disilang, pill "dari wajah".
 
 ---
 
@@ -390,6 +391,12 @@ Tanpa storyboard. Kode CD4 lama yang sempat memakai nama S2E9 dipindah ke `src/s
 Tanpa storyboard. Kode: `src/s2e10/` (`timeline.ts`, `holds.json`, `sync.ts`, `segments.json` dari `retime.mjs analyze` (12 kalimat, semua batas meyakinkan); `S2E10.tsx` = 11 adegan animasi + subtitle + penutup). Composition `S2E10Full` (suara 69,25 dtk + jeda 6,1 dtk, total 79,35 dtk termasuk ekor 8 dtk). Render: `bash scripts/render_s2e10.sh` -> `out/S2E10.mp4`. Tidak ada objek library baru (kamera, foto, bagian virus/duri, panah ulang, batang jendela waktu ditulis di adegan). Tokoh manusia = karakter modular `src/shared/actor.tsx` (kamu = `blue` dengan lensa virus di dada, dokter = `purple`; direvisi dari `Person` lama). Analogi: tes = kamera yang hanya memotret yang sudah muncul; tiga tes dibaca kaca pembesar (antibodi Y pucat, bagian virus = satu duri, materi genetik = RNA koral). Legenda: adegan 1, 3, 4, 5 dan 6. Pill: nama tes, "paparan", "jendela waktu", "CDC", angka hari (10–33, 18–45, 23–90), "reaktif", "tes lanjutan", "diagnosis", "ulangi tes", "PEP", "PrEP", "tenaga kesehatan", "jadwal tes". Cover: `media/cover/S2E10.png` (`ThumbS2E10`).
 
 Revisi Des 2026 (menimpa versi lama, tanpa alt): S2E6 memakai karakter modular `actor.tsx` (`S2E6Full`; versi `s2e6alt` dihapus). Kalimat 4 diganti: "Studi PARTNER mencatat sekitar lima puluh delapan ribu hubungan seks tanpa kondom antarpasangan, dan tidak ada satu pun penularan dari pasangannya." (PARTNER 1, JAMA 2016; referensi nomor 1 jadi Rodger 2016; butuh `S2E6.mp3` baru lalu `retime build`). Pasangan = cowok `blue` + cewek `pink`, peneliti = `purple`; lantai gelap `GROUND` 1440 di adegan bertokoh. Adegan 3: peneliti memantau pasangan (kaca pembesar menyorot cowok lalu cewek berlensa virus) dan enam bulan = lembar kalender JAN sampai JUN dirobek satu per satu. Adegan 4: judul panjang "Partners of People on ART—A New Evaluation of the Risks" + penghitung 58.000. Adegan 5: dua studi lain hanya nama (HPTN 052, Opposites Attract). Adegan 9: logo WHO asli (`public/who-logo.png`). Tidak ada adegan sesama jenis.
+
+---
+
+## Episode S2E11: "Bisa lihat HIV dari wajah seseorang?"
+
+Tanpa storyboard. Kode: `src/s2e11/` (`timeline.ts`, `holds.json`, `sync.ts`, `segments.json` dari `retime.mjs analyze` (14 kalimat; kalimat 12 dan 13 jedanya pendek, 0,18 dan 0,2 dtk, batas cocok tanda baca); `S2E11.tsx` = 13 adegan animasi + subtitle + penutup). Composition `S2E11Full` (suara 71,08 dtk + jeda 6,95 dtk (9,8%), total 81,72 dtk termasuk ekor 8 dtk). Render: `bash scripts/render_s2e11.sh` -> `out/S2E11.mp4`. Tidak ada objek library baru (termometer, bintik ruam, tanda nyeri, bar fase awal/kronis/AIDS ditulis di adegan). Tokoh karakter modular: kamu = `blue`, orang dengan HIV = `yellow` (lensa virus di dada), orang lain `teal`/`pink`. Legenda: adegan 2 dan 4 (virus), 9 (sel CD4), 10 (sel CD4 + batas 200). Cover: `media/cover/S2E11.png` (`ThumbS2E11`, tema `indigo`).
 
 ---
 

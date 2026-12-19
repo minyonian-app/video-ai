@@ -1,0 +1,330 @@
+{
+ "code": "S2E11",
+ "duration": 71.08,
+ "speech": [
+  0,
+  71.08
+ ],
+ "noiseDb": -38,
+ "minPause": 0.15,
+ "sentences": [
+  {
+   "n": 1,
+   "text": "Bisakah kamu mengenali seseorang dengan HIV dari penampilannya?",
+   "a": 0,
+   "b": 3.92,
+   "pauseAfter": 0.57,
+   "clauses": [
+    {
+     "text": "Bisakah kamu mengenali seseorang dengan HIV dari penampilannya?",
+     "a": 0,
+     "b": 3.92,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 2,
+   "text": "Tidak bisa.",
+   "a": 4.49,
+   "b": 5.19,
+   "pauseAfter": 0.29,
+   "clauses": [
+    {
+     "text": "Tidak bisa.",
+     "a": 4.49,
+     "b": 5.19,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 3,
+   "text": "Pada awal infeksi, sebagian orang mengalami demam, ruam, atau nyeri otot seperti sedang flu.",
+   "a": 5.48,
+   "b": 11.61,
+   "pauseAfter": 0.3,
+   "clauses": [
+    {
+     "text": "Pada awal infeksi,",
+     "a": 5.48,
+     "b": 6.92,
+     "anchored": false
+    },
+    {
+     "text": "sebagian orang mengalami demam,",
+     "a": 6.92,
+     "b": 8.78,
+     "anchored": false
+    },
+    {
+     "text": "ruam,",
+     "a": 9.11,
+     "b": 9.62,
+     "anchored": false
+    },
+    {
+     "text": "atau nyeri otot seperti sedang flu.",
+     "a": 9.62,
+     "b": 11.61,
+     "anchored": false
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 4,
+   "text": "Namun, sebagian lainnya tidak merasakan gejala apa pun.",
+   "a": 11.91,
+   "b": 15.38,
+   "pauseAfter": 0.3,
+   "clauses": [
+    {
+     "text": "Namun,",
+     "a": 11.91,
+     "b": 12.62,
+     "anchored": false
+    },
+    {
+     "text": "sebagian lainnya tidak merasakan gejala apa pun.",
+     "a": 12.62,
+     "b": 15.38,
+     "anchored": false
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 5,
+   "text": "Setelah fase awal, HIV memasuki fase kronis.",
+   "a": 15.68,
+   "b": 19.29,
+   "pauseAfter": 0.27,
+   "clauses": [
+    {
+     "text": "Setelah fase awal,",
+     "a": 15.68,
+     "b": 17.27,
+     "anchored": false
+    },
+    {
+     "text": "HIV memasuki fase kronis.",
+     "a": 17.27,
+     "b": 19.29,
+     "anchored": false
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 6,
+   "text": "Virus tetap aktif di dalam tubuh, tetapi seseorang bisa merasa sehat selama bertahun-tahun.",
+   "a": 19.55,
+   "b": 25.52,
+   "pauseAfter": 0.28,
+   "clauses": [
+    {
+     "text": "Virus tetap aktif di dalam tubuh,",
+     "a": 19.55,
+     "b": 21.6,
+     "anchored": true
+    },
+    {
+     "text": "tetapi seseorang bisa merasa sehat selama bertahun-tahun.",
+     "a": 21.82,
+     "b": 25.52,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 7,
+   "text": "Tanpa pengobatan, fase ini dapat berlangsung sepuluh tahun atau lebih.",
+   "a": 25.81,
+   "b": 30.49,
+   "pauseAfter": 0.29,
+   "clauses": [
+    {
+     "text": "Tanpa pengobatan,",
+     "a": 25.81,
+     "b": 26.88,
+     "anchored": false
+    },
+    {
+     "text": "fase ini dapat berlangsung sepuluh tahun atau lebih.",
+     "a": 26.88,
+     "b": 30.49,
+     "anchored": false
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 8,
+   "text": "Dengan ARV yang diminum teratur, perkembangan HIV dapat ditekan sehingga seseorang bisa tetap sehat dan mencegah HIV berkembang menjadi AIDS.",
+   "a": 30.78,
+   "b": 39.94,
+   "pauseAfter": 0.54,
+   "clauses": [
+    {
+     "text": "Dengan ARV yang diminum teratur,",
+     "a": 30.78,
+     "b": 32.87,
+     "anchored": false
+    },
+    {
+     "text": "perkembangan HIV dapat ditekan sehingga seseorang bisa tetap sehat dan mencegah HIV berkembang menjadi AIDS.",
+     "a": 32.87,
+     "b": 39.94,
+     "anchored": false
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 9,
+   "text": "Lalu, bagaimana dengan AIDS?",
+   "a": 40.48,
+   "b": 42.14,
+   "pauseAfter": 0.55,
+   "clauses": [
+    {
+     "text": "Lalu,",
+     "a": 40.48,
+     "b": 41.02,
+     "anchored": false
+    },
+    {
+     "text": "bagaimana dengan AIDS?",
+     "a": 41.02,
+     "b": 42.14,
+     "anchored": false
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 10,
+   "text": "AIDS adalah tahap lanjut infeksi HIV, ketika sistem kekebalan tubuh sudah sangat lemah.",
+   "a": 42.69,
+   "b": 48.27,
+   "pauseAfter": 0.28,
+   "clauses": [
+    {
+     "text": "AIDS adalah tahap lanjut infeksi HIV,",
+     "a": 42.69,
+     "b": 45.19,
+     "anchored": true
+    },
+    {
+     "text": "ketika sistem kekebalan tubuh sudah sangat lemah.",
+     "a": 45.4,
+     "b": 48.27,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 11,
+   "text": "Pada tahap ini, seseorang dapat mengalami penyakit tertentu, seperti infeksi oportunistik, atau memiliki jumlah CD4 di bawah 200.",
+   "a": 48.55,
+   "b": 57.58,
+   "pauseAfter": 0.35,
+   "clauses": [
+    {
+     "text": "Pada tahap ini,",
+     "a": 48.55,
+     "b": 50.15,
+     "anchored": false
+    },
+    {
+     "text": "seseorang dapat mengalami penyakit tertentu,",
+     "a": 50.15,
+     "b": 52.07,
+     "anchored": false
+    },
+    {
+     "text": "seperti infeksi oportunistik,",
+     "a": 52.24,
+     "b": 55.13,
+     "anchored": false
+    },
+    {
+     "text": "atau memiliki jumlah CD4 di bawah 200.",
+     "a": 55.13,
+     "b": 57.58,
+     "anchored": false
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 12,
+   "text": "Jadi, HIV tidak selalu terlihat dari penampilan.",
+   "a": 57.93,
+   "b": 61.28,
+   "pauseAfter": 0.18,
+   "clauses": [
+    {
+     "text": "Jadi,",
+     "a": 57.93,
+     "b": 59.63,
+     "anchored": false
+    },
+    {
+     "text": "HIV tidak selalu terlihat dari penampilan.",
+     "a": 59.63,
+     "b": 61.28,
+     "anchored": false
+    }
+   ],
+   "flags": [
+    "jeda pendek"
+   ]
+  },
+  {
+   "n": 13,
+   "text": "Bahkan, seseorang bisa hidup dengan HIV tanpa gejala selama bertahun-tahun.",
+   "a": 61.47,
+   "b": 66.97,
+   "pauseAfter": 0.2,
+   "clauses": [
+    {
+     "text": "Bahkan,",
+     "a": 61.47,
+     "b": 63.04,
+     "anchored": false
+    },
+    {
+     "text": "seseorang bisa hidup dengan HIV tanpa gejala selama bertahun-tahun.",
+     "a": 63.04,
+     "b": 66.97,
+     "anchored": false
+    }
+   ],
+   "flags": [
+    "jeda pendek"
+   ]
+  },
+  {
+   "n": 14,
+   "text": "Hanya tes HIV yang bisa mengetahui status seseorang.",
+   "a": 67.17,
+   "b": 71.08,
+   "pauseAfter": 0,
+   "clauses": [
+    {
+     "text": "Hanya tes HIV yang bisa mengetahui status seseorang.",
+     "a": 67.17,
+     "b": 71.08,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  }
+ ]
+}

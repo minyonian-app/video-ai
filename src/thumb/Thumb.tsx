@@ -868,3 +868,33 @@ export const ThumbS2E9Alt: React.FC = () => {
     </ThumbFrame>
   );
 };
+
+// ---- S2E11 "Bisa lihat HIV dari wajah seseorang?": orang berlensa virus di dada, kaca pembesar di kepala disilang; pill "dari wajah"
+export const ThumbS2E11: React.FC = () => {
+  const gy = 1700, sc = 0.7, cy = gy - 354 * sc;
+  return (
+    <ThumbFrame
+      theme="indigo"
+      title={
+        <>
+          Bisa lihat
+          <br />
+          <span style={{ color: CORAL }}>HIV</span> dari wajah
+          <br />
+          seseorang?
+        </>
+      }
+      glowY={1450}
+    >
+      <Svg>
+        <Actor cx={330} cy={cy} s={sc} role="yellow" />
+        <circle cx={330} cy={cy - 120 * sc} r={52 * sc} fill="#fff" opacity={0.38} />
+        <FlatVirus cx={330} cy={cy - 120 * sc} r={25 * sc} />
+        <Actor cx={760} cy={cy} s={sc} role="teal" />
+        <Magnifier cx={560} cy={1260} s={1.5} rot={-10} />
+        <CrossBadge cx={760} cy={1240} s={1.25} />
+      </Svg>
+      <Pill cx={540} cy={1790} text="dari wajah" bg="#EAF2FB" fg="#12304F" size={52} />
+    </ThumbFrame>
+  );
+};
