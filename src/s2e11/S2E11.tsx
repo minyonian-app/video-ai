@@ -175,14 +175,20 @@ const Sub: React.FC<{ text: string }> = ({ text }) => (
 const PAS = '#7ED6A8';
 const pr = (t: number, a: number, b: number, e: (x: number) => number = out3) => ez(t, a, b, e);
 const pop = (t: number, a: number, d = 0.4) => pr(t, a, a + d, back);
+// interpolasi piecewise halus antar keyframe [waktu, nilai]
+const kf = (t: number, pts: [number, number][]) => {
+  if (t <= pts[0][0]) return pts[0][1];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [a, va] = pts[i], [b, vb] = pts[i + 1];
+    if (t < b) {
+      const k = (t - a) / (b - a);
+      return lerp(va, vb, k * k * (3 - 2 * k));
+    }
+  }
+  return pts[pts.length - 1][1];
+};
 const Virus: React.FC<{ x: number; y: number; r: number; dim?: number; t: number; seed?: number }> = ({ x, y, r, dim = 1, t, seed = 0 }) =>
   r < 2 || dim < 0.01 ? null : <FlatVirus cx={x} cy={y} r={r} dim={dim} rot={t * 5 + seed * 40} />;
-
-const SceneWrap: React.FC<{ i: number; t: number; children: React.ReactNode }> = ({ i, t, children }) => {
-  const o = win(t, SCENE_T[i], SCENE_T[i + 1] + 0.25, 0.45);
-  if (o < 0.005) return null;
-  return <g opacity={o}>{children}</g>;
-};
 
 // ================= komponen episode ini =================
 const GROUND = 1440;
@@ -190,22 +196,26 @@ const C_AWAL = '#F4D77E'; // fase awal
 const C_KRON = '#B9A2F5'; // fase kronis
 const C_AIDS = '#FF8A7A'; // AIDS
 const INK = '#173A5E';
-const Floor: React.FC = () => <rect x={0} y={GROUND} width={1080} height={1920 - GROUND} fill="#030E26" opacity={0.34} />;
-
-// tokoh modular (actor.tsx) berdiri di tanah gy; virus di dalam lensa di dada (vk 0..1)
+const BODY_MAIN: Record<string, string> = { blue: '#7FB3FF', yellow: '#FFE082', teal: '#7FE3C6', pink: '#FF9EC4' };
 const gyc = (gy: number, s: number) => gy - 354 * s;
-const Hero: React.FC<{ x: number; gy?: number; s?: number; op?: number; vk?: number; t: number; role?: ActorRole; pose?: Pose; lens?: boolean; vr?: number }> = ({ x, gy = GROUND, s = 1, op = 1, vk = 1, t, role = 'blue', pose, lens = true, vr = 25 }) =>
-  s < 0.02 || op < 0.01 ? null : (
-    <>
-      <Actor cx={x} cy={gyc(gy, s)} s={s} op={op} role={role} pose={pose} />
-      {lens && (
-        <g opacity={op}>
-          <circle cx={x} cy={gyc(gy, s) - 120 * s} r={52 * s} fill="#fff" opacity={0.38} />
-          {vk > 0.02 && <FlatVirus cx={x} cy={gyc(gy, s) - 120 * s} r={vr * s * vk} rot={t * 14} />}
-        </g>
+
+// satu orang di panggung: tokoh modular + lensa virus di dada. veil 1 = lensa tertutup (tak terlihat dari luar), 0 = terlihat
+const Person: React.FC<{ x: number; s: number; t: number; role: ActorRole; hair?: 'ponytail'; pose?: Pose; veil?: number; vk?: number; op?: number }> = ({ x, s, t, role, hair, pose, veil = 1, vk = 1, op = 1 }) => {
+  if (s < 0.02 || op < 0.01) return null;
+  const cy = gyc(GROUND, s);
+  const lk = 1 - veil;
+  return (
+    <g opacity={op}>
+      <Actor cx={x} cy={cy} s={s} role={role} hair={hair} pose={pose} />
+      {lk > 0.02 && (
+        <>
+          <circle cx={x} cy={cy - 120 * s} r={52 * s * lk} fill="#fff" opacity={0.38 * Math.min(1, lk * 2)} />
+          <FlatVirus cx={x} cy={cy - 120 * s} r={25 * s * vk * lk} rot={t * 14} />
+        </>
       )}
-    </>
+    </g>
   );
+};
 
 // termometer datar: lvl 0..1 = merkuri naik
 const Thermo: React.FC<{ x: number; y: number; s?: number; op?: number; lvl?: number }> = ({ x, y, s = 1, op = 1, lvl = 0.2 }) =>
@@ -219,18 +229,15 @@ const Thermo: React.FC<{ x: number; y: number; s?: number; op?: number; lvl?: nu
     </g>
   );
 
-// bintik ruam pada tubuh tokoh (posisi relatif terhadap pusat tokoh)
 const RASH: [number, number][] = [[-46, -150], [48, -140], [-62, -52], [60, -66], [-30, 14], [34, 24], [0, 72], [-8, -196]];
-const Rash: React.FC<{ x: number; cy: number; s: number; k: number }> = ({ x, cy, s, k }) => (
-  <>
+const Rash: React.FC<{ x: number; cy: number; s: number; k: number; op?: number }> = ({ x, cy, s, k, op = 1 }) => (
+  <g opacity={op}>
     {RASH.map(([dx, dy], i) => {
-      const o = ez(k, i / RASH.length * 0.8, i / RASH.length * 0.8 + 0.25, out3);
+      const o = ez(k, (i / RASH.length) * 0.8, (i / RASH.length) * 0.8 + 0.25, out3);
       return o > 0.01 ? <circle key={i} cx={x + dx * s} cy={cy + dy * s} r={9 * s * o} fill="#FF6B5E" /> : null;
     })}
-  </>
+  </g>
 );
-
-// tanda nyeri (zigzag) di lengan
 const PainMark: React.FC<{ x: number; y: number; s: number; op: number; flip?: boolean }> = ({ x, y, s, op, flip }) =>
   op < 0.01 ? null : (
     <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`} opacity={op}>
@@ -238,18 +245,6 @@ const PainMark: React.FC<{ x: number; y: number; s: number; op: number; flip?: b
     </g>
   );
 
-// bar fase infeksi: awal -> kronis -> AIDS
-const SEGX = { awal: [80, 310], kron: [322, 758], aids: [770, 1000] } as const;
-const segMid = (k: 'awal' | 'kron' | 'aids') => (SEGX[k][0] + SEGX[k][1]) / 2;
-const Seg: React.FC<{ y: number; k: 'awal' | 'kron' | 'aids'; col: string; label: string; op?: number; sc?: number; h?: number }> = ({ y, k, col, label, op = 1, sc = 1, h = 130 }) =>
-  op < 0.01 ? null : (
-    <g opacity={op} transform={`translate(${segMid(k)} ${y}) scale(${sc})`}>
-      <rect x={-(SEGX[k][1] - SEGX[k][0]) / 2} y={-h / 2} width={SEGX[k][1] - SEGX[k][0]} height={h} rx={h / 2.4} fill={col} />
-      <text x={0} y={13} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={k === 'aids' ? 52 : 44} fill={INK}>{label}</text>
-    </g>
-  );
-
-// panah lurus (horizontal atau vertikal), k 0..1
 const Arrow: React.FC<{ x1: number; y1: number; x2: number; y2: number; k: number; c?: string; w?: number }> = ({ x1, y1, x2, y2, k, c = '#EAF2FB', w = 12 }) => {
   if (k < 0.01) return null;
   const xe = lerp(x1, x2, k), ye = lerp(y1, y2, k);
@@ -264,394 +259,272 @@ const Arrow: React.FC<{ x1: number; y1: number; x2: number; y2: number; k: numbe
   );
 };
 
-// ---- baris empat orang (adegan 1 dan 12): kamu (biru), kuning, teal, pink ----
-const ROW = [
-  { x: 140, role: 'blue' as ActorRole, hair: undefined as undefined | 'ponytail' },
-  { x: 385, role: 'yellow' as ActorRole, hair: undefined },
-  { x: 635, role: 'teal' as ActorRole, hair: undefined },
-  { x: 895, role: 'pink' as ActorRole, hair: 'ponytail' as const },
-];
-const RS = 0.88;
-const RowPeople: React.FC<{ t: number; a: number; lensK?: number[] }> = ({ t, a, lensK = [0, 0, 0, 0] }) => (
-  <>
-    {ROW.map((p, i) => {
-      const o = pop(t, a + 0.05 + i * 0.14, 0.5);
-      if (o < 0.01) return null;
-      const cy = gyc(GROUND, RS);
-      return (
-        <g key={i}>
-          <Actor cx={p.x} cy={cy} s={RS * o} op={o} role={p.role} hair={p.hair} />
-          {lensK[i] > 0.02 && (
-            <g opacity={o}>
-              <circle cx={p.x} cy={cy - 120 * RS} r={52 * RS} fill="#fff" opacity={0.38} />
-              <FlatVirus cx={p.x} cy={cy - 120 * RS} r={25 * RS * lensK[i]} rot={t * 14} />
-            </g>
-          )}
+// ---------------- garis waktu infeksi (satu bar bersambung + sumbu waktu + penunjuk) ----------------
+const TL = { x0: 70, x1: 1010, y: 700, h: 112, a: 250, k: 770 }; // awal [x0,a], kronis [a,k], AIDS [k,x1]
+const TICK = (i: number) => TL.a + ((TL.k - TL.a) * i) / 11; // tahun ke-i (i=1..10) di fase kronis
+const AWAL_MID = (TL.x0 + TL.a) / 2, AIDS_MID = (TL.k + TL.x1) / 2;
+const curX = (t: number) =>
+  kf(t, [
+    [T(5) + 0.2, AWAL_MID],
+    [CL(5, 1) + 0.15, AWAL_MID],
+    [CL(5, 1) + 1.3, TICK(0.4)],
+    [T(6) + 0.5, TICK(0.4)],
+    [TE(6), TICK(3.6)],
+    [CL(7, 1) + 0.1, TICK(3.6)],
+    [CL(7, 1) + 3.3, TICK(10)],
+    [T(10) + 0.3, TICK(10)],
+    [T(10) + 1.7, AIDS_MID],
+  ]);
+const Timeline: React.FC<{ t: number; vk: number; pulse: number }> = ({ t, vk, pulse }) => {
+  const a0 = T(5) - 0.1;
+  const draw = pr(t, a0, a0 + 1.1, sine);
+  const exit = pr(t, T(12) - 0.1, T(12) + 0.6, in3);
+  if (draw < 0.01 || exit > 0.995) return null;
+  const emph = pr(t, T(9) - 0.05, T(9) + 0.5, sine) * (1 - pr(t, T(10) - 0.1, T(10) + 0.5));
+  const dimA = 1 - 0.55 * emph;
+  const aidsSc = 1 + 0.16 * emph;
+  const cx = curX(t);
+  const y = TL.y, h = TL.h;
+  const cur = pr(t, T(5) + 0.05, T(5) + 0.6, back);
+  const yrs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const chev = pr(t, CL(7, 1) + 3.0, CL(7, 1) + 3.6);
+  const ww = TL.x1 - TL.x0;
+  return (
+    <g opacity={1 - exit} transform={`translate(0 ${-exit * 140})`}>
+      <defs>
+        <clipPath id="tlclip">
+          <rect x={TL.x0} y={y - h / 2 - 4} width={ww * draw} height={h + 8} />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#tlclip)">
+        <rect x={TL.x0} y={y - h / 2} width={TL.a - TL.x0 + 30} height={h} rx={40} fill={C_AWAL} opacity={dimA} />
+        <rect x={TL.a} y={y - h / 2} width={TL.k - TL.a} height={h} fill={C_KRON} opacity={dimA} />
+        <g transform={`translate(${AIDS_MID} ${y}) scale(${aidsSc}) translate(${-AIDS_MID} ${-y})`}>
+          <rect x={TL.k - 30} y={y - h / 2} width={TL.x1 - TL.k + 30} height={h} rx={40} fill={C_AIDS} />
         </g>
-      );
-    })}
-  </>
-);
+        <text x={AWAL_MID} y={y + 12} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={36} fill={INK} opacity={dimA}>fase awal</text>
+        <text x={(TL.a + TL.k) / 2 - 20} y={y + 12} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={40} fill={INK} opacity={dimA}>fase kronis</text>
+        <text x={AIDS_MID} y={y + 14} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={48} fill={INK} transform={`translate(${AIDS_MID} ${y}) scale(${aidsSc}) translate(${-AIDS_MID} ${-y})`}>AIDS</text>
+      </g>
+      {/* sumbu waktu */}
+      <line x1={TL.x0} y1={y + h / 2 + 34} x2={TL.x0 + (ww - 20) * draw} y2={y + h / 2 + 34} stroke="#EAF2FB" strokeOpacity={0.7} strokeWidth={6} strokeLinecap="round" />
+      {draw > 0.95 && <polygon points={`${TL.x1},${y + h / 2 + 34} ${TL.x1 - 26},${y + h / 2 + 20} ${TL.x1 - 26},${y + h / 2 + 48}`} fill="#EAF2FB" opacity={0.7} />}
+      {yrs.map((i) => {
+        const passed = cx >= TICK(i) - 2;
+        const o = pr(t, T(5) + 0.9 + i * 0.05, T(5) + 1.3 + i * 0.05);
+        return <rect key={i} x={TICK(i) - 3} y={y + h / 2 + 18} width={6} height={passed ? 32 : 22} rx={3} fill={passed ? '#FFFFFF' : '#EAF2FB'} opacity={(passed ? 0.95 : 0.45) * o} />;
+      })}
+      {[0, 1].map((j) => <polyline key={j} points={`${TICK(10) + 14 + j * 14},${y - 18} ${TICK(10) + 26 + j * 14},${y} ${TICK(10) + 14 + j * 14},${y + 18}`} fill="none" stroke={INK} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" opacity={0.6 * chev} />)}
+      {/* penunjuk "sekarang" dengan virus di kepalanya */}
+      {cur > 0.01 && (
+        <g opacity={Math.min(1, cur * 2)}>
+          <line x1={cx} y1={y - h / 2 - 22} x2={cx} y2={y - h / 2 + 4} stroke="#FFFFFF" strokeWidth={7} strokeLinecap="round" />
+          <line x1={cx} y1={y + h / 2 - 4} x2={cx} y2={y + h / 2 + 36} stroke="#FFFFFF" strokeWidth={7} strokeLinecap="round" />
+          <circle cx={cx} cy={y - h / 2 - 58} r={44 * cur} fill="#fff" opacity={0.9} />
+          <FlatVirus cx={cx} cy={y - h / 2 - 58} r={26 * cur * vk * pulse} rot={t * 14} />
+        </g>
+      )}
+    </g>
+  );
+};
+
+// ---------------- panggung tunggal: tokoh dan benda berpindah halus, tidak ganti adegan ----------------
+const ROWX = { blue: 140, yellow: 385, teal: 635, pink: 895 };
+const RS = 0.88;
 const MAG_Y = 985;
 
-// ---- adegan 1 (kalimat 1-2): kaca pembesar menyapu penampilan orang-orang; tidak bisa ----
-const Scene1: React.FC<{ t: number }> = ({ t }) => {
-  const q = pop(t, 0.5, 0.45) * (1 - pr(t, T(2) + 0.7, T(2) + 1.1));
-  const mg = pop(t, 0.7, 0.45);
-  const sw = pr(t, 1.0, 3.7, sine);
-  const mx = lerp(250, 840, sw);
-  const my = MAG_Y + Math.sin(sw * Math.PI * 3) * 14;
-  const cr = pop(t, T(2) + 0.1, 0.5);
-  const shake = Math.sin(Math.max(0, t - T(2) - 0.3) * 22) * 6 * (1 - pr(t, T(2) + 0.4, T(2) + 1.0));
-  return (
-    <>
-      <Floor />
-      <RowPeople t={t} a={0} />
-      <L.SpeechBubble cx={230} cy={640} s={1.4 * q} op={q} tail="l" text="?" w={200} />
-      <L.Magnifier cx={mx + shake} cy={my} s={0.95 * mg} op={mg} rot={-10} />
-      <L.CrossBadge cx={700} cy={700} s={1.35 * cr} op={cr} />
-    </>
-  );
-};
+const Stage: React.FC<{ t: number }> = ({ t }) => {
+  // --- posisi dan skala tokoh utama (kuning, orang dengan HIV) ---
+  const tA = TE(2) + 0.15, tB = T(3) + 0.6;
+  const hx = kf(t, [[0, ROWX.yellow], [tA, ROWX.yellow], [tB, 540], [T(4) - 0.3, 540], [T(4) + 0.7, 300], [T(5) - 0.35, 300], [T(5) + 0.7, 540], [T(10) - 0.3, 540], [T(10) + 0.9, 260], [TE(11) + 0.1, 260], [T(12) + 0.5, ROWX.yellow], [T(13) - 0.3, ROWX.yellow], [T(13) + 0.7, 310], [T(14) - 0.2, 310], [T(14) + 0.7, 250]]);
+  const hs = kf(t, [[0, RS], [tA, RS], [tB, 1.0], [T(4) - 0.3, 1.0], [T(4) + 0.7, 0.95], [T(5) - 0.35, 0.95], [T(5) + 0.7, 0.82], [T(12) - 0.2, 0.82], [T(12) + 0.5, RS], [T(13) - 0.3, RS], [T(13) + 0.7, 0.92], [T(14) + 0.7, RS]]);
+  const vk = kf(t, [[0, 1], [CL(8, 1) + 0.8, 1], [CL(8, 1) + 2.4, 0.5], [T(9), 0.5], [T(10) + 1.0, 1]]);
+  const veil = kf(t, [[0, 1], [T(3) + 0.5, 1], [T(3) + 1.2, 0], [TE(11) + 0.1, 0], [T(12) + 0.2, 1], [CL(12, 1) + 0.1, 1], [CL(12, 1) + 0.7, 0], [T(14) - 0.4, 0], [T(14) + 0.0, 1], [T(14) + 3.0, 1], [T(14) + 3.5, 0]]);
+  const pulse6 = t > T(6) && t < T(7) ? 1 + 0.2 * Math.sin(t * 9) : 1;
+  // pose
+  const sick = pr(t, CL(3, 1), CL(3, 1) + 1.2, sine) * (1 - pr(t, T(5) - 0.3, T(5) + 0.3));
+  const g6 = pr(t, CL(6, 1), CL(6, 1) + 0.6, sine) * (1 - pr(t, T(7) - 0.4, T(7)));
+  const g8 = pr(t, CL(8, 1) + 2.8, CL(8, 1) + 3.4, sine) * (1 - pr(t, T(9) - 0.4, T(9)));
+  const w13 = pr(t, CL(13, 1) + 0.5, CL(13, 1) + 1.1, sine) * (1 - pr(t, T(14) - 0.4, T(14) + 0.2));
+  const glad = Math.max(g6, g8, w13);
+  const lean = pr(t, CL(11, 2) + 1.0, CL(11, 2) + 2.2, sine) * (1 - pr(t, CL(11, 3) + 0.5, CL(11, 3) + 1.3));
+  const pose: Pose = {
+    head: 14 * sick + 16 * lean,
+    lean: 6 * sick + 8 * lean,
+    armL: [7 + 10 * sick + 140 * glad + 14 * lean, -14 * sick - 20 * lean, 0],
+    armR: [7 + 10 * sick + 25 * glad + 14 * lean, -14 * sick - 20 * lean, 0],
+  };
+  const cyH = gyc(GROUND, hs);
+  const heroOp = pop(t, 0.19, 0.5);
 
-// ---- adegan 2 (kalimat 3): awal infeksi, demam, ruam, nyeri otot ----
-const Scene2: React.FC<{ t: number }> = ({ t }) => {
-  const a = T(3), c1 = CL(3, 1), c2 = CL(3, 2), c3 = CL(3, 3);
-  const s = 1.0, x = 540;
-  const hero = pop(t, a + 0.1, 0.5);
-  const vk = pr(t, a + 0.5, a + 1.2, back);
-  const th = pop(t, c1 + 0.1, 0.5);
-  const lvl = 0.2 + 0.75 * pr(t, c1 + 0.2, c1 + 1.5, sine);
-  const rash = pr(t, c2, c2 + 0.5, sine);
-  const pain = pop(t, c3 + 0.1, 0.4);
-  const sick = pr(t, c1, c1 + 1.2, sine);
-  const pose: Pose = { head: 14 * sick, lean: 6 * sick, armL: [7 + 10 * sick, -14 * sick, 0], armR: [7 + 10 * sick, -14 * sick, 0] };
-  const cy = gyc(GROUND, s);
+  // --- tokoh pendamping: kamu (biru), teal, pink di baris; teman teal di adegan 3 ---
+  const slide = (x0: number, xs: number, a: number, b: number) => (t < a ? x0 : lerp(x0, xs, ez(t, a, b, in3)));
+  const exitA = TE(2) + 0.2, exitB = T(3) + 0.8, inA = T(12) - 0.1, inB = T(12) + 0.9, out1 = T(13) - 0.2, out2 = T(13) + 0.8;
+  const rowX = (home: number, off: number) => kf(t, [[exitA, home], [exitB, off], [inA, off], [inB, home], [out1, home], [out2, off]]);
+  const chor = [
+    { k: 'blue' as const, role: 'blue' as ActorRole, x: rowX(ROWX.blue, -260), hair: undefined, veil: 1, i: 0 },
+    { k: 'teal' as const, role: 'teal' as ActorRole, x: rowX(ROWX.teal, 1350), hair: undefined, veil: kf(t, [[0, 1], [CL(12, 1) + 0.15, 1], [CL(12, 1) + 0.7, 0]]), i: 2 },
+    { k: 'pink' as const, role: 'pink' as ActorRole, x: rowX(ROWX.pink, 1350), hair: 'ponytail' as const, veil: kf(t, [[0, 1], [CL(12, 1) + 0.4, 1], [CL(12, 1) + 0.95, 0]]), i: 3 },
+  ];
+  const frX = kf(t, [[T(4) - 0.2, 1350], [T(4) + 0.7, 800], [T(5) - 0.35, 800], [T(5) + 0.6, 1350]]);
+  const frVeil = kf(t, [[0, 1], [T(4) + 0.2, 1], [T(4) + 0.8, 0]]);
+
+  // --- kaca pembesar dan silang (adegan 1 dan 11) ---
+  const mg1 = pop(t, 0.7, 0.45) * (1 - pr(t, T(3) - 0.3, T(3) + 0.3));
+  const sw1 = pr(t, 1.0, 3.7, sine);
+  const mx1 = lerp(250, 840, sw1) + Math.sin(Math.max(0, t - T(2) - 0.3) * 22) * 6 * (1 - pr(t, T(2) + 0.4, T(2) + 1.0)) * (t > T(2) ? 1 : 0);
+  const my1 = MAG_Y + Math.sin(sw1 * Math.PI * 3) * 14;
+  const q1 = pop(t, 0.5, 0.45) * (1 - pr(t, T(2) + 0.7, T(2) + 1.1));
+  const cr1 = pop(t, T(2) + 0.1, 0.5) * (1 - pr(t, T(3) - 0.3, T(3) + 0.3));
+  const mg2 = pop(t, T(12) + 0.3, 0.45) * (1 - pr(t, T(13) - 0.3, T(13) + 0.3));
+  const mx2 = lerp(250, 720, pr(t, T(12) + 0.5, CL(12, 1) + 1.2, sine));
+  const cr2 = pop(t, CL(12, 1) + 0.9, 0.45) * (1 - pr(t, T(13) - 0.3, T(13) + 0.3));
+
+  // --- gejala (adegan 2 dan 3) ---
+  const symOut = 1 - pr(t, T(5) - 0.3, T(5) + 0.3);
+  const thOut = 1 - pr(t, T(4) - 0.15, T(4) + 0.2);
+  const th = pop(t, CL(3, 1) + 0.1, 0.5) * thOut;
+  const lvl = 0.2 + 0.75 * pr(t, CL(3, 1) + 0.2, CL(3, 1) + 1.5, sine);
+  const rash = pr(t, CL(3, 2), CL(3, 2) + 0.5, sine);
+  const pain = pop(t, CL(3, 3) + 0.1, 0.4) * (1 - pr(t, T(4) - 0.15, T(4) + 0.2));
   const flick = 0.55 + 0.45 * Math.abs(Math.sin(t * 7));
-  return (
-    <>
-      <Floor />
-      <Hero x={x} s={s * hero} op={hero} vk={vk} t={t} role="yellow" pose={pose} />
-      <Rash x={x} cy={cy} s={s} k={rash} />
-      <Thermo x={870} y={900} s={1.15 * th} op={th} lvl={lvl} />
-      <PainMark x={x - 150 * s - 8} y={cy - 60 * s} s={1.1} op={pain * flick} flip />
-      <PainMark x={x + 150 * s + 8} y={cy - 60 * s} s={1.1} op={pain * (1.15 - flick)} />
-    </>
-  );
-};
-
-// ---- adegan 3 (kalimat 4): sebagian lain tidak merasakan gejala ----
-const Scene3: React.FC<{ t: number }> = ({ t }) => {
-  const a = T(4), c1 = CL(4, 1);
-  const l = pop(t, a + 0.05, 0.5), r = pop(t, a + 0.2, 0.5);
-  const vk = pr(t, a + 0.35, a + 1.0, back);
-  const lc = gyc(GROUND, 0.95);
-  const ic = (i: number) => pr(t, c1 + 0.1 + i * 0.25, c1 + 1.3 + i * 0.25, sine); // ikon gejala melayang ke kanan
-  const x0 = 330, x1 = 560;
-  const block = pop(t, c1 + 1.5, 0.4);
+  const c41 = CL(4, 1);
   const icons = [0, 1, 2].map((i) => {
-    const k = ic(i);
-    const stop = pr(t, c1 + 1.5, c1 + 1.9);
-    const x = lerp(x0, x1, k) - stop * 0 + (i - 1) * 6;
-    return { k, x, y: 820 + i * 120, o: Math.min(1, k * 4) * (1 - stop) };
+    const k = pr(t, c41 + 0.1 + i * 0.25, c41 + 1.3 + i * 0.25, sine);
+    const stop = pr(t, c41 + 1.5, c41 + 1.9);
+    return { x: lerp(hx + 190, 600, k), y: 830 + i * 120, o: Math.min(1, k * 4) * (1 - stop) };
   });
-  return (
-    <>
-      <Floor />
-      <Hero x={230} s={0.95 * l} op={l} vk={vk} t={t} role="yellow" pose={{ head: 12, lean: 4 }} />
-      <Rash x={230} cy={lc} s={0.95} k={1} />
-      <Hero x={830} s={0.95 * r} op={r} vk={vk} t={t} role="teal" />
-      <g>
-        {icons[0].o > 0.01 && <Thermo x={icons[0].x} y={icons[0].y} s={0.62} op={icons[0].o} lvl={0.8} />}
-        {icons[1].o > 0.01 && (
-          <g opacity={icons[1].o}>
-            {[[-22, -10], [10, -24], [24, 10], [-6, 18]].map(([dx, dy], j) => <circle key={j} cx={icons[1].x + dx} cy={icons[1].y + dy} r={11} fill="#FF6B5E" />)}
-          </g>
-        )}
-        {icons[2].o > 0.01 && (
-          <g transform={`translate(${icons[2].x} ${icons[2].y}) scale(0.9)`} opacity={icons[2].o}>
-            <polyline points="0,36 18,8 -6,0 16,-30 4,-26" fill="none" stroke="#F4D77E" strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" />
-          </g>
-        )}
-      </g>
-      <L.CrossBadge cx={620} cy={960} s={1.2 * block} op={block} />
-    </>
-  );
-};
+  const block = pop(t, c41 + 1.5, 0.4) * (1 - pr(t, T(5) - 0.3, T(5) + 0.2));
 
-// ---- adegan 4 (kalimat 5): HIV dari fase awal ke fase kronis ----
-const Scene4: React.FC<{ t: number }> = ({ t }) => {
-  const a = T(5), c1 = CL(5, 1);
-  const bar = pop(t, a + 0.05, 0.5);
-  const hero = pop(t, a + 0.3, 0.5);
-  const mv = pr(t, c1 + 0.2, c1 + 1.3, sine);
-  const vx = lerp(segMid('awal'), segMid('kron'), mv), vy = 640 - Math.sin(mv * Math.PI) * 70;
-  const vp = pop(t, a + 0.3, 0.45);
-  const hl = 1 + 0.05 * Math.sin(Math.max(0, t - c1 - 1.2) * 4) * pr(t, c1 + 1.2, c1 + 1.5);
-  return (
-    <>
-      <Floor />
-      <Seg y={760} k="awal" col={C_AWAL} label="fase awal" op={bar} />
-      <Seg y={760} k="kron" col={C_KRON} label="fase kronis" op={bar * 0.55 + 0.45 * mv} sc={hl} />
-            <Virus x={vx} y={vy} r={46 * vp} t={t} />
-      <Hero x={540} s={0.95 * hero} op={hero} t={t} role="yellow" vk={1} />
-    </>
-  );
-};
+  // --- tanpa pengobatan (adegan 6) ---
+  const tab6 = pop(t, T(7) + 0.05, 0.45) * (1 - pr(t, CL(7, 1) + 0.2, CL(7, 1) + 0.7));
+  const cr6 = pop(t, T(7) + 0.45, 0.45) * (1 - pr(t, CL(7, 1) + 0.2, CL(7, 1) + 0.7));
 
-// ---- adegan 5 (kalimat 6): virus tetap aktif, tetapi merasa sehat bertahun-tahun ----
-const Scene5: React.FC<{ t: number }> = ({ t }) => {
-  const a = T(6), c1 = CL(6, 1);
-  const hero = pop(t, a + 0.05, 0.5);
-  const s = 0.9, x = 400;
-  const cyl = gyc(GROUND, s) - 120 * s;
-  const act = 1 + 0.22 * Math.sin(t * 9);
-  const wave = (t0: number) => ((t - t0) % 1.0 + 1.0) % 1.0;
-  const glad = pr(t, c1, c1 + 0.6, sine);
-  const heart = pop(t, c1 + 0.2, 0.5);
-  const clk = pop(t, c1 + 0.45, 0.5);
-  const spin = pr(t, c1 + 0.6, c1 + 3.4, sine);
-  const pose: Pose = { armL: [7 + 140 * glad, 0, 0], armR: [7 + 25 * glad, 0, 0] };
-  return (
-    <>
-      <Floor />
-      <Hero x={x} s={s * hero} op={hero} vk={act} t={t} role="yellow" pose={pose} vr={22} />
-      {[0, 0.5].map((o) => {
-        const k = t < a + 0.6 ? 0 : wave(a + o);
-        return t > a + 0.6 && t < c1 + 0.2 ? <circle key={o} cx={x} cy={cyl} r={52 * s + k * 70} fill="none" stroke="#FF9C85" strokeWidth={8 * (1 - k)} opacity={(1 - k) * 0.9} /> : null;
-      })}
-      <L.Heart cx={x} cy={640} s={1.1 * heart} op={heart} color={PAS} />
-      <L.Clock cx={820} cy={850} s={1.35 * clk} op={clk} frac={0} hour={0} minute={3.5 * spin} />
-    </>
-  );
-};
-
-// ---- adegan 6 (kalimat 7): tanpa pengobatan, fase berlangsung sepuluh tahun atau lebih ----
-const Scene6: React.FC<{ t: number }> = ({ t }) => {
-  const a = T(7), c1 = CL(7, 1);
-  const tab = pop(t, a + 0.05, 0.45);
-  const cr = pop(t, a + 0.45, 0.45);
-  const shake = Math.sin(Math.max(0, t - a - 0.5) * 20) * 5 * (1 - pr(t, a + 0.5, a + 1.0));
-  const BW = 70, GAP = 9, X0 = 90;
-  const blocks = Array.from({ length: 10 }, (_, i) => pop(t, c1 + 0.15 + i * 0.26, 0.3));
-  const more = pr(t, c1 + 0.15 + 10 * 0.26 + 0.2, c1 + 0.15 + 10 * 0.26 + 0.9, out3);
-  return (
-    <>
-      <L.Tablet cx={540} cy={560} s={2.1 * tab} op={tab} rot={-18} />
-      <L.CrossBadge cx={690 + shake} cy={470} s={1.1 * cr} op={cr} />
-      {blocks.map((o, i) => (
-        <rect key={i} x={X0 + i * (BW + GAP)} y={1060 - 60 * o} width={BW} height={120 * o} rx={20} fill={C_KRON} opacity={Math.min(1, o * 3)} />
-      ))}
-      <Arrow x1={X0 + 10 * (BW + GAP) - 4} y1={1060} x2={1010} y2={1060} k={more} c={C_KRON} w={14} />
-    </>
-  );
-};
-
-// ---- adegan 7 (kalimat 8): ARV teratur menekan HIV, tetap sehat, tidak berkembang jadi AIDS ----
-const Scene7: React.FC<{ t: number }> = ({ t }) => {
-  const a = T(8), c1 = CL(8, 1);
-  const bl = pop(t, a + 0.05, 0.45);
-  const hero = pop(t, a + 0.15, 0.5);
+  // --- ARV (adegan 7) ---
+  const a8 = T(8), c81 = CL(8, 1);
+  const bl = pop(t, a8 + 0.05, 0.45) * (1 - pr(t, T(9) - 0.5, T(9) - 0.1));
   const fly = (t0: number) => pr(t, t0, t0 + 0.9, sine);
-  const t1 = a + 0.9, t2 = c1 + 0.5, t3 = c1 + 2.2;
-  const taken = (t > t1 + 0.1 ? 1 : 0) + (t > t2 + 0.1 ? 1 : 0) + (t > t3 + 0.1 ? 1 : 0);
-  const vk = lerp(1, 0.5, pr(t, c1 + 0.8, c1 + 2.4, sine));
-  const glad = pr(t, c1 + 2.8, c1 + 3.4, sine);
-  const heart = pop(t, c1 + 3.0, 0.5);
-  const kb = pop(t, c1 + 2.9, 0.45);
-  const ab = pop(t, c1 + 4.3, 0.45);
-  const arr = pr(t, c1 + 4.7, c1 + 5.4, sine);
-  const sh = pop(t, c1 + 5.5, 0.4);
-  const pose: Pose = { armL: [7 + 140 * glad, 0, 0], armR: [7 + 25 * glad, 0, 0] };
-  const hs = 0.78, hx = 280;
-  const tabs = [t1, t2, t3].map((t0, i) => {
+  const tt = [a8 + 0.9, c81 + 0.5, c81 + 2.2];
+  const taken = tt.filter((x) => t > x + 0.1).length;
+  const tabs = tt.map((t0, i) => {
     const k = fly(t0);
     if (k <= 0.01 || k >= 0.995) return null;
-    const x = lerp(hx, hx + 4, k), y = lerp(640, gyc(GROUND, hs) - 250 * hs - 10, k);
+    const x = lerp(200, hx, k), y = lerp(1050, cyH - 280 * hs, k) - Math.sin(k * Math.PI) * 120;
     return <L.Tablet key={i} cx={x} cy={y} s={0.9 * (1 - 0.35 * k)} op={1 - pr(t, t0 + 0.7, t0 + 0.9)} rot={-30} />;
   });
-  return (
-    <>
-      <Floor />
-      <L.Blister cx={hx} cy={640} s={1.15 * bl} op={bl} taken={taken} />
-      {tabs}
-      <Hero x={hx} s={hs * hero} op={hero} vk={vk} t={t} role="yellow" pose={pose} />
-      <L.Heart cx={hx + 190} cy={gyc(GROUND, hs) - 300 * hs} s={0.8 * heart} op={heart} color={PAS} />
-      {/* kronis -> AIDS dihalangi perisai */}
-      <g opacity={kb} transform={`translate(790 780) scale(${kb})`}>
-        <rect x={-150} y={-70} width={300} height={140} rx={50} fill={C_KRON} />
-        <text x={0} y={14} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={44} fill={INK}>fase kronis</text>
-      </g>
-      <Virus x={700} y={668} r={32 * vk * kb} t={t} />
-      <g opacity={ab} transform={`translate(790 1260) scale(${ab})`}>
-        <rect x={-150} y={-70} width={300} height={140} rx={50} fill={C_AIDS} />
-        <text x={0} y={18} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={54} fill={INK}>AIDS</text>
-      </g>
-      <Arrow x1={790} y1={870} x2={790} y2={1010} k={arr} c="#EAF2FB" />
-      <L.Shield cx={790} cy={1065} s={0.62 * sh} op={sh} />
-    </>
-  );
-};
+  const heart = pop(t, c81 + 3.0, 0.5) * (1 - pr(t, T(9) - 0.4, T(9)));
+  const sh = pop(t, c81 + 5.2, 0.4) * (1 - pr(t, T(10) - 0.1, T(10) + 0.4));
+  const bub9 = pop(t, T(9) + 0.45, 0.45) * (1 - pr(t, T(10) - 0.1, T(10) + 0.3));
+  const bob = Math.sin(Math.max(0, t - T(9) - 0.8) * 5) * 8;
 
-// ---- adegan 8 (kalimat 9): lalu, bagaimana dengan AIDS? ----
-const Scene8: React.FC<{ t: number }> = ({ t }) => {
-  const a = T(9);
-  const box = pop(t, a + 0.1, 0.5);
-  const q = pop(t, a + 0.55, 0.45);
-  const bob = Math.sin(Math.max(0, t - a - 0.8) * 5) * 8;
-  return (
-    <>
-      <g opacity={box} transform={`translate(540 960) scale(${box})`}>
-        <rect x={-330} y={-150} width={660} height={300} rx={110} fill={C_AIDS} />
-        <text x={0} y={40} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={150} fill={INK}>AIDS</text>
-      </g>
-      <L.SpeechBubble cx={800} cy={600 + bob} s={1.5 * q} op={q} tail="l" text="?" w={200} />
-    </>
-  );
-};
-
-// ---- adegan 9 (kalimat 10): AIDS = tahap lanjut; sistem kekebalan sangat lemah ----
-const CD4X = [160, 350, 540, 730, 920];
-const Scene9: React.FC<{ t: number }> = ({ t }) => {
-  const a = T(10), c1 = CL(10, 1);
-  const bar = pop(t, a + 0.05, 0.45);
-  const mv = pr(t, a + 0.6, a + 1.7, sine);
-  const vx = lerp(segMid('kron'), segMid('aids'), mv), vy = 690 - Math.sin(mv * Math.PI) * 60;
-  const hl = 1 + 0.1 * pr(t, a + 1.7, a + 2.1, back);
-  const cells = CD4X.map((x, i) => {
-    const o = pop(t, a + 1.3 + i * 0.15, 0.4);
-    const fade = pr(t, c1 + 0.5 + i * 0.5, c1 + 1.0 + i * 0.5, sine);
-    const keep = i === 4;
-    return { x, o, fade: keep ? 0.78 * fade : fade };
+  // --- sel CD4 menyusut lalu grafik (adegan 9 dan 10) ---
+  const CELLP: [number, number][] = [[640, 990], [800, 990], [960, 990], [720, 1150], [880, 1150]];
+  const cells = CELLP.map(([x, y], i) => {
+    const o = pop(t, T(10) + 1.0 + i * 0.15, 0.4);
+    const fade = pr(t, CL(10, 1) + 0.5 + i * 0.5, CL(10, 1) + 1.0 + i * 0.5, sine);
+    const gone = 1 - pr(t, CL(11, 3) - 0.1, CL(11, 3) + 0.4);
+    return { x, y, o, fade: i === 4 ? 0.78 * fade : fade, gone };
   });
-  return (
-    <>
-      <Seg y={800} k="awal" col={C_AWAL} label="fase awal" op={bar * 0.5} />
-      <Seg y={800} k="kron" col={C_KRON} label="fase kronis" op={bar * 0.5} />
-      <Seg y={800} k="aids" col={C_AIDS} label="AIDS" op={bar} sc={hl} />
-      <Virus x={vx} y={vy} r={42 * bar} t={t} />
-      {cells.map((c, i) =>
-        c.o < 0.01 ? null : <FlatCell key={i} cx={c.x} cy={1160} r={62 * c.o * (1 - 0.45 * c.fade)} color={SHAPE_COL.cd4} nuc={SHAPE_COL.cd4Dark} op={Math.min(1, c.o * 3) * (1 - 0.8 * c.fade)} rec={0.5} recN={12} />,
-      )}
-    </>
-  );
-};
-
-// ---- adegan 10 (kalimat 11): infeksi oportunistik, CD4 di bawah 200 ----
-const Scene10: React.FC<{ t: number }> = ({ t }) => {
-  const a = T(11), c1 = CL(11, 1), c2 = CL(11, 2), c3 = CL(11, 3);
-  const hero = pop(t, a + 0.05, 0.5);
-  const vk = pr(t, a + 0.2, a + 0.8, back);
-  const side = pr(t, c3 - 0.1, c3 + 0.5, sine); // beralih ke grafik
   const mic = [0, 1, 2].map((i) => {
-    const k = pr(t, c1 + 0.15 + i * 0.35, c1 + 2.4 + i * 0.35, sine);
-    const o = pop(t, c1 + 0.1 + i * 0.3, 0.4);
-    return { x: lerp(980, 470 + i * 8, k), y: 1010 + i * 130 + Math.sin(t * 5 + i) * 8, o: o * (1 - 0.75 * side) };
+    const k = pr(t, CL(11, 1) + 0.15 + i * 0.35, CL(11, 1) + 2.4 + i * 0.35, sine);
+    const o = pop(t, CL(11, 1) + 0.1 + i * 0.3, 0.4) * (1 - pr(t, CL(11, 3) - 0.1, CL(11, 3) + 0.4));
+    return { x: lerp(1000, hx + 190 + i * 14, k), y: 1060 + i * 120 + Math.sin(t * 5 + i) * 8, o };
   });
-  const lean = pr(t, c2 + 1.0, c2 + 2.2, sine);
-  const pose: Pose = { head: 16 * lean, lean: 8 * lean, armL: [7 + 14 * lean, -20 * lean, 0], armR: [7 + 14 * lean, -20 * lean, 0] };
-  const chart = pop(t, c3 + 0.2, 0.5);
-  const prog = pr(t, c3 + 0.5, c3 + 2.1, sine);
-  return (
-    <>
-      <Floor />
-      <g opacity={1 - 0.7 * side}>
-        <Hero x={260} s={0.8 * hero} op={hero} vk={vk} t={t} role="yellow" pose={pose} />
-      </g>
-      {mic.map((m, i) => m.o > 0.01 && <L.Microbe key={i} cx={m.x} cy={m.y} s={0.62 * m.o} op={Math.min(1, m.o * 2)} />)}
-      <L.LineChart cx={660} cy={880} s={1.0 * chart} op={chart} w={640} h={420} points={[0.92, 0.82, 0.66, 0.5, 0.36, 0.22, 0.12]} threshold={0.3} progress={prog} color={SHAPE_COL.cd4} smooth />
-    </>
-  );
-};
+  const chart = pop(t, CL(11, 3) + 0.2, 0.5) * (1 - pr(t, T(12) - 0.2, T(12) + 0.3));
+  const prog = pr(t, CL(11, 3) + 0.5, CL(11, 3) + 2.1, sine);
 
-// ---- adegan 11 (kalimat 12): HIV tidak selalu terlihat dari penampilan ----
-const Scene11: React.FC<{ t: number }> = ({ t }) => {
-  const a = T(12), c1 = CL(12, 1);
-  const lk = [0, 1, 2, 3].map((i) => (i === 2 || i === 3 ? pop(t, c1 + 0.1 + (i - 2) * 0.25, 0.45) : 0));
-  const mg = pop(t, a + 0.1, 0.45);
-  const sw = pr(t, a + 0.4, c1 + 1.2, sine);
-  const mx = lerp(250, 720, sw);
-  const cr = pop(t, c1 + 0.9, 0.45);
-  return (
-    <>
-      <Floor />
-      <RowPeople t={t} a={a - 0.1} lensK={lk} />
-      <L.Magnifier cx={mx} cy={MAG_Y} s={0.95 * mg} op={mg} rot={-10} />
-      <L.CrossBadge cx={620} cy={700} s={1.35 * cr} op={cr} />
-    </>
-  );
-};
-
-// ---- adegan 12 (kalimat 13): hidup dengan HIV tanpa gejala selama bertahun-tahun ----
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR'];
-const Scene12: React.FC<{ t: number }> = ({ t }) => {
-  const a = T(13), c1 = CL(13, 1);
-  const hero = pop(t, a + 0.05, 0.5);
-  const ok = pop(t, c1 + 0.9, 0.45);
-  const cal = pop(t, c1 + 0.2, 0.5);
-  const t0 = c1 + 0.9, dt = 1.05;
+  // --- tanpa gejala bertahun-tahun (adegan 12) ---
+  const calIn = kf(t, [[CL(13, 1) - 0.1, 1300], [CL(13, 1) + 0.6, 800], [T(14) - 0.2, 800], [T(14) + 0.6, 1300]]);
+  const okb = pop(t, CL(13, 1) + 0.9, 0.45) * (1 - pr(t, T(14) - 0.3, T(14) + 0.2));
+  const t0 = CL(13, 1) + 0.9, dt = 1.05;
   const idx = Math.max(0, Math.min(2, Math.floor((t - t0) / dt)));
-  const tear = t < t0 ? 0 : Math.min(1, ((t - t0) - idx * dt) / 0.7);
-  const wave = pr(t, c1 + 0.5, c1 + 1.1, sine);
-  return (
-    <>
-      <Floor />
-      <Hero x={310} s={0.88 * hero} op={hero} t={t} role="yellow" pose={{ armL: [7 + 30 * wave, 0, 0], armR: [7 + 130 * wave, -10 * wave, 0] }} />
-      <L.CheckBadge cx={530} cy={930} s={0.8 * ok} op={ok} />
-      <L.TearCalendar cx={800} cy={880} s={1.5 * cal} op={cal} month={MONTHS[idx]} next={MONTHS[idx + 1]} tear={t < t0 ? 0 : tear} />
-    </>
-  );
-};
+  const tear = t < t0 ? 0 : Math.min(1, (t - t0 - idx * dt) / 0.7);
 
-// ---- adegan 13 (kalimat 14): hanya tes HIV yang bisa mengetahui status ----
-const Scene13: React.FC<{ t: number }> = ({ t }) => {
-  const a = T(14);
-  const hero = pop(t, a + 0.05, 0.5);
-  const tube = pop(t, a + 0.3, 0.45);
-  const kit = pop(t, a + 0.5, 0.45);
-  const dk = pr(t, a + 1.0, a + 2.0, sine);
-  const dx = lerp(560, 810, dk), dy = lerp(760, 930, dk) - Math.sin(dk * Math.PI) * 120;
-  const lines = t > a + 2.9 ? 2 : t > a + 2.1 ? 1 : 0;
-  const lens = pop(t, a + 2.9, 0.5);
-  const ok = pop(t, a + 3.1, 0.45);
+  // --- tes HIV (adegan 13) ---
+  const a14 = T(14);
+  const tubeY = kf(t, [[a14 + 0.1, -160], [a14 + 0.9, 620]]);
+  const kitX = kf(t, [[a14 + 0.2, 1300], [a14 + 1.0, 810]]);
+  const dk = pr(t, a14 + 1.6, a14 + 2.5, sine);
+  const ddx = lerp(560, 810, dk), ddy = lerp(760, 930, dk) - Math.sin(dk * Math.PI) * 120;
+  const lines = t > a14 + 3.0 ? 2 : t > a14 + 2.6 ? 1 : 0;
+  const okt = pop(t, a14 + 3.2, 0.45);
+
   return (
     <>
-      <Floor />
-      <Hero x={250} s={0.88 * hero} op={hero} t={t} role="blue" lens={false} />
-      {lens > 0.02 && (
-        <g>
-          <circle cx={250} cy={gyc(GROUND, 0.88) - 120 * 0.88} r={52 * 0.88 * lens} fill="#fff" opacity={0.38} />
-          <FlatVirus cx={250} cy={gyc(GROUND, 0.88) - 120 * 0.88} r={25 * 0.88 * lens} rot={t * 14} />
+      <rect x={0} y={GROUND} width={1080} height={1920 - GROUND} fill="#030E26" opacity={0.34} />
+      {/* orang pendamping */}
+      {chor.map((c, i) => <Person key={c.k} x={c.x} s={RS * pop(t, 0.05 + c.i * 0.14, 0.5)} t={t} role={c.role} hair={c.hair} veil={c.veil} op={Math.min(1, pop(t, 0.05 + c.i * 0.14, 0.2))} />)}
+      <Person x={frX} s={0.95} t={t} role="teal" veil={frVeil} />
+      {/* tokoh utama */}
+      <Person x={hx} s={hs} t={t} role="yellow" pose={pose} veil={veil} vk={vk * pulse6} op={Math.min(1, heroOp * 3)} />
+      <Rash x={hx} cy={cyH} s={hs} k={rash} op={symOut} />
+      <Thermo x={hx + 330} y={900} s={1.15 * th} op={th} lvl={lvl} />
+      <PainMark x={hx - 150 * hs - 8} y={cyH - 60 * hs} s={1.1} op={pain * flick} flip />
+      <PainMark x={hx + 150 * hs + 8} y={cyH - 60 * hs} s={1.1} op={pain * (1.15 - flick)} />
+      {icons[0].o > 0.01 && <Thermo x={icons[0].x} y={icons[0].y} s={0.62} op={icons[0].o} lvl={0.8} />}
+      {icons[1].o > 0.01 && (
+        <g opacity={icons[1].o}>
+          {[[-22, -10], [10, -24], [24, 10], [-6, 18]].map(([dx, dy], j) => <circle key={j} cx={icons[1].x + dx} cy={icons[1].y + dy} r={11} fill="#FF6B5E" />)}
         </g>
       )}
-      <L.BloodTube cx={560} cy={620} s={0.95 * tube} op={tube} level={0.7} rot={-8} />
-      <L.TestKit cx={810} cy={1080} s={1.3 * kit} op={kit} lines={lines as 0 | 1 | 2} />
-      {dk > 0.01 && dk < 0.99 && <L.BloodDrop cx={dx} cy={dy} s={0.4 * (1 - 0.2 * dk)} />}
-      <L.CheckBadge cx={810} cy={760} s={0.8 * ok} op={ok} />
+      {icons[2].o > 0.01 && (
+        <g transform={`translate(${icons[2].x} ${icons[2].y}) scale(0.9)`} opacity={icons[2].o}>
+          <polyline points="0,36 18,8 -6,0 16,-30 4,-26" fill="none" stroke="#F4D77E" strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+      <L.CrossBadge cx={680} cy={960} s={1.2 * block} op={block} />
+      {/* kaca pembesar: adegan 1 dan 11 */}
+      <L.SpeechBubble cx={230} cy={640} s={1.4 * q1} op={q1} tail="l" text="?" w={200} />
+      <L.Magnifier cx={mx1} cy={my1} s={0.95 * mg1} op={mg1} rot={-10} />
+      <L.CrossBadge cx={700} cy={700} s={1.35 * cr1} op={cr1} />
+      <L.Magnifier cx={mx2} cy={MAG_Y} s={0.95 * mg2} op={mg2} rot={-10} />
+      <L.CrossBadge cx={620} cy={700} s={1.35 * cr2} op={cr2} />
+      {/* garis waktu */}
+      <Timeline t={t} vk={vk} pulse={pulse6} />
+      <L.Tablet cx={860} cy={1060} s={1.7 * tab6} op={tab6} rot={-18} />
+      <L.CrossBadge cx={960} cy={940} s={1.0 * cr6} op={cr6} />
+      <L.Blister cx={200} cy={1050} s={1.1 * bl} op={bl} taken={taken} />
+      {tabs}
+      <L.Heart cx={hx + 190} cy={cyH - 300 * hs} s={0.8 * heart} op={heart} color={PAS} />
+      <L.Shield cx={TL.k + 5} cy={TL.y} s={0.5 * sh} op={sh} />
+      <L.SpeechBubble cx={880} cy={480 + bob} s={1.2 * bub9} op={bub9} tail="l" text="?" w={200} />
+      {/* sel CD4 menyusut */}
+      {cells.map((c, i) => (c.o < 0.01 || c.gone < 0.01 ? null : <FlatCell key={i} cx={c.x} cy={c.y} r={58 * c.o * (1 - 0.45 * c.fade)} color={SHAPE_COL.cd4} nuc={SHAPE_COL.cd4Dark} op={Math.min(1, c.o * 3) * (1 - 0.8 * c.fade) * c.gone} rec={0.5} recN={12} />))}
+      {mic.map((m, i) => m.o > 0.01 && <L.Microbe key={i} cx={m.x} cy={m.y} s={0.62 * m.o} op={Math.min(1, m.o * 2)} />)}
+      <L.LineChart cx={740} cy={1120} s={1.0 * chart} op={chart} w={500} h={380} points={[0.92, 0.82, 0.66, 0.5, 0.36, 0.22, 0.12]} threshold={0.3} progress={prog} color={SHAPE_COL.cd4} smooth />
+      {/* kalender bertahun-tahun */}
+      <L.TearCalendar cx={calIn} cy={880} s={1.5} month={MONTHS[idx]} next={MONTHS[idx + 1]} tear={t < t0 ? 0 : tear} />
+      <L.CheckBadge cx={hx + 215} cy={cyH - 200 * hs} s={0.8 * okb} op={okb} />
+      {/* tes */}
+      <L.BloodTube cx={560} cy={tubeY} s={0.95} level={0.7} rot={-8} />
+      <L.TestKit cx={kitX} cy={1080} s={1.3} lines={lines as 0 | 1 | 2} />
+      {dk > 0.01 && dk < 0.99 && <L.BloodDrop cx={ddx} cy={ddy} s={0.4 * (1 - 0.2 * dk)} />}
+      <L.CheckBadge cx={810} cy={760} s={0.8 * okt} op={okt} />
     </>
   );
 };
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR'];
 
 const PILLS: { a: number; b: number; text: string; k: KK; x: number; y: number; size?: number }[] = [
-  { a: T(3) + 0.1, b: CL(3, 1) - 0.1, text: 'awal infeksi', k: 'neutral', x: 540, y: 560, size: 40 },
-  { a: CL(3, 1) + 0.7, b: T(4) - 0.1, text: 'demam', k: 'neutral', x: 850, y: 640, size: 38 },
-  { a: CL(3, 2) + 0.2, b: T(4) - 0.1, text: 'ruam', k: 'neutral', x: 230, y: 860, size: 38 },
-  { a: CL(3, 3) + 0.4, b: T(4) - 0.1, text: 'nyeri otot', k: 'neutral', x: 540, y: 700, size: 38 },
-  { a: CL(4, 1) + 0.2, b: T(5) - 0.1, text: 'tanpa gejala', k: 'neutral', x: 820, y: 640, size: 40 },
-  { a: T(7) + 0.7, b: CL(7, 1) - 0.1, text: 'tanpa pengobatan', k: 'neutral', x: 540, y: 800, size: 42 },
-  { a: CL(7, 1) + 1.2, b: T(8) - 0.1, text: 'sepuluh tahun', k: 'neutral', x: 400, y: 910, size: 40 },
-  { a: CL(7, 1) + 3.3, b: T(8) - 0.1, text: 'atau lebih', k: 'neutral', x: 900, y: 1190, size: 36 },
-  { a: T(8) + 0.25, b: CL(8, 1) + 4.5, text: 'ARV', k: 'arv', x: 280, y: 430, size: 44 },
-  { a: T(8) + 0.9, b: CL(8, 1) - 0.1, text: 'teratur', k: 'neutral', x: 560, y: 560, size: 38 },
-  { a: CL(8, 1) + 3.5, b: T(9) - 0.1, text: 'tetap sehat', k: 'neutral', x: 500, y: 830, size: 36 },
-  { a: T(10) + 2.1, b: T(11) - 0.1, text: 'tahap lanjut', k: 'neutral', x: 800, y: 640, size: 38 },
-  { a: CL(10, 1) + 0.1, b: T(11) - 0.1, text: 'sistem kekebalan tubuh', k: 'neutral', x: 540, y: 990, size: 36 },
-  { a: CL(10, 1) + 1.9, b: T(11) - 0.1, text: 'sangat lemah', k: 'neutral', x: 540, y: 1300, size: 40 },
-  { a: CL(11, 2) + 0.2, b: CL(11, 3) + 0.4, text: 'infeksi oportunistik', k: 'neutral', x: 620, y: 780, size: 40 },
-  { a: CL(11, 3) + 1.5, b: T(12) - 0.1, text: 'di bawah 200', k: 'neutral', x: 740, y: 1215, size: 36 },
-  { a: CL(13, 1) + 0.25, b: T(14) - 0.1, text: 'bertahun-tahun', k: 'neutral', x: 800, y: 600, size: 38 },
-  { a: CL(13, 1) + 0.15, b: T(14) - 0.1, text: 'tanpa gejala', k: 'neutral', x: 300, y: 580, size: 36 },
-  { a: T(14) + 0.5, b: CL(1, 0) + 999, text: 'tes HIV', k: 'neutral', x: 810, y: 1300, size: 44 },
+  { a: T(3) + 0.9, b: CL(3, 1) - 0.1, text: 'awal infeksi', k: 'neutral', x: 540, y: 560, size: 40 },
+  { a: CL(3, 1) + 0.7, b: T(4) - 0.2, text: 'demam', k: 'neutral', x: 880, y: 640, size: 38 },
+  { a: CL(3, 2) + 0.2, b: T(4) - 0.2, text: 'ruam', k: 'neutral', x: 200, y: 860, size: 38 },
+  { a: CL(3, 3) + 0.4, b: T(4) - 0.2, text: 'nyeri otot', k: 'neutral', x: 540, y: 700, size: 38 },
+  { a: CL(4, 1) + 0.2, b: T(5) - 0.3, text: 'tanpa gejala', k: 'neutral', x: 800, y: 660, size: 40 },
+  { a: CL(7, 1) - 0.4, b: CL(7, 1) + 0.9, text: 'tanpa pengobatan', k: 'neutral', x: 820, y: 1220, size: 40 },
+  { a: CL(7, 1) + 3.2, b: T(8) + 0.4, text: 'sepuluh tahun', k: 'neutral', x: 440, y: 560, size: 38 },
+  { a: CL(7, 1) + 3.5, b: T(8) + 0.4, text: 'atau lebih', k: 'neutral', x: 880, y: 860, size: 34 },
+  { a: T(8) + 0.25, b: CL(8, 1) + 4.5, text: 'ARV', k: 'arv', x: 200, y: 930, size: 44 },
+  { a: T(8) + 0.9, b: CL(8, 1) - 0.1, text: 'teratur', k: 'neutral', x: 200, y: 1215, size: 38 },
+  { a: CL(8, 1) + 3.5, b: T(9) - 0.3, text: 'tetap sehat', k: 'neutral', x: 850, y: 1020, size: 36 },
+  { a: T(10) + 2.0, b: T(11) - 0.1, text: 'tahap lanjut', k: 'neutral', x: 640, y: 560, size: 38 },
+  { a: CL(10, 1) + 0.1, b: T(11) - 0.1, text: 'sistem kekebalan tubuh', k: 'neutral', x: 760, y: 880, size: 36 },
+  { a: CL(10, 1) + 1.9, b: T(11) - 0.1, text: 'sangat lemah', k: 'neutral', x: 800, y: 1290, size: 40 },
+  { a: CL(11, 2) + 0.2, b: CL(11, 3) + 0.2, text: 'infeksi oportunistik', k: 'neutral', x: 700, y: 900, size: 40 },
+  { a: CL(11, 3) + 1.5, b: T(12) - 0.2, text: 'di bawah 200', k: 'neutral', x: 740, y: 1350, size: 36 },
+  { a: CL(13, 1) + 0.25, b: T(14) - 0.3, text: 'bertahun-tahun', k: 'neutral', x: 800, y: 610, size: 38 },
+  { a: CL(13, 1) + 0.15, b: T(14) - 0.3, text: 'tanpa gejala', k: 'neutral', x: 320, y: 540, size: 36 },
+  { a: T(14) + 0.5, b: T(14) + 99, text: 'tes HIV', k: 'neutral', x: 810, y: 1300, size: 44 },
 ];
 const Pills: React.FC<{ t: number }> = ({ t }) => (
   <>
@@ -792,7 +665,6 @@ const Closing: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-
 // ================= komposisi =================
 export const S2E11Full: React.FC = () => {
   useFonts();
@@ -802,23 +674,18 @@ export const S2E11Full: React.FC = () => {
   const cue = CUES.find((c) => t >= c.a - 0.05 && t < c.b);
   const ck = cue ? Math.min(1, (t - cue.a + 0.05) / 0.18) : 0;
   const subOn = t < CLOSE - 0.05;
-  const scenes = [Scene1, Scene2, Scene3, Scene4, Scene5, Scene6, Scene7, Scene8, Scene9, Scene10, Scene11, Scene12, Scene13];
   return (
     <AbsoluteFill style={{ background: `linear-gradient(180deg,${g[0]} 0%,${g[1]} 55%,${g[2]} 100%)` }}>
       <AbsoluteFill style={{ background: 'radial-gradient(760px 760px at 50% 40%, rgba(120,190,255,0.22), transparent 70%)' }} />
       {t < CLOSE + 0.3 && (
-        <AbsoluteFill style={{ transform: `scale(${settle(t)})`, transformOrigin: '50% 45%', opacity: 1 - ez(t, CLOSE - 0.1, CLOSE + 0.4) }}>
+        <AbsoluteFill style={{ opacity: 1 - ez(t, CLOSE - 0.1, CLOSE + 0.4) }}>
           <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: 'absolute', left: 0, top: 0 }}>
-            {scenes.map((S, i) => (
-              <SceneWrap key={i} i={i} t={t}>
-                <S t={t} />
-              </SceneWrap>
-            ))}
+            <Stage t={t} />
           </svg>
           <Pills t={t} />
           <LegendBox t={t} a={T(3) + 0.3} b={T(3) + 4.8} items={[['#FF9C85', 'Virus HIV']]} />
-          <LegendBox t={t} a={T(5) + 0.2} b={T(5) + 4.6} items={[['#FF9C85', 'Virus HIV']]} />
-          <LegendBox t={t} a={T(10) + 1.2} b={T(10) + 5.4} items={[['#8FBDF7', 'Sel CD4']]} />
+          <LegendBox t={t} a={T(5) + 0.3} b={T(5) + 4.8} items={[['#FF9C85', 'Virus HIV']]} />
+          <LegendBox t={t} a={T(10) + 1.0} b={T(10) + 5.2} items={[['#8FBDF7', 'Sel CD4']]} />
           <LegendBox t={t} a={CL(11, 3) + 0.2} b={T(12) - 0.1} items={[['#8FBDF7', 'Sel CD4'], ['#FF6B4D', '200']]} />
         </AbsoluteFill>
       )}

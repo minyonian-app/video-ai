@@ -32,3 +32,10 @@ Cara memakai: pemilik cukup bilang "ingat insight revisi" atau "terapkan INSIGHT
 ## Proses
 - Revisi menimpa versi lama; jangan membuat versi alternatif berdampingan. (S2E4, S2E5)
 - Setelah revisi: render ulang penuh dan kirim mp4 + thumbnail; lapor singkat dalam bahasa Indonesia santai.
+
+## Alur visual dan transisi (dari kritik revisi S2E11)
+- Satu episode = satu panggung yang bersambung, BUKAN 13 adegan yang saling fade. Tokoh utama dan benda penting dipertahankan lintas kalimat (bergeser, membesar, berganti pose lewat keyframe `kf`), bukan dihapus lalu digambar ulang di adegan baru. Benda baru masuk dengan slide atau pop, benda lama keluar dengan slide; hindari `SceneWrap` yang menyilang-pudarkan seluruh layar dan jangan pakai zoom `settle` per adegan. (S2E11)
+- "Timeline" harus terbaca sebagai garis waktu: satu bar bersambung (fase awal, kronis, AIDS) + sumbu waktu berpanah + tanda tahun + penunjuk "sekarang" yang bergerak mengikuti kalimat dan bertahan sampai akhir bagian itu. Tiga pill/kotak terpisah dengan penanda yang melompat BUKAN timeline. (S2E11)
+- Penanda posisi, virus, dan tokoh tetap satu objek yang sama sepanjang bagian itu; yang berubah hanya posisi, ukuran, dan pose. (S2E11)
+- Tutup lensa (veil) dipakai untuk "tidak terlihat dari luar" vs "terlihat di dalam", jangan memunculkan tokoh baru hanya untuk menunjukkan perbedaan itu. (S2E11)
+- Jangan menaruh pill atau label di atas objek yang sedang bergerak (hati, penunjuk waktu, perisai); cek dengan still di momen puncak aksi. (S2E11)
