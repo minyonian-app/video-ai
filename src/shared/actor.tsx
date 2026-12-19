@@ -400,3 +400,65 @@ export const POSES_SIDE: Record<string, SidePose> = {
   membungkuk: { lean: 30, head: 15, armN: [20, 20, 0] },
   tanganDiDagu: { lean: 12, head: 10, armN: [40, 120, 0], armF: [30, 100, 0], legN: [55, 100, 10], legF: [35, 95, 0] },
 };
+
+// ================= BAYI / BALITA (proporsi sendiri, BUKAN tokoh dewasa diperkecil) =================
+// Kepala besar (sekitar 1/2,6 tinggi), badan bulat, lengan dan kaki pendek gemuk, popok, jambul kecil, telinga kecil. Tanpa wajah, flat, tanpa outline.
+// Titik (cx,cy) = tengah tinggi; telapak kaki di cy + 160*s. pose: 'berdiri' | 'duduk'. armUp 0..1 = lengan terangkat (minta gendong).
+export const BABY_GROUND = 160;
+export const Baby: React.FC<P & { role?: ActorRole; pose?: 'berdiri' | 'duduk'; armUp?: number; head?: number }> = ({
+  cx, cy, s = 1, rot = 0, op = 1, role = 'yellow', pose = 'berdiri', armUp = 0, head = 0,
+}) => {
+  const c = ACTOR_COL[role];
+  const skin = c.main;
+  const limb = mix(c.main, '#ffffff', 0.12);
+  const diaper = '#F6F2E9';
+  const diaperSh = '#E3DCCB';
+  const hair = mix(c.main, '#3B1238', 0.45);
+  const arm = (side: 1 | -1) => {
+    const x0 = side * 56, y0 = 6;
+    const x1 = side * lerpN(92, 104, armUp), y1 = lerpN(54, -44, armUp);
+    return (
+      <g key={side}>
+        <line x1={x0} y1={y0} x2={x1} y2={y1} stroke={limb} strokeWidth={40} strokeLinecap="round" />
+        <circle cx={x1} cy={y1} r={23} fill={skin} />
+      </g>
+    );
+  };
+  return (
+    <g transform={`translate(${cx} ${cy}) rotate(${rot}) scale(${s})`} opacity={op}>
+      {pose === 'berdiri' ? (
+        <>
+          {[-1, 1].map((sd) => (
+            <g key={sd}>
+              <line x1={sd * 32} y1={104} x2={sd * 36} y2={146} stroke={limb} strokeWidth={54} strokeLinecap="round" />
+              <ellipse cx={sd * 40} cy={152} rx={32} ry={14} fill={skin} />
+            </g>
+          ))}
+        </>
+      ) : (
+        <>
+          {[-1, 1].map((sd) => (
+            <g key={sd}>
+              <line x1={sd * 34} y1={112} x2={sd * 84} y2={138} stroke={limb} strokeWidth={54} strokeLinecap="round" />
+              <circle cx={sd * 92} cy={140} r={25} fill={skin} />
+            </g>
+          ))}
+        </>
+      )}
+      <ellipse cx={0} cy={pose === 'berdiri' ? 92 : 106} rx={68} ry={44} fill={diaper} />
+      <path d={pose === 'berdiri' ? 'M -66 96 C -40 124 40 124 66 96 C 60 122 30 138 0 138 C -30 138 -60 122 -66 96 Z' : 'M -66 110 C -40 138 40 138 66 110 C 60 136 30 150 0 150 C -30 150 -60 136 -66 110 Z'} fill={diaperSh} opacity={0.0} />
+      <ellipse cx={0} cy={26} rx={66} ry={72} fill={skin} />
+      <ellipse cx={-30} cy={2} rx={20} ry={30} transform="rotate(24 -30 2)" fill="#fff" opacity={0.16} />
+      {arm(-1)}
+      {arm(1)}
+      <g transform={`translate(0 -66) rotate(${head})`}>
+        <circle cx={-68} cy={4} r={14} fill={skin} />
+        <circle cx={68} cy={4} r={14} fill={skin} />
+        <circle cx={0} cy={0} r={68} fill={skin} />
+        <path d="M -6 -66 C -30 -96 6 -118 24 -100 C 10 -98 6 -88 8 -68 Z" fill={hair} />
+        <circle cx={-26} cy={-30} r={24} fill="#fff" opacity={0.2} />
+      </g>
+    </g>
+  );
+};
+const lerpN = (a: number, b: number, k: number) => a + (b - a) * k;
