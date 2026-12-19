@@ -1,0 +1,306 @@
+{
+ "code": "S2E13",
+ "duration": 69.25,
+ "speech": [
+  0,
+  69.08
+ ],
+ "noiseDb": -38,
+ "minPause": 0.15,
+ "sentences": [
+  {
+   "n": 1,
+   "text": "Orang dengan HIV bisa dan boleh punya anak?",
+   "a": 0,
+   "b": 3.05,
+   "pauseAfter": 0.46,
+   "clauses": [
+    {
+     "text": "Orang dengan HIV bisa dan boleh punya anak?",
+     "a": 0,
+     "b": 3.05,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 2,
+   "text": "Bisa.",
+   "a": 3.51,
+   "b": 4.01,
+   "pauseAfter": 0.26,
+   "clauses": [
+    {
+     "text": "Bisa.",
+     "a": 3.51,
+     "b": 4.01,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 3,
+   "text": "Dengan penanganan yang tepat, risiko penularan HIV dari ibu ke bayi bisa ditekan hingga sangat rendah.",
+   "a": 4.27,
+   "b": 10.66,
+   "pauseAfter": 0.26,
+   "clauses": [
+    {
+     "text": "Dengan penanganan yang tepat,",
+     "a": 4.27,
+     "b": 5.75,
+     "anchored": false
+    },
+    {
+     "text": "risiko penularan HIV dari ibu ke bayi bisa ditekan hingga sangat rendah.",
+     "a": 5.75,
+     "b": 10.66,
+     "anchored": false
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 4,
+   "text": "Tujuannya sederhana, mencegah virus sampai ke bayi.",
+   "a": 10.91,
+   "b": 14.39,
+   "pauseAfter": 0.34,
+   "clauses": [
+    {
+     "text": "Tujuannya sederhana,",
+     "a": 10.91,
+     "b": 12.17,
+     "anchored": true
+    },
+    {
+     "text": "mencegah virus sampai ke bayi.",
+     "a": 12.39,
+     "b": 14.39,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 5,
+   "text": "Persiapannya dimulai sebelum kehamilan, dengan menjalani terapi ARV sedini mungkin dan meneruskannya selama kehamilan hingga menyusui.",
+   "a": 14.72,
+   "b": 23.74,
+   "pauseAfter": 0.3,
+   "clauses": [
+    {
+     "text": "Persiapannya dimulai sebelum kehamilan,",
+     "a": 14.72,
+     "b": 17.29,
+     "anchored": true
+    },
+    {
+     "text": "dengan menjalani terapi ARV sedini mungkin dan meneruskannya selama kehamilan hingga menyusui.",
+     "a": 17.45,
+     "b": 23.74,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 6,
+   "text": "Saat persalinan, ketika hasil pengecekan viral load rendah, persalinan normal umumnya aman.",
+   "a": 24.04,
+   "b": 29.89,
+   "pauseAfter": 0.23,
+   "clauses": [
+    {
+     "text": "Saat persalinan,",
+     "a": 24.04,
+     "b": 24.74,
+     "anchored": false
+    },
+    {
+     "text": "ketika hasil pengecekan viral load rendah,",
+     "a": 24.74,
+     "b": 27.64,
+     "anchored": false
+    },
+    {
+     "text": "persalinan normal umumnya aman.",
+     "a": 27.81,
+     "b": 29.89,
+     "anchored": true
+    }
+   ],
+   "flags": [
+    "jeda pendek"
+   ]
+  },
+  {
+   "n": 7,
+   "text": "Namun, operasi caesar terencana sekitar minggu ke-38 dianjurkan jika viral load tidak diketahui.",
+   "a": 30.12,
+   "b": 37.16,
+   "pauseAfter": 0.31,
+   "clauses": [
+    {
+     "text": "Namun,",
+     "a": 30.12,
+     "b": 30.3,
+     "anchored": false
+    },
+    {
+     "text": "operasi caesar terencana sekitar minggu ke-38 dianjurkan jika viral load tidak diketahui.",
+     "a": 30.3,
+     "b": 37.16,
+     "anchored": false
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 8,
+   "text": "Setelah lahir, bayi yang terpapar HIV perlu mendapat obat, idealnya dalam enam jam pertama.",
+   "a": 37.47,
+   "b": 43.8,
+   "pauseAfter": 0.28,
+   "clauses": [
+    {
+     "text": "Setelah lahir,",
+     "a": 37.47,
+     "b": 37.99,
+     "anchored": false
+    },
+    {
+     "text": "bayi yang terpapar HIV perlu mendapat obat,",
+     "a": 37.99,
+     "b": 41.22,
+     "anchored": false
+    },
+    {
+     "text": "idealnya dalam enam jam pertama.",
+     "a": 41.46,
+     "b": 43.8,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 9,
+   "text": "Lalu, bagaimana dengan menyusui?",
+   "a": 44.08,
+   "b": 46.22,
+   "pauseAfter": 0.28,
+   "clauses": [
+    {
+     "text": "Lalu,",
+     "a": 44.08,
+     "b": 43.47,
+     "anchored": false
+    },
+    {
+     "text": "bagaimana dengan menyusui?",
+     "a": 43.47,
+     "b": 46.22,
+     "anchored": false
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 10,
+   "text": "Penggunaan pengganti ASI menghilangkan risiko penularan melalui ASI.",
+   "a": 46.49,
+   "b": 51.06,
+   "pauseAfter": 0.27,
+   "clauses": [
+    {
+     "text": "Penggunaan pengganti ASI menghilangkan risiko penularan melalui ASI.",
+     "a": 46.49,
+     "b": 51.06,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 11,
+   "text": "Pilihan ini perlu dibahas bersama dokter.",
+   "a": 51.32,
+   "b": 53.87,
+   "pauseAfter": 0.25,
+   "clauses": [
+    {
+     "text": "Pilihan ini perlu dibahas bersama dokter.",
+     "a": 51.32,
+     "b": 53.87,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 12,
+   "text": "Langkah tersebut membutuhkan kepatuhan minum obat dan pemantauan rutin.",
+   "a": 54.12,
+   "b": 58.17,
+   "pauseAfter": 0.32,
+   "clauses": [
+    {
+     "text": "Langkah tersebut membutuhkan kepatuhan minum obat dan pemantauan rutin.",
+     "a": 54.12,
+     "b": 58.17,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 13,
+   "text": "Dengan ARV, risiko penularan dari ibu ke bayi dapat turun hingga kurang dari satu persen.",
+   "a": 58.48,
+   "b": 64.44,
+   "pauseAfter": 0.23,
+   "clauses": [
+    {
+     "text": "Dengan ARV,",
+     "a": 58.48,
+     "b": 59.21,
+     "anchored": false
+    },
+    {
+     "text": "risiko penularan dari ibu ke bayi dapat turun hingga kurang dari satu persen.",
+     "a": 59.21,
+     "b": 64.44,
+     "anchored": false
+    }
+   ],
+   "flags": [
+    "jeda pendek"
+   ]
+  },
+  {
+   "n": 14,
+   "text": "Karena itu, konsultasikan rencana kehamilan dengan dokter sejak awal.",
+   "a": 64.67,
+   "b": 69.08,
+   "pauseAfter": 0,
+   "clauses": [
+    {
+     "text": "Karena itu,",
+     "a": 64.67,
+     "b": 65.19,
+     "anchored": false
+    },
+    {
+     "text": "konsultasikan rencana kehamilan dengan dokter sejak awal.",
+     "a": 65.19,
+     "b": 69.08,
+     "anchored": false
+    }
+   ],
+   "flags": []
+  }
+ ]
+}

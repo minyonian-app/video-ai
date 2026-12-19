@@ -894,3 +894,30 @@ export const ThumbS2E11: React.FC = () => {
     </ThumbFrame>
   );
 };
+
+// ---- S2E13 "Apakah ODHIV bisa dan boleh punya anak?" (tanpa pill; tema teal)
+const T13Title = (
+  <>
+    Apakah <span style={{ color: CORAL }}>ODHIV</span>
+    <br />
+    bisa dan boleh
+    <br />
+    punya anak?
+  </>
+);
+// ibu (ODHIV, pink, lensa virus di dada) berdiri di samping anak kecil, hati di atas keduanya
+export const ThumbS2E13: React.FC = () => {
+  const gy = 1760, sc = 1.05, cy = gy - 354 * sc;
+  const ks = 0.58, kcy = gy - 354 * ks;
+  return (
+    <ThumbFrame theme="teal" title={T13Title} glowY={1450}>
+      <Svg>
+        <Actor cx={390} cy={cy} s={sc} role="pink" />
+        <circle cx={390} cy={cy - 120 * sc} r={52 * sc} fill="#fff" opacity={0.38} />
+        <FlatVirus cx={390} cy={cy - 120 * sc} r={25 * sc} />
+        <Actor cx={740} cy={kcy} s={ks} role="yellow" />
+        <Heart cx={740} cy={1205} s={0.9} color="#FF9EC4" />
+      </Svg>
+    </ThumbFrame>
+  );
+};
