@@ -39,3 +39,7 @@ Cara memakai: pemilik cukup bilang "ingat insight revisi" atau "terapkan INSIGHT
 - Penanda posisi, virus, dan tokoh tetap satu objek yang sama sepanjang bagian itu; yang berubah hanya posisi, ukuran, dan pose. (S2E11)
 - Tutup lensa (veil) dipakai untuk "tidak terlihat dari luar" vs "terlihat di dalam", jangan memunculkan tokoh baru hanya untuk menunjukkan perbedaan itu. (S2E11)
 - Jangan menaruh pill atau label di atas objek yang sedang bergerak (hati, penunjuk waktu, perisai); cek dengan still di momen puncak aksi. (S2E11)
+
+## Thumbnail (dari revisi S2E11)
+- Thumbnail TIDAK memakai pill/tulisan di bawah ilustrasi; teks hanya judul episode. Berlaku untuk semua thumbnail berikutnya (aturan "boleh satu pill label" di README tidak dipakai lagi). (S2E11)
+- Badge silang/centang tidak boleh menutupi tokoh atau bagian tubuhnya; taruh di ruang kosong di samping atau di atas. Kaca pembesar juga tidak boleh menimpa tokoh lain. (S2E11)

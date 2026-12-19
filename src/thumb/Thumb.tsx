@@ -869,32 +869,44 @@ export const ThumbS2E9Alt: React.FC = () => {
   );
 };
 
-// ---- S2E11 "Bisa lihat HIV dari wajah seseorang?": orang berlensa virus di dada, kaca pembesar di kepala disilang; pill "dari wajah"
+// ---- S2E11 "Bisa lihat HIV dari wajah seseorang?" (tanpa pill; silang tidak menutupi tokoh)
+const T11Title = (
+  <>
+    Bisa lihat
+    <br />
+    <span style={{ color: CORAL }}>HIV</span> dari wajah
+    <br />
+    seseorang?
+  </>
+);
+// A: dua orang (kuning berlensa virus, teal), kaca pembesar di celah di antara mereka, silang di atas celah
 export const ThumbS2E11: React.FC = () => {
-  const gy = 1700, sc = 0.7, cy = gy - 354 * sc;
+  const gy = 1740, sc = 0.78, cy = gy - 354 * sc;
   return (
-    <ThumbFrame
-      theme="indigo"
-      title={
-        <>
-          Bisa lihat
-          <br />
-          <span style={{ color: CORAL }}>HIV</span> dari wajah
-          <br />
-          seseorang?
-        </>
-      }
-      glowY={1450}
-    >
+    <ThumbFrame theme="indigo" title={T11Title} glowY={1450}>
       <Svg>
-        <Actor cx={330} cy={cy} s={sc} role="yellow" />
-        <circle cx={330} cy={cy - 120 * sc} r={52 * sc} fill="#fff" opacity={0.38} />
-        <FlatVirus cx={330} cy={cy - 120 * sc} r={25 * sc} />
-        <Actor cx={760} cy={cy} s={sc} role="teal" />
-        <Magnifier cx={560} cy={1260} s={1.5} rot={-10} />
-        <CrossBadge cx={760} cy={1240} s={1.25} />
+        <Actor cx={270} cy={cy} s={sc} role="yellow" />
+        <circle cx={270} cy={cy - 120 * sc} r={52 * sc} fill="#fff" opacity={0.38} />
+        <FlatVirus cx={270} cy={cy - 120 * sc} r={25 * sc} />
+        <Actor cx={810} cy={cy} s={sc} role="teal" />
+        <Magnifier cx={510} cy={1470} s={0.88} rot={-10} />
+        <CrossBadge cx={540} cy={1130} s={1.2} />
       </Svg>
-      <Pill cx={540} cy={1790} text="dari wajah" bg="#EAF2FB" fg="#12304F" size={52} />
+    </ThumbFrame>
+  );
+};
+// B: satu orang besar berlensa virus di tengah, kaca pembesar di kiri dan silang di kanan (tidak menutupi tubuh)
+export const ThumbS2E11B: React.FC = () => {
+  const gy = 1740, sc = 0.9, cy = gy - 354 * sc;
+  return (
+    <ThumbFrame theme="indigo" title={T11Title} glowY={1450}>
+      <Svg>
+        <Actor cx={540} cy={cy} s={sc} role="yellow" />
+        <circle cx={540} cy={cy - 120 * sc} r={52 * sc} fill="#fff" opacity={0.38} />
+        <FlatVirus cx={540} cy={cy - 120 * sc} r={25 * sc} />
+        <Magnifier cx={165} cy={1330} s={1.2} rot={-10} />
+        <CrossBadge cx={860} cy={1330} s={1.3} />
+      </Svg>
     </ThumbFrame>
   );
 };
