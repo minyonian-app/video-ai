@@ -262,7 +262,7 @@ Dipilih Arso (Nov 2026) dan berlaku untuk SEMUA episode. Kalau Arso bilang "buat
 - "Kenapa HIV belum bisa benar-benar disembuhkan?": tema `biru`, `media/cover/S2E8.png` (komposisi `ThumbS2E8`). Judul 4 baris (HIV aksen koral); tanah berisi tiga biji + kapsul ARV di atasnya, pill "belum bisa".
 - "Hidup serumah dengan ODHIV, perlu takut tertular?": tema `biru`, `media/cover/S2E9.png` (komposisi `ThumbS2E9`). Judul 4 baris (ODHIV aksen koral); rumah dengan tiga orang di depannya (hijau berlensa virus = ODHIV, lavender = kamu, biru kecil = anak), pill "serumah".
 - "Kenapa hasil tes HIV bisa salah?": tema `biru`, `media/cover/S2E10.png` (komposisi `ThumbS2E10`). Judul 3 baris (HIV aksen koral); orang lavender berlensa virus + alat tes satu garis (negatif padahal virus ada), pill "bisa salah".
-- "Bisa lihat HIV dari wajah seseorang?": tema `indigo`, `media/cover/S2E11.png` (komposisi `ThumbS2E11`). Judul 3 baris (HIV aksen koral); orang kuning berlensa virus + orang teal, kaca pembesar di tengah disilang, pill "dari wajah".
+- "Bisa lihat HIV dari wajah seseorang?": tema `indigo`, `media/cover/S2E11.png` (komposisi `ThumbS2E11`). Judul 3 baris (HIV aksen koral); satu orang kuning besar berlensa virus di tengah, kaca pembesar di kiri dan silang di kanan (tidak menutupi tubuh); tanpa pill.
 
 ---
 

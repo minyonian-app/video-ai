@@ -879,24 +879,8 @@ const T11Title = (
     seseorang?
   </>
 );
-// A: dua orang (kuning berlensa virus, teal), kaca pembesar di celah di antara mereka, silang di atas celah
+// satu orang besar berlensa virus di tengah, kaca pembesar di kiri dan silang di kanan (tidak menutupi tubuh)
 export const ThumbS2E11: React.FC = () => {
-  const gy = 1740, sc = 0.78, cy = gy - 354 * sc;
-  return (
-    <ThumbFrame theme="indigo" title={T11Title} glowY={1450}>
-      <Svg>
-        <Actor cx={270} cy={cy} s={sc} role="yellow" />
-        <circle cx={270} cy={cy - 120 * sc} r={52 * sc} fill="#fff" opacity={0.38} />
-        <FlatVirus cx={270} cy={cy - 120 * sc} r={25 * sc} />
-        <Actor cx={810} cy={cy} s={sc} role="teal" />
-        <Magnifier cx={510} cy={1470} s={0.88} rot={-10} />
-        <CrossBadge cx={540} cy={1130} s={1.2} />
-      </Svg>
-    </ThumbFrame>
-  );
-};
-// B: satu orang besar berlensa virus di tengah, kaca pembesar di kiri dan silang di kanan (tidak menutupi tubuh)
-export const ThumbS2E11B: React.FC = () => {
   const gy = 1740, sc = 0.9, cy = gy - 354 * sc;
   return (
     <ThumbFrame theme="indigo" title={T11Title} glowY={1450}>
