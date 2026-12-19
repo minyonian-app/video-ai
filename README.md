@@ -104,6 +104,7 @@ Selain `shapes.tsx`, semua objek di bawah ini WAJIB diimpor dari `src/shared/lib
 | Nyamuk mendarat (S2E7) | `MosquitoFeed(depth, dmax, belly, wing)` (nyamuk berdiri di permukaan kulit: kaki di garis y=0, tubuh miring kepala ke bawah, belalai miring ~58 derajat menembus kulit; titik (cx,cy) = titik belalai masuk; `depth` 0..1 menembus sedalam `dmax`; menghadap kanan, balik lewat `scale(-1 1)`; ukuran wajar nyamuk kecil, skala 0.5 di tampak lebar) |
 | Biji (S2E8) | `Seed(sprout)` (biji analogi virus yang tertidur di tanah; `sprout` 0..1 = tunas hijau; BUKAN varian HIV) |
 | Alat pribadi (S2E9) | `Razor(color)` (pisau cukur), `Toothbrush(color)` (sikat gigi); keduanya menghadap atas |
+| Kamar mandi (S2E12) | `Toilet` (toilet duduk tampak samping menghadap kanan: tangki di kiri, dudukan putih di y=50, lantai di y=188 dari pusat panggul; pasangan dengan `ActorSide` pose `duduk`, pusat panggul = garis tanah - 188*s) |
 
 ### Karakter modular (`src/shared/actor.tsx`): untuk episode bercerita, bukan skala mikro
 
