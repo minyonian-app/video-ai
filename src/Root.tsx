@@ -26,6 +26,8 @@ import { S2E11Full } from './s2e11/S2E11';
 import { S2E13Full } from './s2e13/S2E13';
 import { EP_DUR as S2E13_DUR } from './s2e13/timeline';
 import { EP_DUR as S2E11_DUR } from './s2e11/timeline';
+import { S2E12Full } from './s2e12/S2E12';
+import { EP_DUR as S2E12_DUR } from './s2e12/timeline';
 import { EP_DUR as S3E2_DUR } from './s3e2/timeline';
 import React from 'react';
 import { AbsoluteFill, Audio, Composition, continueRender, delayRender, staticFile, useCurrentFrame } from 'remotion';
@@ -40,7 +42,7 @@ import { Overlay2, Ep2Full } from './ep2/Overlay2';
 import { Ep3Full } from './ep3/Ep3';
 import { Ep5Full } from './ep5/Ep5';
 import { Ep3ArvFull } from './ep3arv/Ep3Arv';
-import { ThumbHivAids, ThumbCd4, ThumbReplikasi, ThumbViralLoad, ThumbArv, ThumbApaCd4, ThumbS1E5, ThumbS1E7, ThumbS1E8, ThumbS1E9, ThumbS1E10, ThumbS1E11, ThumbS2E1, ThumbS2E2, ThumbS2E3, ThumbS2E4, ThumbS2E5, ThumbS2E6, ThumbS2E7, ThumbS2E8, ThumbS2E9, ThumbS2E9Alt, ThumbS2E10, ThumbS2E11, ThumbS2E13, THUMB_W, THUMB_H } from './thumb/Thumb';
+import { ThumbHivAids, ThumbCd4, ThumbReplikasi, ThumbViralLoad, ThumbArv, ThumbApaCd4, ThumbS1E5, ThumbS1E7, ThumbS1E8, ThumbS1E9, ThumbS1E10, ThumbS1E11, ThumbS2E1, ThumbS2E2, ThumbS2E3, ThumbS2E4, ThumbS2E5, ThumbS2E6, ThumbS2E7, ThumbS2E8, ThumbS2E9, ThumbS2E9Alt, ThumbS2E10, ThumbS2E11, ThumbS2E12, ThumbS2E13, THUMB_W, THUMB_H } from './thumb/Thumb';
 
 const useFonts = () => {
   const [handle] = React.useState(() => delayRender('fonts'));
@@ -130,6 +132,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="S2E10Full" component={S2E10Full} durationInFrames={Math.ceil(S2E10_DUR * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="S2E11Full" component={S2E11Full} durationInFrames={Math.ceil(S2E11_DUR * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="S2E13Full" component={S2E13Full} durationInFrames={Math.ceil(S2E13_DUR * FPS)} fps={FPS} width={1080} height={1920} />
+    <Composition id="S2E12Full" component={S2E12Full} durationInFrames={Math.ceil(S2E12_DUR * FPS)} fps={FPS} width={1080} height={1920} />
     <Composition id="S1E10Full" component={S1E10Full} durationInFrames={S1E10_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="S1E11Full" component={S1E11Full} durationInFrames={S1E11_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="Ep5Full" component={Ep5Full} durationInFrames={2502} fps={FPS} width={1080} height={1920} />
@@ -168,6 +171,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="ThumbS2E10" component={ThumbS2E10} durationInFrames={1} fps={FPS} width={THUMB_W} height={THUMB_H} />
     <Composition id="ThumbS2E11" component={ThumbS2E11} durationInFrames={1} fps={FPS} width={THUMB_W} height={THUMB_H} />
     <Composition id="ThumbS2E13" component={ThumbS2E13} durationInFrames={1} fps={FPS} width={THUMB_W} height={THUMB_H} />
+    <Composition id="ThumbS2E12" component={ThumbS2E12} durationInFrames={1} fps={FPS} width={THUMB_W} height={THUMB_H} />
     <Composition id="ThumbViralLoad" component={ThumbViralLoad} durationInFrames={1} fps={FPS} width={THUMB_W} height={THUMB_H} />
   </>
 );

@@ -104,7 +104,7 @@ Selain `shapes.tsx`, semua objek di bawah ini WAJIB diimpor dari `src/shared/lib
 | Nyamuk mendarat (S2E7) | `MosquitoFeed(depth, dmax, belly, wing)` (nyamuk berdiri di permukaan kulit: kaki di garis y=0, tubuh miring kepala ke bawah, belalai miring ~58 derajat menembus kulit; titik (cx,cy) = titik belalai masuk; `depth` 0..1 menembus sedalam `dmax`; menghadap kanan, balik lewat `scale(-1 1)`; ukuran wajar nyamuk kecil, skala 0.5 di tampak lebar) |
 | Biji (S2E8) | `Seed(sprout)` (biji analogi virus yang tertidur di tanah; `sprout` 0..1 = tunas hijau; BUKAN varian HIV) |
 | Alat pribadi (S2E9) | `Razor(color)` (pisau cukur), `Toothbrush(color)` (sikat gigi); keduanya menghadap atas |
-| Kamar mandi (S2E12) | `Toilet` (toilet duduk tampak samping menghadap kanan: tangki di kiri, dudukan putih di y=50, lantai di y=188 dari pusat panggul; pasangan dengan `ActorSide` pose `duduk`, pusat panggul = garis tanah - 188*s) |
+| Kamar mandi (S2E12) | `Toilet` (toilet duduk tampak samping menghadap kanan: tangki di kiri, dudukan putih di y=50, lantai di y=200 dari pusat panggul; pasangan dengan `ActorSide` pose `duduk`, pusat panggul = garis tanah - 200*s) |
 
 ### Karakter modular (`src/shared/actor.tsx`): untuk episode bercerita, bukan skala mikro
 
@@ -265,6 +265,7 @@ Dipilih Arso (Nov 2026) dan berlaku untuk SEMUA episode. Kalau Arso bilang "buat
 - "Kenapa hasil tes HIV bisa salah?": tema `biru`, `media/cover/S2E10.png` (komposisi `ThumbS2E10`). Judul 3 baris (HIV aksen koral); orang lavender berlensa virus + alat tes satu garis (negatif padahal virus ada), pill "bisa salah".
 - "Bisa lihat HIV dari wajah seseorang?": tema `indigo`, `media/cover/S2E11.png` (komposisi `ThumbS2E11`). Judul 3 baris (HIV aksen koral); satu orang kuning besar berlensa virus di tengah, kaca pembesar di kiri dan silang di kanan (tidak menutupi tubuh); tanpa pill.
 - "Apakah ODHIV bisa dan boleh punya anak?": tema `teal`, `media/cover/S2E13.png` (komposisi `ThumbS2E13`). Judul 3 baris (ODHIV aksen koral); ibu = `Actor` pink berlensa virus di dada, anak kecil kuning di sampingnya, hati di atas anak; tanpa pill.
+- "Pakai toilet yang sama dengan ODHIV, aman nggak?": tema `teal`, `media/cover/S2E12.png` (komposisi `ThumbS2E12`). Judul 4 baris (ODHIV aksen koral); toilet duduk (`Toilet`) dengan kamu (`ActorSide` biru) duduk tenang, virus kecil di dudukan memudar, centang hijau di kiri (tidak menutupi tokoh); tanpa pill.
 
 ---
 
@@ -399,6 +400,10 @@ Revisi Des 2026 (menimpa versi lama, tanpa alt): S2E6 memakai karakter modular `
 ## Episode S2E11: "Bisa lihat HIV dari wajah seseorang?"
 
 Tanpa storyboard. Kode: `src/s2e11/` (`timeline.ts`, `holds.json`, `sync.ts`, `segments.json` dari `retime.mjs analyze` (14 kalimat; kalimat 12 dan 13 jedanya pendek, 0,18 dan 0,2 dtk, batas cocok tanda baca); `S2E11.tsx` = satu panggung bersambung (komponen `Stage`; tokoh utama, garis waktu fase awal/kronis/AIDS dengan penunjuk waktu, dan benda lain berpindah lewat keyframe tanpa pergantian adegan) + subtitle + penutup). Composition `S2E11Full` (suara 71,08 dtk + jeda 6,95 dtk (9,8%), total 81,72 dtk termasuk ekor 8 dtk). Render: `bash scripts/render_s2e11.sh` -> `out/S2E11.mp4`. Tidak ada objek library baru (termometer, bintik ruam, tanda nyeri, bar fase awal/kronis/AIDS ditulis di adegan). Tokoh karakter modular: kamu = `blue`, orang dengan HIV = `yellow` (lensa virus di dada), orang lain `teal`/`pink`. Direvisi Des 2026 (menimpa versi lama, tanpa alt): transisi tidak lagi putus-putus dan garis waktu sungguhan. Legenda: virus (kalimat 3 dan 5), sel CD4 (kalimat 10), sel CD4 + batas 200 (kalimat 11). Cover: `media/cover/S2E11.png` (`ThumbS2E11`, tema `indigo`).
+
+## Episode S2E12: "Pakai toilet yang sama dengan ODHIV, aman nggak?"
+
+Tanpa storyboard. Kode: `src/s2e12/` (`timeline.ts`, `holds.json`, `sync.ts`, `segments.json` dari `retime.mjs analyze` (15 kalimat, semua batas meyakinkan; klausa kalimat 3, 5, dan 9 dikoreksi manual di `timeline.ts` lewat `FIX` karena batasnya meleset dari jeda nyata); `S2E12.tsx` = satu panggung bersambung (komponen `Stage`; kelompok toilet + kamu bergeser keluar/masuk, tidak ada pergantian adegan) + subtitle + penutup). Composition `S2E12Full` (suara 70,09 dtk + jeda 7,0 dtk (10%), total 78,09 dtk termasuk ekor 8 dtk). Render: `bash scripts/render_s2e12.sh` -> `out/S2E12.mp4`. Objek library baru: `Toilet`. Tokoh: kamu = `ActorSide` biru (duduk di toilet, tampak samping); pasangan di kalimat 15 = `blue` + `pink`, ibu = `yellow` rambut `bun`, bayi = `yellow` kecil. ODHIV tidak digambar sebagai tokoh (narasi tidak menyebutnya). Alur: virus di dudukan (kalimat 1-2, cairan air seni digambar statis tanpa virus), lensa kulit: virus menekan kulit lalu terpental (kalimat 4), lima cairan penular lalu air seni disilang (kalimat 5-6), sel target + virus berkembang biak (kalimat 8), tiga jalur masuk selebar layar: selaput lendir, luka, suntikan (kalimat 9), tabung lab penuh virus + jam lalu tanda tidak sama dengan (kalimat 11-12), virus di permukaan memudar (kalimat 13), tiga jalur utama bernomor (kalimat 15). Legenda: kalimat 1 (virus), 8 (virus + sel CD4), 11 (virus). Tema video dominan teal. Cover: `media/cover/S2E12.png` (`ThumbS2E12`, tema `teal`).
 
 ---
 

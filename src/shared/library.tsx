@@ -1237,15 +1237,15 @@ export const BabyBottle: React.FC<P & { level?: number }> = ({ level = 0.7, ...p
 
 // ================= TOILET (S2E12) =================
 // Toilet duduk tampak samping (menghadap kanan). Koordinat lokal = pusat panggul orang yang duduk (seperti Chair di actor.tsx):
-// permukaan dudukan di y=50, lantai di y=188 (telapak ActorSide pose duduk menapak di y=188, jadi pusat panggul = garis tanah - 188*s).
+// permukaan dudukan di y=50, lantai di y=200 (telapak ActorSide pose duduk menapak di y=200, jadi pusat panggul = garis tanah - 200*s).
 // Tangki di kiri (belakang punggung), mangkuk di kanan.
 export const Toilet: React.FC<P> = (p) => (
   <G {...p}>
-    <rect x={-214} y={-176} width={112} height={196} rx={22} fill="#DCE8F5" />
-    <rect x={-222} y={-196} width={128} height={30} rx={15} fill="#EAF2FB" />
-    <path d="M -118 66 H 138 C 164 66 166 98 144 122 C 128 140 112 158 104 188 H -34 C -44 160 -92 136 -118 66 Z" fill="#EAF2FB" />
-    <path d="M -34 120 C 2 146 6 166 8 188 H -34 C -44 160 -62 142 -76 118 Z" fill="#C9D8EA" opacity={0.7} />
-    <rect x={-40} y={176} width={168} height={14} rx={7} fill="#C9D8EA" />
+    <rect x={-214} y={-176} width={136} height={330} rx={22} fill="#DCE8F5" />
+    <rect x={-222} y={-196} width={152} height={30} rx={15} fill="#EAF2FB" />
+    <path d="M -118 66 H 138 C 164 66 166 98 144 122 C 128 140 114 164 108 200 H -34 C -44 168 -92 136 -118 66 Z" fill="#EAF2FB" />
+    <path d="M -34 124 C 2 150 6 172 8 200 H -34 C -44 170 -62 146 -76 120 Z" fill="#C9D8EA" opacity={0.7} />
+    <rect x={-40} y={188} width={172} height={14} rx={7} fill="#C9D8EA" />
     <rect x={-122} y={46} width={274} height={26} rx={13} fill="#FFFFFF" />
     <rect x={-96} y={52} width={120} height={7} rx={3.5} fill="#B3C7DC" opacity={0.35} />
   </G>

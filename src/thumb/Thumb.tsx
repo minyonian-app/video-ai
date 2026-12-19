@@ -4,7 +4,7 @@ import { FONT } from '../Board';
 import { FlatCell, FlatVirus, Figure, SHAPE_COL } from '../shared/shapes';
 import { Glass, VDot, WATER_CLEAR } from '../ep5/shapes5';
 import { Actor, ActorSide, Chair, POSES_FRONT, POSES_SIDE } from '../shared/actor';
-import { BodyLens, Calendar, Capsule, Clock, CrossBadge, Group, LineChart, Person, TestKit, Document, Clinic, Tablet, PersonPose, Heart, MosquitoFeed, Seed, Home, PointHand, BloodTube, Magnifier } from '../shared/library';
+import { BodyLens, Calendar, Capsule, Clock, CrossBadge, Group, LineChart, Person, TestKit, Document, Clinic, Tablet, PersonPose, Heart, MosquitoFeed, Seed, Home, PointHand, BloodTube, Magnifier, Toilet, CheckBadge } from '../shared/library';
 
 // Thumbnail 9:16 (1080x1920) untuk "Apa bedanya HIV dan AIDS?". Tokoh dari src/shared/shapes.tsx, logo asli.
 export const THUMB_W = 1080;
@@ -917,6 +917,33 @@ export const ThumbS2E13: React.FC = () => {
         <FlatVirus cx={390} cy={cy - 120 * sc} r={25 * sc} />
         <Actor cx={740} cy={kcy} s={ks} role="yellow" />
         <Heart cx={740} cy={1205} s={0.9} color="#FF9EC4" />
+      </Svg>
+    </ThumbFrame>
+  );
+};
+
+// ---- S2E12 "Pakai toilet yang sama dengan ODHIV, aman nggak?" (tanpa pill; centang tidak menutupi tokoh)
+const T12Title = (
+  <>
+    Pakai toilet
+    <br />
+    yang sama dengan
+    <br />
+    <span style={{ color: CORAL }}>ODHIV</span>, aman
+    <br />
+    nggak?
+  </>
+);
+// toilet duduk + kamu (biru) duduk tenang, virus kecil di dudukan memudar, centang di kiri (tidak menutupi tokoh)
+export const ThumbS2E12: React.FC = () => {
+  const gs = 1.2, px = 560, py = 1700 - 200 * gs;
+  return (
+    <ThumbFrame theme="teal" title={T12Title} glowY={1450}>
+      <Svg>
+        <Toilet cx={px} cy={py} s={gs} />
+        <ActorSide cx={px} cy={py} s={gs} role="blue" pose={{ ...POSES_SIDE.duduk, head: -4 }} />
+        <FlatVirus cx={px - 92 * gs} cy={py + 46 * gs - 30 * gs} r={30 * gs} dim={0.55} />
+        <CheckBadge cx={150} cy={1280} s={1.25} />
       </Svg>
     </ThumbFrame>
   );

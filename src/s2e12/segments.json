@@ -1,0 +1,336 @@
+{
+ "code": "S2E12",
+ "duration": 68.91,
+ "speech": [
+  0,
+  68.76
+ ],
+ "noiseDb": -38,
+ "minPause": 0.15,
+ "sentences": [
+  {
+   "n": 1,
+   "text": "Bisakah tertular HIV dari berbagi toilet?",
+   "a": 0,
+   "b": 2.62,
+   "pauseAfter": 0.52,
+   "clauses": [
+    {
+     "text": "Bisakah tertular HIV dari berbagi toilet?",
+     "a": 0,
+     "b": 2.62,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 2,
+   "text": "Banyak yang khawatir tertular lewat dudukan toilet atau cipratan air seni.",
+   "a": 3.14,
+   "b": 7.43,
+   "pauseAfter": 0.32,
+   "clauses": [
+    {
+     "text": "Banyak yang khawatir tertular lewat dudukan toilet atau cipratan air seni.",
+     "a": 3.14,
+     "b": 7.43,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 3,
+   "text": "Padahal, dudukan toilet hanya menyentuh kulit kita.",
+   "a": 7.75,
+   "b": 11.19,
+   "pauseAfter": 0.48,
+   "clauses": [
+    {
+     "text": "Padahal,",
+     "a": 7.75,
+     "b": 8.9,
+     "anchored": false
+    },
+    {
+     "text": "dudukan toilet hanya menyentuh kulit kita.",
+     "a": 8.9,
+     "b": 11.19,
+     "anchored": false
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 4,
+   "text": "HIV tidak bisa masuk ke tubuh melalui kontak tersebut.",
+   "a": 11.67,
+   "b": 15,
+   "pauseAfter": 0.4,
+   "clauses": [
+    {
+     "text": "HIV tidak bisa masuk ke tubuh melalui kontak tersebut.",
+     "a": 11.67,
+     "b": 15,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 5,
+   "text": "Selain itu, HIV menular melalui darah, air mani, cairan vagina, cairan rektal, dan ASI.",
+   "a": 15.4,
+   "b": 22.74,
+   "pauseAfter": 0.33,
+   "clauses": [
+    {
+     "text": "Selain itu,",
+     "a": 15.4,
+     "b": 16.65,
+     "anchored": false
+    },
+    {
+     "text": "HIV menular melalui darah,",
+     "a": 16.65,
+     "b": 18.56,
+     "anchored": false
+    },
+    {
+     "text": "air mani,",
+     "a": 18.89,
+     "b": 19.55,
+     "anchored": true
+    },
+    {
+     "text": "cairan vagina,",
+     "a": 19.9,
+     "b": 20.83,
+     "anchored": true
+    },
+    {
+     "text": "cairan rektal,",
+     "a": 21.11,
+     "b": 21.58,
+     "anchored": true
+    },
+    {
+     "text": "dan ASI.",
+     "a": 21.74,
+     "b": 22.74,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 6,
+   "text": "Air seni bukan cairan penular HIV.",
+   "a": 23.07,
+   "b": 25.78,
+   "pauseAfter": 0.45,
+   "clauses": [
+    {
+     "text": "Air seni bukan cairan penular HIV.",
+     "a": 23.07,
+     "b": 25.78,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 7,
+   "text": "Lalu, kenapa berbagi toilet tidak menyebabkan penularan?",
+   "a": 26.23,
+   "b": 29.74,
+   "pauseAfter": 0.5,
+   "clauses": [
+    {
+     "text": "Lalu,",
+     "a": 26.23,
+     "b": 26.87,
+     "anchored": true
+    },
+    {
+     "text": "kenapa berbagi toilet tidak menyebabkan penularan?",
+     "a": 27.1,
+     "b": 29.74,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 8,
+   "text": "HIV membutuhkan sel target manusia untuk berkembang biak.",
+   "a": 30.24,
+   "b": 33.91,
+   "pauseAfter": 0.37,
+   "clauses": [
+    {
+     "text": "HIV membutuhkan sel target manusia untuk berkembang biak.",
+     "a": 30.24,
+     "b": 33.91,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 9,
+   "text": "Virus juga harus masuk melalui selaput lendir, jaringan yang terluka, atau suntikan.",
+   "a": 34.28,
+   "b": 39.64,
+   "pauseAfter": 0.34,
+   "clauses": [
+    {
+     "text": "Virus juga harus masuk melalui selaput lendir,",
+     "a": 34.28,
+     "b": 37.09,
+     "anchored": true
+    },
+    {
+     "text": "jaringan yang terluka,",
+     "a": 37.28,
+     "b": 37.31,
+     "anchored": true
+    },
+    {
+     "text": "atau suntikan.",
+     "a": 37.47,
+     "b": 39.64,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 10,
+   "text": "Duduk di toilet tidak memenuhi kondisi tersebut.",
+   "a": 39.99,
+   "b": 42.76,
+   "pauseAfter": 0.4,
+   "clauses": [
+    {
+     "text": "Duduk di toilet tidak memenuhi kondisi tersebut.",
+     "a": 39.99,
+     "b": 42.76,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 11,
+   "text": "Memang, HIV bisa bertahan lebih lama dalam kondisi laboratorium dengan konsentrasi virus tinggi.",
+   "a": 43.16,
+   "b": 49.16,
+   "pauseAfter": 0.41,
+   "clauses": [
+    {
+     "text": "Memang,",
+     "a": 43.16,
+     "b": 43.86,
+     "anchored": false
+    },
+    {
+     "text": "HIV bisa bertahan lebih lama dalam kondisi laboratorium dengan konsentrasi virus tinggi.",
+     "a": 43.86,
+     "b": 49.16,
+     "anchored": false
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 12,
+   "text": "Namun, kondisi itu berbeda dari lingkungan sehari-hari.",
+   "a": 49.57,
+   "b": 52.91,
+   "pauseAfter": 0.33,
+   "clauses": [
+    {
+     "text": "Namun,",
+     "a": 49.57,
+     "b": 50.31,
+     "anchored": false
+    },
+    {
+     "text": "kondisi itu berbeda dari lingkungan sehari-hari.",
+     "a": 50.31,
+     "b": 52.91,
+     "anchored": false
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 13,
+   "text": "HIV tidak menular melalui permukaan benda.",
+   "a": 53.24,
+   "b": 56.27,
+   "pauseAfter": 0.44,
+   "clauses": [
+    {
+     "text": "HIV tidak menular melalui permukaan benda.",
+     "a": 53.24,
+     "b": 56.27,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 14,
+   "text": "Jadi, dudukan toilet dan cipratan air seni bukan jalur penularan HIV.",
+   "a": 56.71,
+   "b": 61.47,
+   "pauseAfter": 0.32,
+   "clauses": [
+    {
+     "text": "Jadi,",
+     "a": 56.71,
+     "b": 57.18,
+     "anchored": false
+    },
+    {
+     "text": "dudukan toilet dan cipratan air seni bukan jalur penularan HIV.",
+     "a": 57.18,
+     "b": 61.47,
+     "anchored": false
+    }
+   ],
+   "flags": []
+  },
+  {
+   "n": 15,
+   "text": "Jalur penularan utamanya adalah hubungan seksual, penggunaan jarum suntik bergantian, dan dari ibu ke bayi.",
+   "a": 61.79,
+   "b": 68.76,
+   "pauseAfter": 0,
+   "clauses": [
+    {
+     "text": "Jalur penularan utamanya adalah hubungan seksual,",
+     "a": 61.79,
+     "b": 64.94,
+     "anchored": true
+    },
+    {
+     "text": "penggunaan jarum suntik bergantian,",
+     "a": 65.12,
+     "b": 67.07,
+     "anchored": true
+    },
+    {
+     "text": "dan dari ibu ke bayi.",
+     "a": 67.35,
+     "b": 68.76,
+     "anchored": true
+    }
+   ],
+   "flags": []
+  }
+ ]
+}
