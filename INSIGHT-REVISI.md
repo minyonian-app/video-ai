@@ -9,6 +9,7 @@ Cara memakai: pemilik cukup bilang "ingat insight revisi" atau "terapkan INSIGHT
 - "Kamu" = biru, laki-laki. ODHIV/orang dengan HIV yang digambar = perempuan pink bila berpasangan dengan kamu. (S2E5)
 - Hanya karakter modular `src/shared/actor.tsx`; jangan membuat tokoh sendiri. (S2E5)
 - Gerak tokoh harus wajar: lengan menekuk natural, tangan menggenggam benda di tempat yang benar (sendok digenggam di tengah gagang). Tidak ada benda melayang antar dua orang. (S2E5)
+- Bayi dan anak kecil memakai komponen `Baby` (`src/shared/actor.tsx`: kepala besar, badan bulat, anggota badan pendek gemuk, popok, tanpa wajah), BUKAN `Actor` dewasa yang diperkecil. Redesain bayi yang lebih realistis (bermuka, anatomi detail, pose samping) ditolak: tetap gaya `Baby`. (S2E13)
 
 ## Tampilan
 - Lantai = area gelap dari garis tanah ke bawah layar, tanpa garis tipis; adegan abstrak tanpa lantai. (README)

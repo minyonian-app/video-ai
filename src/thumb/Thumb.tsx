@@ -3,7 +3,7 @@ import { AbsoluteFill, Img, continueRender, delayRender, staticFile } from 'remo
 import { FONT } from '../Board';
 import { FlatCell, FlatVirus, Figure, SHAPE_COL } from '../shared/shapes';
 import { Glass, VDot, WATER_CLEAR } from '../ep5/shapes5';
-import { Actor, ActorSide, Chair, POSES_FRONT, POSES_SIDE } from '../shared/actor';
+import { Actor, ActorSide, Baby, Chair, POSES_FRONT, POSES_SIDE } from '../shared/actor';
 import { BodyLens, Calendar, Capsule, Clock, CrossBadge, Group, LineChart, Person, TestKit, Document, Clinic, Tablet, PersonPose, Heart, MosquitoFeed, Seed, Home, PointHand, BloodTube, Magnifier, Toilet, CheckBadge } from '../shared/library';
 
 // Thumbnail 9:16 (1080x1920) untuk "Apa bedanya HIV dan AIDS?". Tokoh dari src/shared/shapes.tsx, logo asli.
@@ -908,14 +908,14 @@ const T13Title = (
 // ibu (ODHIV, pink, lensa virus di dada) berdiri di samping anak kecil, hati di atas keduanya
 export const ThumbS2E13: React.FC = () => {
   const gy = 1760, sc = 1.05, cy = gy - 354 * sc;
-  const ks = 0.58, kcy = gy - 354 * ks;
+  const ks = 1.25, kcy = gy - 160 * ks;
   return (
     <ThumbFrame theme="teal" title={T13Title} glowY={1450}>
       <Svg>
         <Actor cx={390} cy={cy} s={sc} role="pink" />
         <circle cx={390} cy={cy - 120 * sc} r={52 * sc} fill="#fff" opacity={0.38} />
         <FlatVirus cx={390} cy={cy - 120 * sc} r={25 * sc} />
-        <Actor cx={740} cy={kcy} s={ks} role="yellow" />
+        <Baby cx={740} cy={kcy} s={ks} role="yellow" />
         <Heart cx={740} cy={1205} s={0.9} color="#FF9EC4" />
       </Svg>
     </ThumbFrame>

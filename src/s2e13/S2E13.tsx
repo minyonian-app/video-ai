@@ -5,7 +5,7 @@ import { ez, lerp, win, out3, sine, back, in3 } from '../motion';
 import * as L from '../shared/library';
 import { LIB_COL } from '../shared/library';
 import { FlatVirus, FlatCell, SHAPE_COL, Star } from '../shared/shapes';
-import { Actor } from '../shared/actor';
+import { Actor, Baby } from '../shared/actor';
 import type { Pose, ActorRole } from '../shared/actor';
 import { CUES, CLOSE, SCENE_T, T, TE, CL, EP_DUR } from './timeline';
 
@@ -202,7 +202,7 @@ const LENS_Y = MCY - 120 * MS;
 const BELLY_Y = MCY - 10 * MS;
 const DS = 0.88;
 const DX = 880;
-const BS = 0.36;
+const BS = 0.8; // skala Baby (tinggi sekitar 320*s)
 const P0 = { x: MX + 48, y: LENS_Y + 6 }; // titik keluar virus dari dada ibu
 const P1 = { x: 640, y: 1235 }; // arah bayi
 
@@ -253,10 +253,10 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
   // ---------- bayi (satu objek sepanjang episode: berdiri, masuk ke perut, lahir lagi) ----------
   const xStand = kf(t, [[0, 1300], [1.4, 1300], [2.5, 700], [T(2) + 0.15, 700], [T(2) + 0.9, 640], [T(7), 640], [T(8) - 0.2, 540]]);
   const inb = pr(t, t5 + 2.8, t5 + 3.9, sine) * (1 - pr(t, T(8) + 0.05, T(8) + 1.0, sine));
-  const bs = lerp(BS, 0.09, inb);
+  const bs = lerp(BS, 0.12, inb);
   const bx = lerp(xStand, MX, inb);
-  const by = lerp(gyc(GROUND, BS), BELLY_Y, inb) - 90 * Math.sin(inb * Math.PI);
-  const bPose: Pose = { head: 8 * pr(t, T(10) + 1.4, T(10) + 1.9, sine) * (1 - pr(t, T(11), T(11) + 0.4)) };
+  const by = lerp(GROUND - 160 * bs, BELLY_Y, inb) - 90 * Math.sin(inb * Math.PI);
+  const bHead = 8 * pr(t, T(10) + 1.4, T(10) + 1.9, sine) * (1 - pr(t, T(11), T(11) + 0.4));
 
   // ---------- dokter (ungu): masuk di kalimat 3 ----------
   const dx = kf(t, [[0, 1350], [CL(3, 0) + 0.05, 1350], [CL(3, 0) + 1.1, DX]]);
@@ -353,7 +353,7 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
     <>
       <rect x={0} y={GROUND} width={1080} height={1920 - GROUND} fill="#030E26" opacity={0.34} />
       <Mother t={t} vk={vk} bl={bl} pose={mPose} op={Math.min(1, mop * 3)} />
-      <Actor cx={bx} cy={by} s={bs} role="yellow" pose={bPose} />
+      <Baby cx={bx} cy={by} s={bs} role="yellow" head={bHead} armUp={yes} />
       <Actor cx={dx} cy={gyc(GROUND, DS)} s={DS} role="purple" pose={dPose} />
       {/* kalimat 1-2 */}
       <L.SpeechBubble cx={470} cy={560} s={1.1 * q1} op={q1} tail="l" text="?" w={200} />
