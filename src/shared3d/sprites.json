@@ -1,0 +1,142 @@
+{
+ "virus": {
+  "w": 330,
+  "n": 36,
+  "roll": true
+ },
+ "virus-abu": {
+  "w": 330,
+  "n": 1
+ },
+ "sel-cd4": {
+  "w": 270,
+  "n": 11
+ },
+ "sel-abu": {
+  "w": 270,
+  "n": 1
+ },
+ "sel-t": {
+  "w": 250,
+  "n": 1
+ },
+ "sel-b": {
+  "w": 250,
+  "n": 1
+ },
+ "antibodi": {
+  "w": 150,
+  "n": 1
+ },
+ "antibodi-ungu": {
+  "w": 150,
+  "n": 1
+ },
+ "dna": {
+  "w": 330,
+  "n": 1
+ },
+ "enzim-rt": {
+  "w": 200,
+  "n": 1
+ },
+ "enzim-integrase": {
+  "w": 200,
+  "n": 1
+ },
+ "enzim-protease": {
+  "w": 200,
+  "n": 1
+ },
+ "kuman": {
+  "w": 210,
+  "n": 1
+ },
+ "kapsul": {
+  "w": 230,
+  "n": 24,
+  "roll": true
+ },
+ "tablet-arv": {
+  "w": 150,
+  "n": 24,
+  "roll": true
+ },
+ "tablet-prep": {
+  "w": 185,
+  "n": 24,
+  "roll": true
+ },
+ "blister": {
+  "w": 310,
+  "n": 7
+ },
+ "botol-obat": {
+  "w": 220,
+  "n": 1
+ },
+ "suntik": {
+  "w": 340,
+  "n": 31
+ },
+ "tetes-darah": {
+  "w": 210,
+  "n": 1
+ },
+ "tabung-darah": {
+  "w": 320,
+  "n": 31
+ },
+ "perisai": {
+  "w": 260,
+  "n": 1
+ },
+ "perisai-abu": {
+  "w": 260,
+  "n": 1
+ },
+ "hati": {
+  "w": 200,
+  "n": 1
+ },
+ "hati-pink": {
+  "w": 200,
+  "n": 1
+ },
+ "hati-hijau": {
+  "w": 200,
+  "n": 1
+ },
+ "koin": {
+  "w": 170,
+  "n": 1
+ },
+ "gembok": {
+  "w": 260,
+  "n": 1
+ },
+ "gembok-buka": {
+  "w": 260,
+  "n": 1
+ },
+ "gembok-abu": {
+  "w": 260,
+  "n": 1
+ },
+ "gembok-abu-buka": {
+  "w": 260,
+  "n": 1
+ },
+ "roda-gigi": {
+  "w": 250,
+  "n": 11
+ },
+ "biji": {
+  "w": 130,
+  "n": 1
+ },
+ "tunas": {
+  "w": 260,
+  "n": 1
+ }
+}

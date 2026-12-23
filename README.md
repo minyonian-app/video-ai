@@ -106,6 +106,36 @@ Selain `shapes.tsx`, semua objek di bawah ini WAJIB diimpor dari `src/shared/lib
 | Alat pribadi (S2E9) | `Razor(color)` (pisau cukur), `Toothbrush(color)` (sikat gigi); keduanya menghadap atas |
 | Kamar mandi (S2E12) | `Toilet` (toilet duduk tampak samping menghadap kanan: tangki di kiri, dudukan putih di y=50, lantai di y=200 dari pusat panggul; pasangan dengan `ActorSide` pose `duduk`, pusat panggul = garis tanah - 200*s) |
 
+### Objek 3D (`src/shared3d/`): alternatif, bukan pengganti
+
+Versi 3D dari sebagian objek katalog di atas, untuk dicampur dengan adegan flat. Versi flat di `src/shared/` TIDAK diubah dan tetap default. Pakai versi 3D hanya kalau Arso memintanya untuk episode itu ("render S2E10 versi 3D").
+
+![Katalog objek 3D](scripts/3d/katalog.webp)
+
+**Cara pakai**
+- Episode yang sudah ada, tanpa mengubah kode: `bash scripts/render3d.sh S2E10` -> `out/S2E10-3d.mp4` (hasil flat tidak tertimpa). Di baliknya: `OBJEK=3d npx remotion bundle ...` mengalihkan import `../shared/shapes` dan `../shared/library` ke `src/shared3d/`.
+- Episode baru yang memang campuran: impor langsung `from '../shared3d/shapes'` dan `from '../shared3d/library'`. Isinya sama lengkap dengan `src/shared/`; nama, props, ukuran, dan titik pusat sama. Ingin satu objek tetap flat? Impor objek itu dari `../shared/`.
+- Objek 3D = gambar transparan hasil Blender di `public/3d/`, jadi tidak butuh WebGL dan tidak memperlambat render.
+
+**Yang 3D** (benda yang bervolume dan jadi pusat perhatian)
+
+| Kelompok | Komponen |
+|---|---|
+| Biologi | `FlatVirus`, `FlatCell` (CD4 biru, abu), `TCytoCell`, `BCell`, `Antibody`, `DNAHelix`, `Enzyme`, `Microbe`, `BodyLens` (isinya) |
+| Obat & tes | `Capsule`, `Tablet`, `TabletPrEP`, `Blister`, `PillBottle`, `Syringe`, `BloodDrop`, `BloodTube` |
+| Analogi | `Shield`, `Heart`, `Lock`, `Gear`, `Coin`, `Seed` |
+
+**Yang sengaja tetap flat**: semua tokoh manusia (`Actor`, `Person`, dst.), lantai, latar, teks, pill, subtitle, legenda, grafik, kalender, jam, dokumen, badge, balon ucap, kaca pembesar, gedung, kendaraan, pembuluh darah dan membran. Tokoh dan informasi harus tetap satu gaya di seluruh seri; 3D hanya aksen.
+
+**Aturan**
+- Warna, arah cahaya (kiri atas), dan bentuk dasar mengikuti versi flat. Tanpa wajah, tanpa outline, tanpa bayangan jatuh ke latar.
+- Warna khusus yang belum punya gambar 3D otomatis memakai versi flat. Kalau itu terjadi di samping objek 3D sejenis, tambahkan varian warnanya di `scripts/3d/build.py`.
+- Objek yang digambar langsung di kode episode (bukan dari `src/shared/`) tetap flat.
+- `virus`, `kapsul`, `tablet-*` punya gambar per sudut, jadi cahayanya tidak ikut berputar. Objek lain ikut berputar bersama cahayanya; hindari `rot` besar yang terus bergerak untuk objek itu.
+- Resolusi gambar 512 px. Jaga objek tidak lebih besar dari sekitar 700 px di layar; kalau perlu lebih besar, render ulang objek itu dengan `--size 1024`.
+
+**Menambah atau mengubah objek 3D**: bentuk ada di `scripts/3d/build.py` (cara pasang di atas file). Tambah fungsi + baris di `SPEC`, jalankan `python scripts/3d/build.py <nama>`, daftarkan komponennya di `src/shared3d/`, `npx tsc --noEmit`, lalu catat di tabel ini.
+
 ### Karakter modular (`src/shared/actor.tsx`): untuk episode bercerita, bukan skala mikro
 
 Dipakai untuk adegan yang tokohnya manusia (S2 dan seterusnya: orang, dokter, keluarga, masyarakat). Adegan skala mikro (virus, sel CD4, darah) TETAP memakai `shapes.tsx`/`library.tsx`. File ini terpisah dan tidak mengubah `Person`, `PersonPose`, `Doctor`, dkk di `library.tsx`; episode lama (S2E1, S2E2, dst.) tidak berubah sampai diminta direvisi.
