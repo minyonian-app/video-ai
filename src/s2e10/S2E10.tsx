@@ -388,7 +388,7 @@ const DayGrid: React.FC<{ x: number; y: number; cell: number; fill: (d: number) 
           <g key={d}>
             <rect x={cx} y={cy} width={cell} height={cell} rx={cell * 0.24} fill={c} />
             {d > 1 && (
-              <text x={cx + cell / 2} y={cy + cell * 0.66} textAnchor="middle" fontFamily={FONT} fontWeight={600} fontSize={cell * 0.4} fill={c === EMPTY || c === WAIT ? '#EAF2FB' : '#12304F'}>{d}</text>
+              <text x={cx + cell / 2} y={cy + cell * 0.66} textAnchor="middle" fontFamily={FONT} fontWeight={600} fontSize={cell * 0.4} fill={c === EMPTY || c === WAIT || TESTS.some((q) => mid(q.c) === c) || c === mid(READ) ? '#EAF2FB' : '#12304F'}>{d}</text>
             )}
           </g>
         );
@@ -398,11 +398,13 @@ const DayGrid: React.FC<{ x: number; y: number; cell: number; fill: (d: number) 
     </g>
   );
 };
+const mid = (c: string): string => '#' + [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * 0.5 + parseInt('#12304F'.slice(i, i + 2), 16) * 0.5).toString(16).padStart(2, '0')).join('');
+const LEVELS = ['belum terbaca', 'mulai terbaca', 'bisa diandalkan'];
 const GX = 135, GY = 590, GC = 72;
 const TESTS = [
   { d0: 10, d1: 33, c: RNA_COL, cl: 1, label: 'tes asam nukleat', dur: '10–33 hari' },
   { d0: 18, d1: 45, c: AG_COL, cl: 2, label: 'tes antigen dan antibodi', dur: '18–45 hari' },
-  { d0: 23, d1: 90, c: AB_COL, cl: 3, label: 'tes antibodi', dur: '23–90 hari' },
+  { d0: 23, d1: 90, c: '#C58BFF', cl: 3, label: 'tes antibodi', dur: '23–90 hari' },
 ];
 const testT = (i: number) => CL(8, TESTS[i].cl) + 0.2;
 const WindowCalendar: React.FC<{ t: number }> = ({ t }) => {
@@ -420,20 +422,25 @@ const WindowCalendar: React.FC<{ t: number }> = ({ t }) => {
     if (i < 0) fill = () => EMPTY;
     else {
       const q = TESTS[i];
-      const upto = lerp(1, q.d1, pr(t, testT(i), testT(i) + 1.6, sine));
-      fill = (d) => (d > upto ? EMPTY : d < q.d0 ? WAIT : q.c);
+      const upto = lerp(1, 90, pr(t, testT(i), testT(i) + 1.8, sine));
+      const half = mid(q.c);
+      fill = (d) => (d > upto ? EMPTY : d < q.d0 ? WAIT : d < q.d1 ? half : q.c);
     }
   }
   return (
     <g opacity={op}>
       <DayGrid x={GX} y={GY} cell={GC} fill={fill} t={t} now={now} />
-      {TESTS.map((q, j) => {
-        const k = pop(t, testT(j) + 1.0, 0.45) * (1 - pr(t, T(9) - 0.1, T(9) + 0.2));
-        return <SvgPill key={j} x={230 + j * 310} y={1355} text={q.dur} k="neutral" size={32} op={k} />;
+      {i >= 0 && LEVELS.map((label, j) => {
+        const c = [WAIT, mid(TESTS[i].c), TESTS[i].c][j];
+        const x = [140, 415, 690][j];
+        const o = pr(t, testT(0) + 0.4, testT(0) + 0.8) * (1 - pr(t, T(9) - 0.1, T(9) + 0.2));
+        return (
+          <g key={label} opacity={o}>
+            <rect x={x} y={1350} width={38} height={38} rx={9} fill={c} />
+            <text x={x + 50} y={1379} fontFamily={FONT} fontWeight={600} fontSize={28} fill="#EAF2FB">{label}</text>
+          </g>
+        );
       })}
-      {TESTS.map((q, j) => (
-        <rect key={'c' + j} x={170 + j * 310} y={1395} width={120} height={14} rx={7} fill={q.c} opacity={pr(t, testT(j) + 1.0, testT(j) + 1.3)} />
-      ))}
     </g>
   );
 };
@@ -487,7 +494,7 @@ const Scene10: React.FC<{ t: number }> = ({ t }) => {
   const lp = pr(t, c1 + 1.7, c1 + 2.5, sine);
   return (
     <>
-      <DayGrid x={228} y={820} cell={55} t={t} op={pr(t, a + 0.1, a + 0.6)} now={day} fill={(d) => (d > day ? EMPTY : d < 90 ? WAIT : READ)} />
+      <DayGrid x={228} y={820} cell={55} t={t} op={pr(t, a + 0.1, a + 0.6)} now={day} fill={(d) => (d > day ? EMPTY : d < 10 ? WAIT : d < 90 ? mid(READ) : READ)} />
       <L.BloodTube cx={540} cy={530} s={0.85 * tube} op={tube} level={0.7} />
       <LoopArrow x={540} y={530} r={150} k={lp} />
     </>

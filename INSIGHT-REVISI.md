@@ -47,3 +47,4 @@ Cara memakai: pemilik cukup bilang "ingat insight revisi" atau "terapkan INSIGHT
 ## Thumbnail (dari revisi S2E11)
 - Thumbnail TIDAK memakai pill/tulisan di bawah ilustrasi; teks hanya judul episode. Berlaku untuk semua thumbnail berikutnya (aturan "boleh satu pill label" di README tidak dipakai lagi). (S2E11)
 - Badge silang/centang tidak boleh menutupi tokoh atau bagian tubuhnya; taruh di ruang kosong di samping atau di atas. Kaca pembesar juga tidak boleh menimpa tokoh lain. (S2E11)
+- Kalender jendela tes: hari setelah jendela tetap menyala (tidak kembali kosong), dengan legenda 3 tingkat: belum terbaca, mulai terbaca, bisa diandalkan. (S2E10)
