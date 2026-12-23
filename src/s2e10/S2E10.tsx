@@ -216,8 +216,7 @@ const Camera: React.FC<{ x: number; y: number; s?: number; op?: number; flash?: 
       <circle cx={0} cy={14} r={52} fill="#173A5E" />
       <circle cx={0} cy={14} r={34} fill="#8FBDF7" />
       <circle cx={-12} cy={2} r={10} fill="#fff" opacity={0.45} />
-      <circle cx={78} cy={-44} r={12} fill={flash > 0.05 ? '#F4D77E' : '#B3C7DC'} />
-      {flash > 0.05 && <circle cx={78} cy={-44} r={12 + 50 * flash} fill="#F4D77E" opacity={0.5 * (1 - flash)} />}
+      <circle cx={78} cy={-44} r={12} fill={flash > 0.05 ? '#FFFFFF' : '#B3C7DC'} />
     </g>
   );
 
@@ -302,10 +301,10 @@ const Scene2: React.FC<{ t: number }> = ({ t }) => {
   const f = Math.max(fl, fl2);
   return (
     <>
-      <polygon points="380,640 560,760 560,1180" fill="#F4D77E" opacity={0.28 * f} />
       <Camera x={300} y={620} s={1.85 * cam} op={cam} flash={f} />
       <Hero x={810} gy={1330} s={0.82 * body} op={body} vk={vk} t={t} pose={POSES_FRONT.berdiri} />
       <Photo x={300} y={lerp(760, 1090, ph)} s={1.0 * ph} op={ph} />
+      {f > 0.01 && <rect x={-60} y={-60} width={1200} height={2040} fill="#FFFFFF" opacity={0.85 * f} />}
     </>
   );
 };
@@ -366,77 +365,91 @@ const Scene3: React.FC<{ t: number }> = ({ t }) => <Detector t={t} kind="ab" a={
 const Scene4: React.FC<{ t: number }> = ({ t }) => <Detector t={t} kind="agab" a={T(5)} />;
 const Scene5: React.FC<{ t: number }> = ({ t }) => <Detector t={t} kind="nat" a={T(6)} />;
 
-// ---- adegan 6 (kalimat 7): jendela waktu antara paparan dan tes bisa membaca ----
-const WX0 = 140, WX1 = 700;
-const Scene6: React.FC<{ t: number }> = ({ t }) => {
-  const a = T(7), c1 = CL(7, 1);
-  const v = pop(t, a + 0.1, 0.5);
-  const tr = pr(t, a + 0.2, a + 0.9);
-  const win_k = pr(t, a + 0.7, CL(7, 0) + 1.5, sine);
-  const run = pr(t, c1 + 0.1, c1 + 2.9, sine);
-  const dx = lerp(WX0, WX1, run);
-  const mag = pop(t, c1 + 3.0, 0.5);
-  const vv = pop(t, c1 + 3.5, 0.5);
-  return (
-    <>
-      <FlatVirus cx={WX0 + 10} cy={790} r={46 * v} rot={t * 12} />
-      <line x1={WX0} y1={1000} x2={lerp(WX0, 940, tr)} y2={1000} stroke="#fff" strokeOpacity={0.3} strokeWidth={18} strokeLinecap="round" />
-      <rect x={WX0 - 10} y={925} width={Math.max(0.01, (WX1 - WX0 + 20) * win_k)} height={150} rx={46} fill="#fff" opacity={0.16} />
-      {run > 0.005 && run < 0.999 && <circle cx={dx} cy={1000} r={26} fill="#F4D77E" />}
-      {run >= 0.999 && <circle cx={WX1} cy={1000} r={26} fill="#72E3D3" />}
-      <circle cx={760} cy={730} r={92 * 0.95 * mag} fill="#EAF2FB" opacity={0.14} />
-      <L.Magnifier cx={760} cy={730} s={0.95 * mag} op={mag} />
-      {vv > 0.01 && <FlatVirus cx={758} cy={728} r={34 * vv} rot={t * 12} />}
-    </>
-  );
-};
+// adegan 6-7 (kalimat 7-8) digambar oleh WindowCalendar
+const Scene6: React.FC<{ t: number }> = () => null;
+const Scene7: React.FC<{ t: number }> = () => null;
 
-// ---- adegan 7 (kalimat 8): tiga tes dan lamanya jendela (angka dari narasi/CDC) ----
-const DX = (d: number) => 140 + d * 8.89;
-const BARS = [
-  { d0: 10, d1: 33, c: RNA_COL, y: 720, cl: 1, label: 'tes asam nukleat', dur: '10–33 hari' },
-  { d0: 18, d1: 45, c: AG_COL, y: 960, cl: 2, label: 'tes antigen dan antibodi', dur: '18–45 hari' },
-  { d0: 23, d1: 90, c: AB_COL, y: 1200, cl: 3, label: 'tes antibodi', dur: '23–90 hari' },
-];
-const barT = (i: number) => CL(8, BARS[i].cl) + 0.2;
-const Scene7: React.FC<{ t: number }> = ({ t }) => {
-  const a = T(8);
-  const v = pop(t, a + 0.1, 0.5);
-  const ln = pr(t, a + 0.1, a + 0.9);
+// ---- kalender 90 hari: hari berjalan sejak paparan ----
+const EMPTY: string = 'rgba(255,255,255,0.10)';
+const WAIT: string = '#6E7FAE'; // hari yang sudah lewat tapi tes belum membaca
+const READ: string = '#72E3D3'; // sudah bisa dibaca
+const DayGrid: React.FC<{ x: number; y: number; cell: number; fill: (d: number) => string; t: number; op?: number; now?: number }> = ({ x, y, cell, fill, t, op = 1, now = 0 }) => {
+  if (op < 0.01) return null;
+  const step = cell * 1.14;
+  const pos = (d: number) => [x + ((d - 1) % 10) * step, y + Math.floor((d - 1) / 10) * step];
+  const [nx, ny] = pos(Math.max(1, Math.min(90, Math.round(now))));
   return (
-    <>
-      <line x1={140} y1={lerp(1300, 640, ln)} x2={140} y2={1300} stroke="#fff" strokeOpacity={0.35} strokeWidth={5} strokeDasharray="14 12" />
-      <FlatVirus cx={140} cy={1330} r={34 * v} rot={t * 12} />
-      {BARS.map((b, i) => {
-        const k = pr(t, barT(i), barT(i) + 1.5, sine);
-        const w1 = (DX(b.d0) - 140) * Math.min(1, k * 2);
-        const w2 = (DX(b.d1) - DX(b.d0)) * Math.max(0, k * 2 - 1);
+    <g opacity={op}>
+      {Array.from({ length: 90 }, (_, i) => {
+        const d = i + 1;
+        const [cx, cy] = pos(d);
+        const c = fill(d);
         return (
-          <g key={i}>
-            <rect x={140} y={b.y - 30} width={Math.max(0.01, w1)} height={60} rx={30} fill="#fff" opacity={0.14} />
-            <rect x={DX(b.d0)} y={b.y - 40} width={Math.max(0.01, w2)} height={80} rx={40} fill={b.c} />
+          <g key={d}>
+            <rect x={cx} y={cy} width={cell} height={cell} rx={cell * 0.24} fill={c} />
+            {d > 1 && (
+              <text x={cx + cell / 2} y={cy + cell * 0.66} textAnchor="middle" fontFamily={FONT} fontWeight={600} fontSize={cell * 0.4} fill={c === EMPTY || c === WAIT ? '#EAF2FB' : '#12304F'}>{d}</text>
+            )}
           </g>
         );
       })}
-    </>
+      <FlatVirus cx={x + cell / 2} cy={y + cell / 2} r={cell * 0.3} rot={t * 12} />
+      {now >= 1.5 && <rect x={nx - 5} y={ny - 5} width={cell + 10} height={cell + 10} rx={cell * 0.3} fill="none" stroke="#fff" strokeWidth={5} />}
+    </g>
+  );
+};
+const GX = 135, GY = 590, GC = 72;
+const TESTS = [
+  { d0: 10, d1: 33, c: RNA_COL, cl: 1, label: 'tes asam nukleat', dur: '10–33 hari' },
+  { d0: 18, d1: 45, c: AG_COL, cl: 2, label: 'tes antigen dan antibodi', dur: '18–45 hari' },
+  { d0: 23, d1: 90, c: AB_COL, cl: 3, label: 'tes antibodi', dur: '23–90 hari' },
+];
+const testT = (i: number) => CL(8, TESTS[i].cl) + 0.2;
+const WindowCalendar: React.FC<{ t: number }> = ({ t }) => {
+  const op = win(t, T(7), T(9) + 0.25, 0.45);
+  if (op < 0.01) return null;
+  let i = -1;
+  for (let j = 0; j < TESTS.length; j++) if (t >= testT(j)) i = j;
+  // kalimat 7: hari berjalan; sebelum hari ke-22 (ilustrasi) belum terbaca
+  const day = lerp(1, 34, pr(t, CL(7, 1) + 0.1, CL(7, 1) + 3.4, sine));
+  const intro = (d: number): string => (d > day ? EMPTY : d <= 22 ? WAIT : READ);
+  let fill: (d: number) => string = intro;
+  let now = day;
+  if (t >= T(8)) {
+    now = 0;
+    if (i < 0) fill = () => EMPTY;
+    else {
+      const q = TESTS[i];
+      const upto = lerp(1, q.d1, pr(t, testT(i), testT(i) + 1.6, sine));
+      fill = (d) => (d > upto ? EMPTY : d < q.d0 ? WAIT : q.c);
+    }
+  }
+  return (
+    <g opacity={op}>
+      <DayGrid x={GX} y={GY} cell={GC} fill={fill} t={t} now={now} />
+      {TESTS.map((q, j) => {
+        const k = pop(t, testT(j) + 1.0, 0.45) * (1 - pr(t, T(9) - 0.1, T(9) + 0.2));
+        return <SvgPill key={j} x={230 + j * 310} y={1355} text={q.dur} k="neutral" size={32} op={k} />;
+      })}
+      {TESTS.map((q, j) => (
+        <rect key={'c' + j} x={170 + j * 310} y={1395} width={120} height={14} rx={7} fill={q.c} opacity={pr(t, testT(j) + 1.0, testT(j) + 1.3)} />
+      ))}
+    </g>
   );
 };
 
 // ---- adegan 8 (kalimat 9): tes sebelum jendela lewat tampak negatif padahal virus ada ----
 const Scene8: React.FC<{ t: number }> = ({ t }) => {
   const a = T(9);
-  const tr = pr(t, a + 0.1, a + 0.7);
-  const dx = lerp(WX0, 420, pr(t, a + 0.5, a + 1.9, sine));
+  const day = lerp(1, 7, pr(t, a + 0.5, a + 1.9, sine));
   const b = pop(t, a + 0.2, 0.5);
   const kit = pop(t, a + 1.9, 0.5);
   const pulse = 1 + 0.12 * Math.sin(Math.max(0, t - (a + 3.0)) * 6) * pr(t, a + 3.0, a + 3.3);
   return (
     <>
-      <Hero x={290} gy={1010} s={0.7 * b} op={b} vk={pulse} t={t} pose={{ head: 14 * pr(t, a + 2.2, a + 2.8), lean: 5 * pr(t, a + 2.2, a + 2.8), armR: [lerp(7, 75, pr(t, a + 1.6, a + 2.3)), -20, 0] }} />
-      <L.TestKit cx={790} cy={720} s={1.3 * kit} op={kit} lines={1} />
-      <line x1={WX0} y1={1170} x2={lerp(WX0, 940, tr)} y2={1170} stroke="#fff" strokeOpacity={0.3} strokeWidth={18} strokeLinecap="round" />
-      <rect x={WX0 - 10} y={1095} width={(WX1 - WX0 + 20) * tr} height={150} rx={46} fill="#fff" opacity={0.16} />
-      {tr > 0.05 && <circle cx={dx} cy={1170} r={26} fill="#F4D77E" />}
+      <Hero x={290} gy={860} s={0.62 * b} op={b} vk={pulse} t={t} pose={{ head: 14 * pr(t, a + 2.2, a + 2.8), lean: 5 * pr(t, a + 2.2, a + 2.8), armR: [lerp(7, 75, pr(t, a + 1.6, a + 2.3)), -20, 0] }} />
+      <L.TestKit cx={790} cy={640} s={1.15 * kit} op={kit} lines={1} />
+      <DayGrid x={292} y={975} cell={44} t={t} op={pr(t, a + 0.1, a + 0.6)} now={day} fill={(d) => (d > day ? (d <= 22 ? 'rgba(255,255,255,0.22)' : EMPTY) : WAIT)} />
     </>
   );
 };
@@ -469,22 +482,14 @@ const Scene9: React.FC<{ t: number }> = ({ t }) => {
 // ---- adegan 10 (kalimat 11): ada paparan, ulangi tes setelah jendela lewat ----
 const Scene10: React.FC<{ t: number }> = ({ t }) => {
   const a = T(11), c1 = CL(11, 1);
-  const v = pop(t, a + 0.1, 0.5);
-  const tr = pr(t, a + 0.3, a + 0.9);
-  const w = pr(t, a + 0.6, a + 1.5, sine);
-  const run = pr(t, c1 + 0.1, c1 + 1.6, sine);
-  const dx = lerp(WX0, 800, run);
+  const day = lerp(1, 90, pr(t, c1 + 0.1, c1 + 1.6, sine));
   const tube = pop(t, c1 + 1.5, 0.5);
   const lp = pr(t, c1 + 1.7, c1 + 2.5, sine);
   return (
     <>
-      <FlatVirus cx={WX0 + 10} cy={790} r={46 * v} rot={t * 12} />
-      <line x1={WX0} y1={1000} x2={lerp(WX0, 940, tr)} y2={1000} stroke="#fff" strokeOpacity={0.3} strokeWidth={18} strokeLinecap="round" />
-      <rect x={WX0 - 10} y={925} width={(WX1 - WX0 + 20) * w} height={150} rx={46} fill="#fff" opacity={0.16} />
-      {run > 0.005 && run < 0.999 && <circle cx={dx} cy={1000} r={26} fill="#F4D77E" />}
-      {run >= 0.999 && <circle cx={800} cy={1000} r={26} fill="#72E3D3" />}
-      <L.BloodTube cx={800} cy={720} s={1.0 * tube} op={tube} level={0.7} />
-      <LoopArrow x={800} y={720} r={170} k={lp} />
+      <DayGrid x={228} y={820} cell={55} t={t} op={pr(t, a + 0.1, a + 0.6)} now={day} fill={(d) => (d > day ? EMPTY : d < 90 ? WAIT : READ)} />
+      <L.BloodTube cx={540} cy={530} s={0.85 * tube} op={tube} level={0.7} />
+      <LoopArrow x={540} y={530} r={150} k={lp} />
     </>
   );
 };
@@ -518,21 +523,19 @@ const PILLS: { a: number; b: number; text: string; k: KK; x: number; y: number; 
   { a: T(4) + 0.4, b: T(5) - 0.1, text: 'tes antibodi', k: 'neutral', x: 540, y: 520, size: 46 },
   { a: T(5) + 0.4, b: T(6) - 0.1, text: 'tes antigen dan antibodi', k: 'neutral', x: 540, y: 520, size: 40 },
   { a: T(6) + 0.4, b: T(7) - 0.1, text: 'tes asam nukleat', k: 'neutral', x: 540, y: 520, size: 46 },
-  { a: T(7) + 0.6, b: CL(7, 1) - 0.1, text: 'paparan', k: 'neutral', x: 160, y: 885, size: 36 },
-  { a: T(7) + 1.2, b: T(8) - 0.1, text: 'jendela waktu', k: 'neutral', x: 420, y: 885, size: 38 },
-  { a: T(8) + 0.1, b: CL(8, 1) + 4.5, text: 'CDC', k: 'neutral', x: 540, y: 500, size: 44 },
-  { a: T(8) + 0.5, b: T(9) - 0.1, text: 'paparan', k: 'neutral', x: 160, y: 1400, size: 32 },
-  ...BARS.flatMap((b, i) => [
-    { a: barT(i), b: T(9) - 0.1, text: b.label, k: 'neutral' as KK, x: Math.max(250, Math.min(830, (DX(b.d0) + DX(b.d1)) / 2)), y: b.y - 78, size: 34 },
-    { a: barT(i) + 1.4, b: T(9) - 0.1, text: b.dur, k: 'neutral' as KK, x: (DX(b.d0) + DX(b.d1)) / 2, y: b.y + 82, size: 34 },
-  ]),
-  { a: T(9) + 2.0, b: T(10) - 0.1, text: 'tampak negatif', k: 'neutral', x: 790, y: 960, size: 36 },
-  { a: T(9) + 3.2, b: T(10) - 0.1, text: 'virus sudah ada', k: 'neutral', x: 290, y: 1060, size: 34 },
+  { a: T(7) + 0.6, b: T(8) - 0.1, text: 'paparan', k: 'neutral', x: 170, y: 540, size: 34 },
+  { a: T(7) + 1.2, b: T(8) - 0.1, text: 'jendela waktu', k: 'neutral', x: 540, y: 440, size: 46 },
+  { a: T(8) + 0.1, b: T(9) - 0.1, text: 'Centers for Disease Control and Prevention (CDC)', k: 'neutral', x: 540, y: 320, size: 32 },
+  ...TESTS.map((q, i) => ({ a: testT(i), b: i < 2 ? testT(i + 1) - 0.15 : T(9) - 0.1, text: q.label, k: 'neutral' as KK, x: 540, y: 440, size: 46 })),
+  ...TESTS.map((q, i) => ({ a: testT(i) + 0.6, b: i < 2 ? testT(i + 1) - 0.15 : T(9) - 0.1, text: q.dur, k: 'neutral' as KK, x: 540, y: 528, size: 38 })),
+  { a: T(9) + 0.4, b: T(10) - 0.1, text: 'paparan', k: 'neutral', x: 315, y: 952, size: 26 },
+  { a: T(9) + 2.0, b: T(10) - 0.1, text: 'tampak negatif', k: 'neutral', x: 790, y: 850, size: 36 },
+  { a: T(9) + 3.2, b: T(10) - 0.1, text: 'virus sudah ada', k: 'neutral', x: 290, y: 892, size: 34 },
   { a: T(10) + 0.5, b: T(11) - 0.1, text: 'reaktif', k: 'neutral', x: 230, y: 930, size: 36 },
   { a: T(10) + 2.0, b: T(11) - 0.1, text: 'tes lanjutan', k: 'neutral', x: 800, y: 930, size: 36 },
   { a: CL(10, 1) + 1.6, b: T(11) - 0.1, text: 'diagnosis', k: 'neutral', x: 760, y: 1360, size: 36 },
-  { a: T(11) + 0.4, b: CL(11, 1) - 0.1, text: 'paparan', k: 'neutral', x: 160, y: 885, size: 36 },
-  { a: CL(11, 1) + 2.0, b: T(12) - 0.1, text: 'ulangi tes', k: 'neutral', x: 800, y: 1110, size: 38 },
+  { a: T(11) + 0.4, b: CL(11, 1) - 0.1, text: 'paparan', k: 'neutral', x: 255, y: 775, size: 28 },
+  { a: CL(11, 1) + 2.0, b: T(12) - 0.1, text: 'ulangi tes', k: 'neutral', x: 540, y: 730, size: 38 },
   { a: T(12) + 0.6, b: T(12) + 99, text: 'PEP', k: 'neutral', x: 310, y: 700, size: 38 },
   { a: T(12) + 1.6, b: T(12) + 99, text: 'PrEP', k: 'neutral', x: 760, y: 700, size: 38 },
   { a: CL(12, 1) + 0.9, b: T(12) + 99, text: 'tenaga kesehatan', k: 'neutral', x: 270, y: 1405, size: 30 },
@@ -699,13 +702,13 @@ export const S2E10Full: React.FC = () => {
                 <S t={t} />
               </SceneWrap>
             ))}
+            <WindowCalendar t={t} />
           </svg>
           <Pills t={t} />
           <LegendBox t={t} a={0.9} b={T(2) - 0.2} items={[['#FF9C85', 'Virus HIV']]} />
           <LegendBox t={t} a={T(4) + 0.2} b={T(4) + 4.6} items={[[AB_COL, 'Antibodi'], ['#FF9C85', 'Virus HIV']]} />
           <LegendBox t={t} a={T(5) + 0.2} b={T(5) + 4.0} items={[[AB_COL, 'Antibodi'], ['#FF9C85', 'Bagian virus']]} />
           <LegendBox t={t} a={T(6) + 0.2} b={T(6) + 3.0} items={[[RNA_COL, 'Materi genetik virus']]} />
-          <LegendBox t={t} a={CL(7, 1) + 3.3} b={T(8) - 0.1} items={[['#FF9C85', 'Virus HIV']]} />
         </AbsoluteFill>
       )}
       {subOn && cue && (

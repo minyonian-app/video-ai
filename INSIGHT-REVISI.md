@@ -21,6 +21,9 @@ Cara memakai: pemilik cukup bilang "ingat insight revisi" atau "terapkan INSIGHT
 - Latar thumbnail HANYA dari tema yang sudah ada di `THEMES` (`biru`, `indigo`, `teal`, `biruLembut`, `ungu`), sesuai aturan README; jangan menciptakan warna baru. Kalau video memakai beberapa gradien, pilih yang bukan biru bila episode sebelumnya sudah biru, supaya grid Instagram tidak biru semua. (S2E5)
 - Warna biru dipakai hanya untuk "kamu". Samakan gaya visual dengan episode tetangga (mis. S2E4: tetes, jaringan, pembuluh, kotak titik). (README, S2E5)
 
+- Kilat/flash kamera berwarna putih polos menutup layar sekejap, tanpa warna kuning atau sorot berbentuk segitiga. (S2E10)
+- Rentang waktu dalam hari (mis. jendela waktu tes) digambar sebagai kalender hari yang terisi satu per satu, bukan batang/garis rentang. (S2E10)
+
 ## Makan dan benda sehari-hari
 - Adegan makan berdua: masing-masing punya piring sendiri, meja cukup lebar, sendok mengaduk/memotong makanan di piring, TIDAK disuapkan ke mulut. (S2E5)
 - "Satu piring, satu sendok" = alat makan rumah yang dicuci lalu dipakai orang lain, bukan dua orang makan sepiring. (S2E5)
