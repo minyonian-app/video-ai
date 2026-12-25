@@ -268,11 +268,11 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
   const mPts: [number, number][] = [
     [0, -130], [0.15, -130], [1.9, 360], [T(3) - 0.5, 360], [T(3) + 1.1, 1370], [T(5) - 0.1, 1370], [T(5) + 1.5, 2420],
     [t5 + 1.6, 2420], [t5 + 3.4, 2950], [T(6) - 0.5, 2950], [T(6) + 1.3, 4290], [T(8) + 0.2, 4290], [T(8) + 2.1, 5450],
-    [T(9) + 0.25, 5450], [T(9) + 2.0, 6740], [T(12) - 0.25, 6740], [T(12) + 0.9, 8080], [T(13) - 0.35, 8080], [T(13) + 1.0, 9150], [T(14) - 0.2, 9150], [T(14) + 0.7, 8970],
+    [T(9) + 0.25, 5450], [T(9) + 2.0, 6740], [T(12) - 0.25, 6740], [T(12) + 0.9, 8080], [T(13) - 0.35, 8080], [T(13) + 1.0, 9070],
   ];
   const mx = kf(t, mPts);
   const mm = motion(t, mPts);
-  const sit = Math.max(span(t, T(3) + 1.0, T(5) + 0.2), span(t, T(6) + 1.25, T(8) + 0.45), span(t, T(9) + 1.95, T(12) - 0.1), pr(t, T(14) + 0.65, T(14) + 1.25, sine));
+  const sit = Math.max(span(t, T(3) + 1.0, T(5) + 0.2), span(t, T(6) + 1.25, T(8) + 0.45), span(t, T(9) + 1.95, T(12) - 0.1), pr(t, T(13) + 1.05, T(13) + 1.65, sine));
   const belly = pr(t, t5 + 1.7, t5 + 3.3, sine) * (1 - pr(t, T(8) + 0.1, T(8) + 0.3));
   const vk = kf(t, [[0, 1], [CL(3, 1) + 1.0, 1], [CL(3, 1) + 3.0, 0.45]]);
 
@@ -283,7 +283,7 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
   const think = span(t, 1.9, T(2), 0.3);
   const nodM = span(t, CL(4, 1), T(5) - 0.3) + span(t, T(11) + 0.2, T(11) + 1.4) + span(t, T(14) + 0.7, T(14) + 1.9);
   const rub = span(t, CL(7, 1) + 0.4, CL(7, 1) + 2.4);
-  const sip = [1.9, 2.5, 3.1].reduce((a, d) => Math.max(a, span(t, T(12) + d, T(12) + d + 0.55, 0.22)), 0);
+  const sip = span(t, T(12) + 1.9, T(12) + 3.1, 0.4); // sekali minum; rutinnya diwakili kalender
   const holdGlass = t > T(12) + 1.8 && t < T(12) + 3.8;
   let mPose: SidePose = mixPose(POSES_SIDE.berdiri, POSES_SIDE.duduk, sit);
   if (mm.w > 0.01) mPose = mixPose(mPose, walkPose(mx), mm.w);
@@ -310,7 +310,7 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
   const babyShow = t >= T(8) - 0.3;
   const babyWorld = { x: lerp(inCrib.x, heldW.x, held), y: lerp(inCrib.y, heldW.y, held) - 60 * Math.sin(Math.min(1, held) * Math.PI), s: lerp(0.72, HS * MS, held) };
 
-  const taken = [2.1, 2.7, 3.3].filter((d) => t > T(12) + d).length;
+  const drunk = pr(t, T(12) + 2.3, T(12) + 2.8, sine);
 
   // benda yang menempel di badan ibu (digambar di bawah lengan dekat): lensa virus, bayi, botol
   const bottle = pop(t, T(10) + 0.2, 0.4) * (1 - pr(t, T(11) - 0.2, T(11) + 0.2));
@@ -319,45 +319,46 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
       <circle cx={42} cy={-150} r={40} fill="#fff" opacity={0.4} />
       <FlatVirus cx={42} cy={-150} r={21 * vk} rot={t * 14} />
       {babyShow && babyOnMom && <Baby cx={HL.x} cy={HL.y} s={HS} rot={-8} />}
-      {holdGlass && <L.Glass cx={lerp(136, 98, sip)} cy={lerp(-122, -232, sip)} s={0.62} fill={0.8 - 0.12 * taken} />}
+      {holdGlass && <L.Glass cx={lerp(136, 98, sip)} cy={lerp(-122, -232, sip)} s={0.62} fill={0.8 - 0.3 * drunk} />}
       {bottle > 0.01 && <L.BabyBottle cx={166} cy={-180} s={0.52 * bottle} rot={-68} />}
     </>
   );
 
   // ---------- dokter ----------
-  const inB = t < T(6) - 0.5;
-  const dPts: [number, number][] = inB
-    ? [[0, 1880]]
-    : [
-      [T(6) - 0.5, 4730], [T(7) + 0.1, 4730], [T(7) + 1.1, 4640], [T(8) - 0.2, 4640], [T(8) + 0.1, 6300], [T(8) + 0.4, 6300], [T(8) + 2.0, 5990],
-      [T(9) + 0.4, 5990], [T(9) + 0.5, 7650], [T(10) + 2.6, 7650], [T(11) + 0.3, 7170], [T(12) - 0.2, 7170], [T(12) - 0.1, 9450], [T(14) - 0.2, 9450], [T(14) + 0.7, 9630],
-    ];
-  const dx = kf(t, dPts);
-  const teleport = (t > T(8) - 0.2 && t < T(8) + 0.4) || (t > T(9) + 0.4 && t < T(9) + 0.55) || (t > T(12) - 0.2 && t < T(12));
-  const dm = teleport || inB ? { w: 0, dir: 0 } : motion(t, dPts);
-  const dSit = inB ? 1 : Math.max(span(t, T(11) + 0.25, T(12) + 0.1), pr(t, T(14) + 0.65, T(14) + 1.25, sine));
-  const point = Math.max(
-    span(t, CL(3, 1) + 0.3, T(5) - 0.3), span(t, T(7) + 1.2, T(8) - 0.3), span(t, CL(13, 1) + 0.2, T(14) - 0.2), span(t, CL(14, 1) + 1.4, CLOSE),
-  );
+  // Dokter: satu figur per tempat (konsultasi, persalinan, kamar bayi, menyusui, hasil). Tidak pernah dipindah di dalam layar;
+  // yang datang berjalan pelan dari luar layar, sisanya sudah menunggu di tempatnya saat kamera sampai.
   const lift = span(t, CL(6, 1) + 0.1, T(7) + 0.1);
-  const give = span(t, CL(8, 1) + 0.2, CL(8, 2) + 0.6);
+  const give = span(t, CL(8, 1) + 1.5, CL(8, 2) + 0.6); // membungkuk setelah sampai di boks
   const nodD = span(t, T(11) + 1.3, T(11) + 2.5) + span(t, T(14) + 1.9, T(14) + 3.1);
-  let dPose: SidePose = mixPose(POSES_SIDE.berdiri, POSES_SIDE.duduk, dSit);
-  if (dm.w > 0.01) dPose = mixPose(dPose, walkPose(dx), dm.w);
-  dPose = mixPose(dPose, { ...dPose, armN: [dSit > 0.5 ? 92 : 112, 14, 0], head: -6 }, point);
-  dPose = mixPose(dPose, { ...dPose, armN: [52, 62, 0], head: 6 }, lift);
-  dPose = mixPose(dPose, { ...dPose, lean: 24, head: 14, armN: [60, 20, 0] }, give);
-  dPose = { ...dPose, head: (dPose.head ?? 0) + 9 * Math.sin(Math.min(1, nodD) * Math.PI * 2) * Math.min(1, nodD) };
-  const dFace = dm.dir || -1;
-  const dcy = GROUND - 354 * DS + 136 * DS * dSit;
+  const doc = (pts: [number, number][], o: { sit?: number; point?: number; lift?: number; give?: number; nod?: number }) => {
+    const x = kf(t, pts), m = motion(t, pts);
+    const k = o.sit ?? 0;
+    let pose: SidePose = mixPose(POSES_SIDE.berdiri, POSES_SIDE.duduk, k);
+    if (m.w > 0.01) pose = mixPose(pose, walkPose(x), m.w);
+    pose = mixPose(pose, { ...pose, armN: [k > 0.5 ? 92 : 112, 14, 0], head: -6 }, o.point ?? 0);
+    pose = mixPose(pose, { ...pose, armN: [52, 62, 0], head: 6 }, o.lift ?? 0);
+    pose = mixPose(pose, { ...pose, lean: 24, head: 14, armN: [60, 20, 0] }, o.give ?? 0);
+    const n = Math.min(1, o.nod ?? 0);
+    pose = { ...pose, head: (pose.head ?? 0) + 9 * Math.sin(n * Math.PI * 2) * n };
+    return { x, y: GROUND - 354 * DS + 136 * DS * k, pose };
+  };
+  const doctors = [
+    doc([[0, 1880]], { sit: 1, point: span(t, CL(3, 1) + 0.3, T(5) - 0.3) }),
+    doc([[0, 4730], [T(7) + 0.1, 4730], [T(7) + 1.3, 4640]], { lift, point: span(t, T(7) + 1.4, T(8) - 0.3) }),
+    doc([[0, 6380], [T(8) - 0.2, 6380], [T(8) + 1.7, 5990]], { give }),
+    doc([[0, 7600], [T(10) + 2.2, 7600], [T(11) + 0.4, 7170]], { sit: pr(t, T(11) + 0.45, T(11) + 1.05, sine), nod: nodD }),
+    doc([[0, 9520]], { sit: 1, point: Math.max(span(t, CL(13, 1) + 0.2, T(14) - 0.2), span(t, CL(14, 1) + 1.4, CLOSE)), nod: nodD }),
+  ];
   const tubeOp = Math.min(1, lift * 2);
   const obat = Math.max(0, give - 0.6) / 0.4;
-  const dBetween = (
-    <>
-      {tubeOp > 0.01 && <L.BloodTube cx={196} cy={-205} s={0.55} level={0.7} op={tubeOp} />}
-      {obat > 0.01 && <L.Tablet cx={232} cy={-172} s={0.6} rot={-20} op={obat} />}
-    </>
-  );
+  // benda di tangan dokter: tabung darah (persalinan) dan botol ARV bayi (kamar bayi)
+  const dBetween = [
+    null,
+    tubeOp > 0.01 ? <L.BloodTube cx={196} cy={-205} s={0.55} level={0.7} op={tubeOp} /> : null,
+    obat > 0.01 ? <L.PillBottle cx={228} cy={-176} s={0.38} rot={-20} op={obat} /> : null,
+    null,
+    null,
+  ];
 
   // ---------- isi tiap tempat ----------
   // A: rumah
@@ -377,7 +378,7 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
   const cal7 = pop(t, CL(7, 1) + 0.1, 0.5);
   const tube7 = pop(t, CL(7, 1) + 3.5, 0.45);
   // E
-  const ok8 = pop(t, CL(8, 1) + 1.6, 0.4) * (1 - pr(t, CL(8, 2) + 1.0, CL(8, 2) + 1.4));
+  const ok8 = pop(t, CL(8, 1) + 2.3, 0.4) * (1 - pr(t, CL(8, 2) + 1.0, CL(8, 2) + 1.4));
   const clock = pop(t, CL(8, 2) + 0.05, 0.45);
   const cfrac = 0.5 * pr(t, CL(8, 2) + 0.35, CL(8, 2) + 1.9, sine);
   // F
@@ -428,11 +429,11 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
           <>
             <rect x={2360} y={548} width={Math.max(0, bandEnd - 2360)} height={52} rx={26} fill="#72E3D3" />
             {bandEnd > 2620 && <text x={2392} y={584} fontFamily={FONT} fontWeight={800} fontSize={32} fill="#063F38">terapi ARV</text>}
-            <L.Tablet cx={bandEnd} cy={574} s={0.75} />
+            <L.PillBottle cx={bandEnd} cy={568} s={0.55} />
           </>
         )}
         <Sign x={2540} label="sebelum kehamilan" color="#F4D77E" op={s1}>
-          <L.Tablet cx={2540} cy={700} s={0.8} rot={-25} />
+          <L.PillBottle cx={2540} cy={696} s={0.5} />
         </Sign>
         <Sign x={3040} label="kehamilan" color="#F4A6C8" op={s2}>
           <L.Heart cx={3040} cy={700} s={0.4} color="#D9648F" />
@@ -480,9 +481,10 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
 
       {/* G: rutin di rumah */}
       <Table x={7870} w={180} top={GROUND - 210} />
-      {!holdGlass && <L.Glass cx={7900} cy={GROUND - 262} s={0.8} fill={0.8 - 0.12 * taken} />}
+      <L.PillBottle cx={7835} cy={GROUND - 260} s={0.5} />
+      {!holdGlass && <L.Glass cx={7900} cy={GROUND - 262} s={0.8} fill={0.8 - 0.3 * drunk} />}
       <Board x={8100} y={590} w={660} h={310}>
-        <L.Blister cx={-160} cy={10} s={0.95} taken={taken} />
+        <L.PillBottle cx={-160} cy={10} s={1.15} />
         <L.Calendar cx={170} cy={10} s={0.95} marks={marks} markColor="#72E3D3" />
       </Board>
       <L.Crib cx={8300} cy={GROUND - 230} />
@@ -490,8 +492,8 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
       <L.Crib cx={8300} cy={GROUND - 230} front />
 
       {/* H: hasil dan rencana */}
-      <Seat x={8970} face={1} />
-      <Seat x={9630} face={-1} s={DS} />
+      <Seat x={9070} face={1} />
+      <Seat x={9520} face={-1} s={DS} />
       <Board x={9300} y={590} w={640} h={360}>
         {chartOp > 0.01 && (
           <L.LineChart cx={0} cy={0} s={1} op={chartOp} w={560} h={320} points={[0.92, 0.78, 0.6, 0.42, 0.26, 0.14, 0.07, 0.04]} progress={prog} color="#FF6B4D" smooth />
@@ -500,9 +502,11 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
       </Board>
 
       {/* tokoh */}
-      <g transform={flipAt(dx, dFace)}>
-        <ActorSide cx={dx} cy={dcy} s={DS} role="purple" pose={dPose} between={dBetween} />
-      </g>
+      {doctors.map((d, i) => (
+        <g key={i} transform={flipAt(d.x, -1)}>
+          <ActorSide cx={d.x} cy={d.y} s={DS} role="purple" pose={d.pose} between={dBetween[i]} />
+        </g>
+      ))}
       <g transform={flipAt(mx, mFace)}>
         <ActorSide cx={mx} cy={mcy} s={MS} role="pink" pose={mPose} belly={belly} between={mBetween} />
       </g>
@@ -512,8 +516,8 @@ const Stage: React.FC<{ t: number }> = ({ t }) => {
       {/* bicara */}
       <Talk t={t} a={T(11) + 0.2} b={T(11) + 1.6} x={6830} y={790} tail="l" />
       <Talk t={t} a={T(11) + 1.3} b={TE(11) + 0.3} x={7110} y={790} tail="r" />
-      <Talk t={t} a={T(14) + 0.7} b={T(14) + 2.1} x={9050} y={870} tail="l" />
-      <Talk t={t} a={T(14) + 1.9} b={T(14) + 3.4} x={9550} y={870} tail="r" />
+      <Talk t={t} a={T(14) + 0.7} b={T(14) + 2.1} x={9140} y={870} tail="l" />
+      <Talk t={t} a={T(14) + 1.9} b={T(14) + 3.4} x={9450} y={870} tail="r" />
     </g>
   );
 };

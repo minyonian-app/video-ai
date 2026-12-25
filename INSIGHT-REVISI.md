@@ -12,6 +12,7 @@ Cara memakai: pemilik cukup bilang "ingat insight revisi" atau "terapkan INSIGHT
 - Bayi dan anak kecil memakai komponen `Baby` (`src/shared/actor.tsx`: kepala besar, badan bulat, anggota badan pendek gemuk, popok, tanpa wajah), BUKAN `Actor` dewasa yang diperkecil. Redesain bayi yang lebih realistis (bermuka, anatomi detail, pose samping) ditolak: tetap gaya `Baby`. (S2E13)
 - Bayi tidak boleh melayang masuk/keluar perut. Hamil = perut ibu membesar (`ActorSide` `belly`); setelah lahir bayi ada di boks atau digendong. (S2E13)
 - Tokoh tidak boleh berdiri di posisi yang sama sepanjang video: tiap beberapa kalimat pindah tempat dan ganti aksi (jalan, duduk, membungkuk, menggendong, minum, menunjuk). (S2E13)
+- Tokoh tidak boleh tiba-tiba hilang, melompat, atau ngibrit: di dunia memanjang pakai satu figur dokter per tempat (sudah menunggu, atau masuk berjalan pelan dari luar layar), jangan memindahkan satu figur antar tempat; baru membungkuk/duduk setelah sampai. (S2E13)
 
 ## Tampilan
 - Lantai = area gelap dari garis tanah ke bawah layar, tanpa garis tipis; adegan abstrak tanpa lantai. (README)
@@ -30,6 +31,8 @@ Cara memakai: pemilik cukup bilang "ingat insight revisi" atau "terapkan INSIGHT
 - Adegan makan berdua: masing-masing punya piring sendiri, meja cukup lebar, sendok mengaduk/memotong makanan di piring, TIDAK disuapkan ke mulut. (S2E5)
 - "Satu piring, satu sendok" = alat makan rumah yang dicuci lalu dipakai orang lain, bukan dua orang makan sepiring. (S2E5)
 - "Berbagi makanan" = satu orang menyodorkan piring ke orang lain. (S2E5)
+- Minum obat cukup SEKALI per adegan (berkali-kali terbaca seperti 3 obat); rutinitas diwakili kalender yang tercentang. (S2E13)
+- Obat ARV digambar sebagai botol (`PillBottle`), bukan strip blister atau tablet lepas. (S2E13)
 
 ## Narasi dan suara
 - Jangan mengubah `narasi_final`. Bila mp3 diganti pemilik (mis. singkatan diucapkan penuh), subtitle dan label mengikuti ucapan, lalu sinkron ulang dan koreksi klausa manual. (S2E5)
