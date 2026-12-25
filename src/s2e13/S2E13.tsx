@@ -5,8 +5,8 @@ import { ez, lerp, win, out3, sine, back, in3 } from '../motion';
 import * as L from '../shared/library';
 import { LIB_COL } from '../shared/library';
 import { FlatVirus, FlatCell, SHAPE_COL, Star } from '../shared/shapes';
-import { Actor, Baby } from '../shared/actor';
-import type { Pose, ActorRole } from '../shared/actor';
+import { ActorSide, Baby, Chair, POSES_SIDE, NEUTRAL_SIDE } from '../shared/actor';
+import type { SidePose } from '../shared/actor';
 import { CUES, CLOSE, SCENE_T, T, TE, CL, EP_DUR } from './timeline';
 
 export const S2E13_FRAMES = Math.ceil(EP_DUR * FPS);
@@ -184,265 +184,354 @@ const Virus: React.FC<{ x: number; y: number; r: number; dim?: number; t: number
   r < 2 || dim < 0.01 ? null : <FlatVirus cx={x} cy={y} r={r} dim={dim} rot={t * 5 + seed * 40} />;
 
 // ================= komponen episode ini =================
+// Satu dunia bersambung memanjang ke samping; kamera menggeser dari tempat ke tempat, tokoh berjalan, duduk, membungkuk, menggendong.
 const GROUND = 1440;
 const INK = '#173A5E';
-const gyc = (gy: number, s: number) => gy - 354 * s;
-const lin = (x: number) => x;
-const C_A = '#F4D77E'; // sebelum kehamilan
-const C_B = '#F4A6C8'; // kehamilan
-const C_C = '#FFE9A8'; // menyusui
-const C_ARV = '#72E3D3';
-const DROP_D = 'M 0 -90 C 40 -34 64 -6 64 30 A 64 64 0 0 1 -64 30 C -64 -6 -40 -34 0 -90 Z';
+const MS = 0.9; // ibu
+const DS = 0.9; // dokter
+const WOOD = '#FFD27A';
+const WOOD_D = '#F2BC5E';
 
-// ibu (ODHIV, perempuan = pink): lensa virus di dada, lensa kehamilan di perut berisi bayi kecil
-const MS = 0.9;
-const MX = 380;
-const MCY = gyc(GROUND, MS);
-const LENS_Y = MCY - 120 * MS;
-const BELLY_Y = MCY - 10 * MS;
-const DS = 0.88;
-const DX = 880;
-const BS = 0.8; // skala Baby (tinggi sekitar 320*s)
-const P0 = { x: MX + 48, y: LENS_Y + 6 }; // titik keluar virus dari dada ibu
-const P1 = { x: 640, y: 1235 }; // arah bayi
+const mixJ = (a: [number, number, number], b: [number, number, number], k: number): [number, number, number] => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+const mixPose = (a: SidePose, b: SidePose, k: number): SidePose => {
+  const A = { ...NEUTRAL_SIDE, ...a }, B = { ...NEUTRAL_SIDE, ...b };
+  return { lean: lerp(A.lean, B.lean, k), head: lerp(A.head, B.head, k), armN: mixJ(A.armN, B.armN, k), armF: mixJ(A.armF, B.armF, k), legN: mixJ(A.legN, B.legN, k), legF: mixJ(A.legF, B.legF, k) };
+};
+// pose jalan: fase mengikuti jarak tempuh, jadi langkah berhenti sendiri saat tokoh diam
+const walkPose = (dist: number): SidePose => {
+  const p = dist / 75;
+  const leg = (q: number): [number, number, number] => [24 * Math.sin(q), 6 + 34 * Math.max(0, Math.cos(q)), 0];
+  return { lean: 4, legN: leg(p), legF: leg(p + Math.PI), armN: [-24 * Math.sin(p), 18, 0], armF: [24 * Math.sin(p), 18, 0] };
+};
+// seberapa sedang berjalan (0..1) dan arahnya, dari kecepatan keyframe
+const motion = (t: number, pts: [number, number][]) => {
+  const v = (kf(t + 0.08, pts) - kf(t - 0.08, pts)) / 0.16;
+  return { w: Math.min(1, Math.abs(v) / 180), dir: v < -20 ? -1 : v > 20 ? 1 : 0 };
+};
+const flipAt = (x: number, face: number) => (face < 0 ? `translate(${x} 0) scale(-1 1) translate(${-x} 0)` : undefined);
+const span = (t: number, a: number, b: number, f = 0.45) => pr(t, a, a + f, sine) * (1 - pr(t, b - f, b, sine));
 
-const Mother: React.FC<{ t: number; vk: number; bl: number; pose: Pose; op: number }> = ({ t, vk, bl, pose, op }) => {
-  if (op < 0.01) return null;
-  return (
-    <g opacity={op}>
-      <Actor cx={MX} cy={MCY} s={MS} role="pink" pose={pose} />
-      <circle cx={MX} cy={LENS_Y} r={52 * MS} fill="#fff" opacity={0.38} />
-      <FlatVirus cx={MX} cy={LENS_Y} r={25 * MS * vk} rot={t * 14} />
-      {bl > 0.02 && <circle cx={MX} cy={BELLY_Y} r={46 * MS * bl} fill="#fff" opacity={0.4} />}
-    </g>
-  );
+// bicara: gelembung titik-titik (tanpa teks karangan)
+const Talk: React.FC<{ t: number; a: number; b: number; x: number; y: number; tail: 'l' | 'r' }> = ({ t, a, b, x, y, tail }) => {
+  const o = pop(t, a, 0.35) * (1 - pr(t, b - 0.25, b, sine));
+  return o > 0.01 ? <L.SpeechBubble cx={x} cy={y} s={0.7 * o} op={o} tail={tail} w={220} /> : null;
 };
 
-// teardrop (air susu ibu) statis dengan virus, disilang
-const Drop: React.FC<{ x: number; y: number; s: number; color: string; op: number; t: number }> = ({ x, y, s, color, op, t }) =>
-  s < 0.02 || op < 0.01 ? null : (
-    <g transform={`translate(${x} ${y}) scale(${s})`} opacity={op}>
-      <path d={DROP_D} fill={color} />
+// papan di dinding
+const Board: React.FC<{ x: number; y: number; w?: number; h?: number; children?: React.ReactNode }> = ({ x, y, w = 620, h = 340, children }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={34} fill="#fff" opacity={0.12} />
+    {children}
+  </g>
+);
+const Table: React.FC<{ x: number; w?: number; top?: number }> = ({ x, w = 220, top = GROUND - 190 }) => (
+  <g>
+    <rect x={x - w / 2 + 24} y={top} width={18} height={GROUND - top} rx={9} fill={WOOD_D} />
+    <rect x={x + w / 2 - 42} y={top} width={18} height={GROUND - top} rx={9} fill={WOOD_D} />
+    <rect x={x - w / 2} y={top - 6} width={w} height={28} rx={14} fill={WOOD} />
+  </g>
+);
+const Seat: React.FC<{ x: number; face: number; s?: number }> = ({ x, face, s = MS }) => (
+  <g transform={flipAt(x, face)}>
+    <Chair cx={x} cy={GROUND - 218 * s} s={s} />
+  </g>
+);
+const Sign: React.FC<{ x: number; label: string; color: string; op: number; children: React.ReactNode }> = ({ x, label, color, op, children }) => (
+  <g>
+    <rect x={x - 10} y={780} width={20} height={GROUND - 780} rx={10} fill="#B8C6DD" opacity={0.55} />
+    <g opacity={0.45 + 0.55 * op}>
+      <rect x={x - 180} y={650} width={360} height={140} rx={40} fill={color} />
+      <text x={x} y={767} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={34} fill={INK}>{label}</text>
+      {children}
+    </g>
+  </g>
+);
+const Drop: React.FC<{ x: number; y: number; s: number; t: number }> = ({ x, y, s, t }) =>
+  s < 0.02 ? null : (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M 0 -90 C 40 -34 64 -6 64 30 A 64 64 0 0 1 -64 30 C -64 -6 -40 -34 0 -90 Z" fill="#FFE9A8" />
       <ellipse cx={-30} cy={22} rx={9} ry={18} fill="#fff" opacity={0.35} transform="rotate(20 -30 22)" />
       <FlatVirus cx={4} cy={30} r={29} rot={t * 24} />
     </g>
   );
 
-// ---------------- garis tahap persiapan (satu bar bersambung + pita ARV yang memanjang) ----------------
-const TL = { x0: 70, x1: 1010, y: 600, h: 96, a: 390, k: 750 };
-
 const Stage: React.FC<{ t: number }> = ({ t }) => {
   const t5 = CL(5, 1);
+  // ---------- kamera (pusat layar dalam koordinat dunia) ----------
+  const cam = kf(t, [
+    [0, 540], [T(3) - 0.4, 540], [T(3) + 0.9, 1620], [T(5) - 0.2, 1620], [T(5) + 1.3, 2700], [t5 + 1.6, 2700], [t5 + 3.8, 3200],
+    [T(6) - 0.4, 3200], [T(6) + 1.0, 4500], [T(8) - 0.3, 4500], [T(8) + 0.8, 5700], [T(9) + 0.3, 5700], [T(9) + 1.9, 6900],
+    [T(12) - 0.3, 6900], [T(12) + 1.0, 8100], [T(13) - 0.4, 8100], [T(13) + 0.9, 9300],
+  ]);
+
   // ---------- ibu ----------
-  const mop = pop(t, 0.05, 0.5);
-  const vk = kf(t, [[0, 1], [CL(3, 1) + 2.2, 1], [CL(3, 1) + 3.6, 0.42]]);
-  const bl = pr(t, t5 + 2.6, t5 + 3.4, sine) * (1 - pr(t, T(8) + 0.3, T(8) + 1.0, sine));
-  const q = pr(t, 0.3, 0.9, sine) * (1 - pr(t, T(2) - 0.1, T(2) + 0.3));
-  const yes = pr(t, T(2) + 0.05, T(2) + 0.45, sine) * (1 - pr(t, T(3) - 0.2, T(3) + 0.3));
-  const take = pr(t, t5 + 0.2, t5 + 0.8, sine) * (1 - pr(t, t5 + 1.6, t5 + 2.2, sine));
-  const bh = pr(t, t5 + 3.4, t5 + 4.2, sine) * (1 - pr(t, T(8), T(8) + 0.6, sine));
-  const tilt9 = pr(t, T(9), T(9) + 0.5, sine) * (1 - pr(t, T(10) - 0.2, T(10) + 0.3));
-  const nod11 = pr(t, T(11) + 0.1, T(11) + 0.5, sine) * (1 - pr(t, T(11) + 1.3, T(11) + 1.8)) + pr(t, T(14) + 0.1, T(14) + 0.5, sine) * (1 - pr(t, T(14) + 1.8, T(14) + 2.3));
-  const mPose: Pose = {
-    head: 14 * q + 12 * tilt9 + 8 * nod11,
-    lean: 6 * q + 4 * tilt9,
-    armL: [7 + 140 * yes + 10 * bh, -80 * bh, 0],
-    armR: [7 + 15 * bh + 15 * take, -80 * bh - 100 * take, 0],
-  };
+  const mPts: [number, number][] = [
+    [0, -130], [0.15, -130], [1.9, 360], [T(3) - 0.5, 360], [T(3) + 1.1, 1370], [T(5) - 0.1, 1370], [T(5) + 1.5, 2420],
+    [t5 + 1.6, 2420], [t5 + 3.4, 2950], [T(6) - 0.5, 2950], [T(6) + 1.3, 4290], [T(8) + 0.2, 4290], [T(8) + 2.1, 5450],
+    [T(9) + 0.25, 5450], [T(9) + 2.0, 6740], [T(12) - 0.25, 6740], [T(12) + 0.9, 8080], [T(13) - 0.35, 8080], [T(13) + 1.0, 9150], [T(14) - 0.2, 9150], [T(14) + 0.7, 8970],
+  ];
+  const mx = kf(t, mPts);
+  const mm = motion(t, mPts);
+  const sit = Math.max(span(t, T(3) + 1.0, T(5) + 0.2), span(t, T(6) + 1.25, T(8) + 0.45), span(t, T(9) + 1.95, T(12) - 0.1), pr(t, T(14) + 0.65, T(14) + 1.25, sine));
+  const belly = pr(t, t5 + 1.7, t5 + 3.3, sine) * (1 - pr(t, T(8) + 0.1, T(8) + 0.3));
+  const vk = kf(t, [[0, 1], [CL(3, 1) + 1.0, 1], [CL(3, 1) + 3.0, 0.45]]);
 
-  // ---------- bayi (satu objek sepanjang episode: berdiri, masuk ke perut, lahir lagi) ----------
-  const xStand = kf(t, [[0, 1300], [1.4, 1300], [2.5, 700], [T(2) + 0.15, 700], [T(2) + 0.9, 640], [T(7), 640], [T(8) - 0.2, 540]]);
-  const inb = pr(t, t5 + 2.8, t5 + 3.9, sine) * (1 - pr(t, T(8) + 0.05, T(8) + 1.0, sine));
-  const bs = lerp(BS, 0.12, inb);
-  const bx = lerp(xStand, MX, inb);
-  const by = lerp(GROUND - 160 * bs, BELLY_Y, inb) - 90 * Math.sin(inb * Math.PI);
-  const bHead = 8 * pr(t, T(10) + 1.4, T(10) + 1.9, sine) * (1 - pr(t, T(11), T(11) + 0.4));
+  // gendong bayi (lengan): sejak diambil dari boks sampai akhir, kecuali saat bayi ditaruh di boks (kalimat 12)
+  const hold = Math.max(span(t, T(9) - 0.1, T(12) + 1.45, 0.3), pr(t, T(13) - 0.55, T(13) - 0.25));
+  const bend = Math.max(span(t, T(8) + 2.2, T(9) + 0.3), span(t, T(12) + 0.75, T(12) + 1.6, 0.3), span(t, T(13) - 0.85, T(13) - 0.15, 0.3));
+  const yes = span(t, T(2), T(3) - 0.4, 0.3);
+  const think = span(t, 1.9, T(2), 0.3);
+  const nodM = span(t, CL(4, 1), T(5) - 0.3) + span(t, T(11) + 0.2, T(11) + 1.4) + span(t, T(14) + 0.7, T(14) + 1.9);
+  const rub = span(t, CL(7, 1) + 0.4, CL(7, 1) + 2.4);
+  const sip = [1.9, 2.5, 3.1].reduce((a, d) => Math.max(a, span(t, T(12) + d, T(12) + d + 0.55, 0.22)), 0);
+  const holdGlass = t > T(12) + 1.8 && t < T(12) + 3.8;
+  let mPose: SidePose = mixPose(POSES_SIDE.berdiri, POSES_SIDE.duduk, sit);
+  if (mm.w > 0.01) mPose = mixPose(mPose, walkPose(mx), mm.w);
+  mPose = mixPose(mPose, { ...mPose, armN: [30, 120, 0], head: -8 }, think);
+  mPose = mixPose(mPose, { ...mPose, armN: [150, 15, 0], armF: [120, 20, 0], head: -10 }, yes);
+  mPose = mixPose(mPose, { ...mPose, armN: [18, 62, 0], armF: [14, 58, 0] }, rub);
+  mPose = mixPose(mPose, { ...mPose, lean: 26, head: 14, armN: [62, 24, 0], armF: [50, 28, 0] }, bend);
+  mPose = mixPose(mPose, { ...mPose, armN: [14, 92, 0], armF: [22, 84, 0], head: 12 }, hold * (1 - bend));
+  mPose = mixPose(mPose, holdGlass ? { ...mPose, armN: mixJ([18, 72, 0], [35, 133, 0], sip), head: -10 * sip } : mPose, 1);
+  mPose = { ...mPose, head: (mPose.head ?? 0) + 9 * Math.sin(Math.min(1, nodM) * Math.PI * 2) * Math.min(1, nodM), lean: (mPose.lean ?? 0) + 8 * span(t, CL(3, 1) + 0.3, T(5) - 0.3) };
+  const toGlass = t > T(12) + 1.55 && t < T(13) - 0.75; // berbalik ke meja untuk minum obat
+  const mFace = toGlass ? -1 : mm.dir || 1;
+  const mcy = GROUND - 354 * MS + 136 * MS * sit;
 
-  // ---------- dokter (ungu): masuk di kalimat 3 ----------
-  const dx = kf(t, [[0, 1350], [CL(3, 0) + 0.05, 1350], [CL(3, 0) + 1.1, DX]]);
-  const dPose: Pose = { head: 8 * nod11 };
+  // ---------- bayi: satu objek; di boks atau di gendongan ibu ----------
+  const HL = { x: 98, y: -128 }; // posisi gendong (koordinat lokal ibu)
+  const heldW = { x: mx + HL.x * MS * mFace, y: mcy + HL.y * MS };
+  const HS = 0.55; // skala bayi di gendongan (lokal)
+  const cribX = t < T(10) ? 5720 : 8300;
+  const inCrib = { x: cribX, y: GROUND - 230 - 120 * 0.72 };
+  // 1 = di gendongan, 0 = di boks
+  const held = t < T(10) ? pr(t, T(8) + 2.8 + (T(9) - T(8) - 2.8) * 0.92, T(9) + 0.25, sine) : 1 - pr(t, T(12) + 0.95, T(12) + 1.4, sine) + pr(t, T(13) - 0.7, T(13) - 0.3, sine);
+  const babyOnMom = held > 0.99;
+  const babyShow = t >= T(8) - 0.3;
+  const babyWorld = { x: lerp(inCrib.x, heldW.x, held), y: lerp(inCrib.y, heldW.y, held) - 60 * Math.sin(Math.min(1, held) * Math.PI), s: lerp(0.72, HS * MS, held) };
 
-  // ---------- kalimat 3: virus mengancam turun, ARV masuk ----------
-  const dots = [0, 1, 2].map((i) => {
-    const k = pr(t, CL(3, 1) + 0.15 + i * 0.4, CL(3, 1) + 1.15 + i * 0.4, sine);
-    return { x: lerp(P0.x, P1.x - 20, k), y: lerp(P0.y, P1.y - 30, k) + Math.sin(i * 2 + t * 6) * 4, o: k > 0.01 && k < 0.99 ? Math.min(1, k * 4) * (1 - pr(k, 0.8, 1)) : 0 };
-  });
-  const kLow = pr(t, CL(3, 1) + 5.0, CL(3, 1) + 5.8, sine);
-  const dotLow = { x: lerp(P0.x, P1.x - 20, kLow * 0.3), y: lerp(P0.y, P1.y - 30, kLow * 0.3), o: kLow > 0.01 && kLow < 0.99 ? Math.min(1, kLow * 4) * (1 - pr(kLow, 0.5, 1)) : 0 };
-  const tab3p = pop(t, CL(3, 1) + 1.6, 0.4);
-  const fly3 = pr(t, CL(3, 1) + 2.3, CL(3, 1) + 3.0, sine);
-  const tab3x = lerp(MX + 140, MX + 10, fly3), tab3y = lerp(LENS_Y - 40, LENS_Y, fly3);
-  const tab3o = t > CL(3, 1) + 1.6 && fly3 < 0.99 ? tab3p : 0;
+  const taken = [2.1, 2.7, 3.3].filter((d) => t > T(12) + d).length;
 
-  // ---------- kalimat 4: perisai menahan virus ----------
-  const sh = pop(t, T(4) + 0.2, 0.45) * (1 - pr(t, T(5) - 0.3, T(5) + 0.2));
-  const fwd = pr(t, CL(4, 1), CL(4, 1) + 0.75, in3);
-  const bck = pr(t, CL(4, 1) + 0.8, CL(4, 1) + 1.5, out3);
-  const prog4 = 0.55 * fwd * (1 - bck);
-  const dot4 = { x: lerp(P0.x, P1.x - 20, prog4), y: lerp(P0.y, P1.y - 30, prog4), o: fwd > 0.01 && bck < 0.99 ? 1 : 0 };
-  const shWob = 1 + 0.12 * Math.sin(Math.max(0, t - (CL(4, 1) + 0.7)) * 26) * (t > CL(4, 1) + 0.7 && t < CL(4, 1) + 1.2 ? 1 : 0);
-  const okb4 = pop(t, CL(4, 1) + 1.5, 0.4) * (1 - pr(t, T(5) - 0.3, T(5) + 0.2));
+  // benda yang menempel di badan ibu (digambar di bawah lengan dekat): lensa virus, bayi, botol
+  const bottle = pop(t, T(10) + 0.2, 0.4) * (1 - pr(t, T(11) - 0.2, T(11) + 0.2));
+  const mBetween = (
+    <>
+      <circle cx={42} cy={-150} r={40} fill="#fff" opacity={0.4} />
+      <FlatVirus cx={42} cy={-150} r={21 * vk} rot={t * 14} />
+      {babyShow && babyOnMom && <Baby cx={HL.x} cy={HL.y} s={HS} rot={-8} />}
+      {holdGlass && <L.Glass cx={lerp(136, 98, sip)} cy={lerp(-122, -232, sip)} s={0.62} fill={0.8 - 0.12 * taken} />}
+      {bottle > 0.01 && <L.BabyBottle cx={166} cy={-180} s={0.52 * bottle} rot={-68} />}
+    </>
+  );
 
-  // ---------- kalimat 5: garis tahap persiapan + pita ARV ----------
-  const a5 = T(5) - 0.1;
-  const draw = pr(t, a5, a5 + 1.0, sine);
-  const exit5 = pr(t, T(6) - 0.15, T(6) + 0.45, in3);
-  const bandEnd = lerp(TL.x0, TL.x1, ez(t, t5 + 0.1, t5 + 5.9, lin));
-  const bandOn = t > t5 + 0.1 ? 1 : 0;
-  const actA = 1, actB = 0.5 + 0.5 * pr(t, t5 + 1.9, t5 + 2.4), actC = 0.5 + 0.5 * pr(t, t5 + 4.1, t5 + 4.6);
-  const ww = TL.x1 - TL.x0;
-  const tabTip = pr(t, t5 + 0.05, t5 + 0.5) * (1 - pr(t, t5 + 5.9, t5 + 6.2));
+  // ---------- dokter ----------
+  const inB = t < T(6) - 0.5;
+  const dPts: [number, number][] = inB
+    ? [[0, 1880]]
+    : [
+      [T(6) - 0.5, 4730], [T(7) + 0.1, 4730], [T(7) + 1.1, 4640], [T(8) - 0.2, 4640], [T(8) + 0.1, 6300], [T(8) + 0.4, 6300], [T(8) + 2.0, 5990],
+      [T(9) + 0.4, 5990], [T(9) + 0.5, 7650], [T(10) + 2.6, 7650], [T(11) + 0.3, 7170], [T(12) - 0.2, 7170], [T(12) - 0.1, 9450], [T(14) - 0.2, 9450], [T(14) + 0.7, 9630],
+    ];
+  const dx = kf(t, dPts);
+  const teleport = (t > T(8) - 0.2 && t < T(8) + 0.4) || (t > T(9) + 0.4 && t < T(9) + 0.55) || (t > T(12) - 0.2 && t < T(12));
+  const dm = teleport || inB ? { w: 0, dir: 0 } : motion(t, dPts);
+  const dSit = inB ? 1 : Math.max(span(t, T(11) + 0.25, T(12) + 0.1), pr(t, T(14) + 0.65, T(14) + 1.25, sine));
+  const point = Math.max(
+    span(t, CL(3, 1) + 0.3, T(5) - 0.3), span(t, T(7) + 1.2, T(8) - 0.3), span(t, CL(13, 1) + 0.2, T(14) - 0.2), span(t, CL(14, 1) + 1.4, CLOSE),
+  );
+  const lift = span(t, CL(6, 1) + 0.1, T(7) + 0.1);
+  const give = span(t, CL(8, 1) + 0.2, CL(8, 2) + 0.6);
+  const nodD = span(t, T(11) + 1.3, T(11) + 2.5) + span(t, T(14) + 1.9, T(14) + 3.1);
+  let dPose: SidePose = mixPose(POSES_SIDE.berdiri, POSES_SIDE.duduk, dSit);
+  if (dm.w > 0.01) dPose = mixPose(dPose, walkPose(dx), dm.w);
+  dPose = mixPose(dPose, { ...dPose, armN: [dSit > 0.5 ? 92 : 112, 14, 0], head: -6 }, point);
+  dPose = mixPose(dPose, { ...dPose, armN: [52, 62, 0], head: 6 }, lift);
+  dPose = mixPose(dPose, { ...dPose, lean: 24, head: 14, armN: [60, 20, 0] }, give);
+  dPose = { ...dPose, head: (dPose.head ?? 0) + 9 * Math.sin(Math.min(1, nodD) * Math.PI * 2) * Math.min(1, nodD) };
+  const dFace = dm.dir || -1;
+  const dcy = GROUND - 354 * DS + 136 * DS * dSit;
+  const tubeOp = Math.min(1, lift * 2);
+  const obat = Math.max(0, give - 0.6) / 0.4;
+  const dBetween = (
+    <>
+      {tubeOp > 0.01 && <L.BloodTube cx={196} cy={-205} s={0.55} level={0.7} op={tubeOp} />}
+      {obat > 0.01 && <L.Tablet cx={232} cy={-172} s={0.6} rot={-20} op={obat} />}
+    </>
+  );
 
-  // ---------- kalimat 6 dan 7: tabung darah (viral load) ----------
-  const tube = pop(t, CL(6, 1) + 0.1, 0.45) * (1 - pr(t, T(8) - 0.3, T(8) + 0.1));
-  const tubeVirus = tube * (1 - pr(t, CL(7, 1) + 3.4, CL(7, 1) + 3.8));
-  const ok6 = pop(t, CL(6, 2) + 0.1, 0.45) * (1 - pr(t, T(7) - 0.3, T(7) + 0.1));
-  const cal7 = pop(t, CL(7, 1) + 0.15, 0.5) * (1 - pr(t, T(8) - 0.3, T(8) + 0.1));
-  const q7 = pop(t, CL(7, 1) + 3.6, 0.45) * (1 - pr(t, T(8) - 0.3, T(8) + 0.1));
-
-  // ---------- kalimat 8: bayi lahir, obat dalam enam jam ----------
-  const tab8p = pop(t, CL(8, 1) + 0.4, 0.4);
-  const fly8 = pr(t, CL(8, 1) + 1.1, CL(8, 1) + 1.8, sine);
-  const tab8x = lerp(640, 545, fly8), tab8y = lerp(1160, 1235, fly8);
-  const tab8o = t > CL(8, 1) + 0.4 && fly8 < 0.99 ? tab8p : 0;
-  const ok8 = pop(t, CL(8, 1) + 1.5, 0.4) * (1 - pr(t, T(9) - 0.2, T(9) + 0.2));
-  const clock = pop(t, CL(8, 2) + 0.1, 0.5) * (1 - pr(t, T(9) - 0.2, T(9) + 0.2));
-  const cfrac = 0.5 * pr(t, CL(8, 2) + 0.4, CL(8, 2) + 1.9, sine);
-
-  // ---------- kalimat 9 dan 10: menyusui, pengganti ASI ----------
-  const q9 = pop(t, CL(9, 1), 0.45) * (1 - pr(t, T(10) - 0.15, T(10) + 0.25));
-  const bt = 0;
-  const bottle = t >= T(10) + 0.1 ? pop(t, T(10) + 0.1, 0.35) * (1 - pr(t, T(12) - 0.1, T(12) + 0.3)) : 0;
-  const bx10 = 665, by10 = GROUND - 100;
-  const asi = pop(t, T(10) + 2.1, 0.45) * (1 - pr(t, T(11) - 0.2, T(11) + 0.2));
-  const asiX = pop(t, T(10) + 2.8, 0.45) * (1 - pr(t, T(11) - 0.2, T(11) + 0.2));
-  const ok10 = pop(t, T(10) + 3.5, 0.45) * (1 - pr(t, T(11) - 0.2, T(11) + 0.2));
-
-  // ---------- kalimat 11: bicara dengan dokter ----------
-  const bubM = pop(t, T(11) + 0.1, 0.4) * (1 - pr(t, T(11) + 1.3, T(11) + 1.6));
-  const bubD = pop(t, T(11) + 1.2, 0.4) * (1 - pr(t, TE(11) - 0.1, TE(11) + 0.3));
-
-  // ---------- kalimat 12: obat teratur + pemantauan rutin ----------
-  const a12 = T(12);
-  const blis = pop(t, a12 + 0.1, 0.45) * (1 - pr(t, T(13) - 0.3, T(13) + 0.1));
-  const taken = [a12 + 1.5, a12 + 1.9, a12 + 2.3].filter((x) => t > x).length;
-  const cal12 = pop(t, a12 + 2.5, 0.45) * (1 - pr(t, T(13) - 0.3, T(13) + 0.1));
-  const marks12 = [a12 + 2.75, a12 + 3.1, a12 + 3.45, a12 + 3.8].map((x, i) => (t > x ? [3, 10, 17, 24][i] : -1)).filter((x) => x >= 0);
-
-  // ---------- kalimat 13: risiko turun jadi kurang dari satu persen ----------
-  const a13 = CL(13, 1);
-  const tabArvP = pop(t, T(13) + 0.1, 0.4);
-  const flyA = pr(t, T(13) + 0.55, T(13) + 1.1, sine);
-  const tabArv = t < T(13) + 1.12 ? tabArvP : 0;
-  const chart = pop(t, a13 + 0.1, 0.5) * (1 - pr(t, T(14) - 0.3, T(14) + 0.1));
-  const prog13 = pr(t, a13 + 0.35, a13 + 4.2, sine);
-  const heart13 = pop(t, a13 + 4.6, 0.5) * (1 - pr(t, T(14) - 0.2, T(14) + 0.2));
-
-  // ---------- kalimat 14: rencanakan dengan dokter sejak awal ----------
-  const cal14 = pop(t, CL(14, 1) + 0.15, 0.5);
-  const mark14 = t > CL(14, 1) + 0.9 ? [0] : [];
-  const bubM14 = pop(t, T(14) + 0.1, 0.4) * (1 - pr(t, T(14) + 1.5, T(14) + 1.8));
-  const bubD14 = pop(t, T(14) + 1.4, 0.4) * (1 - pr(t, T(14) + 2.8, T(14) + 3.2));
-
-  // ---------- kalimat 1 dan 2: pertanyaan lalu jawaban ----------
-  const q1 = pop(t, 0.5, 0.45) * (1 - pr(t, T(2) - 0.05, T(2) + 0.25));
-  const ok2 = pop(t, T(2) + 0.1, 0.5) * (1 - pr(t, T(3) - 0.3, T(3) + 0.1));
-  const heart2 = pop(t, T(2) + 0.5, 0.5) * (1 - pr(t, T(3) - 0.3, T(3) + 0.1));
+  // ---------- isi tiap tempat ----------
+  // A: rumah
+  const bubble = pop(t, 0.9, 0.5) * (1 - pr(t, T(3) - 0.4, T(3)));
+  const qa = pop(t, 1.6, 0.4) * (1 - pr(t, T(2) - 0.05, T(2) + 0.2));
+  const ok2 = pop(t, T(2) + 0.1, 0.45) * (1 - pr(t, T(3) - 0.4, T(3)));
+  // B: papan konsultasi
+  const risk = 1 - 0.86 * pr(t, CL(3, 1) + 1.4, CL(3, 1) + 4.2, sine);
+  const b4 = pr(t, T(4) - 0.1, T(4) + 0.5, sine);
+  const vf = pr(t, CL(4, 1), CL(4, 1) + 0.7, in3), vb = pr(t, CL(4, 1) + 0.75, CL(4, 1) + 1.5, out3);
+  const vx = 1620 - 210 + 170 * vf * (1 - vb);
+  // C: jalan tahapan
+  const bandEnd = lerp(2360, 3720, ez(t, t5 + 0.1, t5 + 5.6, (x: number) => x));
+  const s1 = pr(t, T(5) + 0.8, T(5) + 1.3), s2 = pr(t, t5 + 2.2, t5 + 2.7), s3 = pr(t, t5 + 4.2, t5 + 4.7);
+  // D
+  const ok6 = pop(t, CL(6, 2) + 0.1, 0.45) * (1 - pr(t, T(7) - 0.2, T(7) + 0.2));
+  const cal7 = pop(t, CL(7, 1) + 0.1, 0.5);
+  const tube7 = pop(t, CL(7, 1) + 3.5, 0.45);
+  // E
+  const ok8 = pop(t, CL(8, 1) + 1.6, 0.4) * (1 - pr(t, CL(8, 2) + 1.0, CL(8, 2) + 1.4));
+  const clock = pop(t, CL(8, 2) + 0.05, 0.45);
+  const cfrac = 0.5 * pr(t, CL(8, 2) + 0.35, CL(8, 2) + 1.9, sine);
+  // F
+  const asi = pop(t, T(10) + 1.9, 0.45);
+  const asiX = pop(t, T(10) + 2.7, 0.45);
+  const q9 = pop(t, CL(9, 1), 0.4) * (1 - pr(t, T(10) - 0.15, T(10) + 0.2));
+  // G
+  const marks = [2.3, 2.7, 3.1, 3.5].map((d, i) => (t > T(12) + d ? [3, 10, 17, 24][i] : -1)).filter((x) => x >= 0);
+  // H
+  const chartOp = 1 - pr(t, T(14) - 0.3, T(14) + 0.1);
+  const prog = pr(t, CL(13, 1) + 0.3, CL(13, 1) + 4.0, sine);
+  const cal14 = pop(t, T(14) - 0.2, 0.45);
 
   return (
-    <>
-      <rect x={0} y={GROUND} width={1080} height={1920 - GROUND} fill="#030E26" opacity={0.34} />
-      <Mother t={t} vk={vk} bl={bl} pose={mPose} op={Math.min(1, mop * 3)} />
-      <Baby cx={bx} cy={by} s={bs} role="yellow" head={bHead} armUp={yes} />
-      <Actor cx={dx} cy={gyc(GROUND, DS)} s={DS} role="purple" pose={dPose} />
-      {/* kalimat 1-2 */}
-      <L.SpeechBubble cx={470} cy={560} s={1.1 * q1} op={q1} tail="l" text="?" w={200} />
-      <L.CheckBadge cx={600} cy={640} s={0.85 * ok2} op={ok2} />
-      <L.Heart cx={540} cy={1075} s={0.5 * heart2} op={heart2} color="#FF9EC4" />
-      {/* kalimat 3 */}
-      {dots.map((d, i) => d.o > 0.01 && <g key={i} opacity={d.o}><FlatVirus cx={d.x} cy={d.y} r={15} rot={t * 40 + i * 50} /></g>)}
-      {dotLow.o > 0.01 && <g opacity={dotLow.o}><FlatVirus cx={dotLow.x} cy={dotLow.y} r={13} rot={t * 40} /></g>}
-      {tab3o > 0.01 && <L.Tablet cx={tab3x} cy={tab3y} s={0.95 * (1 - 0.6 * fly3)} op={tab3o} rot={-30} />}
-      {/* kalimat 4 */}
-      <g transform={`translate(535 1125) scale(${0.55 * sh * shWob})`} opacity={sh}><L.Shield cx={0} cy={0} /></g>
-      {dot4.o > 0.01 && <FlatVirus cx={dot4.x} cy={dot4.y} r={16} rot={t * 40} />}
-      <L.CheckBadge cx={640} cy={1100} s={0.5 * okb4} op={okb4} />
-      {/* kalimat 5: garis tahap persiapan */}
-      {draw > 0.01 && exit5 < 0.995 && (
-        <g opacity={1 - exit5} transform={`translate(0 ${-exit5 * 160})`}>
-          <defs>
-            <clipPath id="tlclip13">
-              <rect x={TL.x0} y={TL.y - TL.h / 2 - 4} width={ww * draw} height={TL.h + 90} />
-            </clipPath>
-          </defs>
-          <g clipPath="url(#tlclip13)">
-            <rect x={TL.x0} y={TL.y - TL.h / 2} width={TL.a - TL.x0 + 40} height={TL.h} rx={40} fill={C_A} opacity={actA} />
-            <rect x={TL.a} y={TL.y - TL.h / 2} width={TL.k - TL.a} height={TL.h} fill={C_B} opacity={actB} />
-            <rect x={TL.k - 40} y={TL.y - TL.h / 2} width={TL.x1 - TL.k + 40} height={TL.h} rx={40} fill={C_C} opacity={actC} />
-            <text x={(TL.x0 + TL.a) / 2 - 10} y={TL.y + 11} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={30} fill={INK}>sebelum kehamilan</text>
-            <text x={(TL.a + TL.k) / 2} y={TL.y + 12} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={36} fill={INK} opacity={actB * 1.4 > 1 ? 1 : actB * 1.4}>kehamilan</text>
-            <text x={(TL.k + TL.x1) / 2 + 12} y={TL.y + 12} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={34} fill={INK} opacity={actC * 1.4 > 1 ? 1 : actC * 1.4}>menyusui</text>
-          </g>
-          <line x1={TL.x0} y1={TL.y + TL.h / 2 + 84} x2={TL.x1 - 26} y2={TL.y + TL.h / 2 + 84} stroke="#EAF2FB" strokeOpacity={0.6} strokeWidth={6} strokeLinecap="round" />
-          <polygon points={`${TL.x1},${TL.y + TL.h / 2 + 84} ${TL.x1 - 26},${TL.y + TL.h / 2 + 70} ${TL.x1 - 26},${TL.y + TL.h / 2 + 98}`} fill="#EAF2FB" opacity={0.6} />
-          {bandOn > 0 && (
-            <>
-              <rect x={TL.x0} y={TL.y + TL.h / 2 + 18} width={Math.max(0, bandEnd - TL.x0)} height={38} rx={19} fill={C_ARV} />
-              {bandEnd - TL.x0 > 240 && <text x={TL.x0 + 28} y={TL.y + TL.h / 2 + 46} fontFamily={FONT} fontWeight={800} fontSize={28} fill="#063F38">terapi ARV</text>}
-            </>
-          )}
+    <g transform={`translate(${540 - cam} 0)`}>
+      <rect x={-800} y={GROUND} width={11600} height={1920 - GROUND} fill="#030E26" opacity={0.34} />
+
+      {/* A: rumah, angan punya anak */}
+      {bubble > 0.01 && (
+        <g transform={`translate(700 640) scale(${bubble})`}>
+          <ellipse cx={0} cy={0} rx={190} ry={160} fill="#fff" opacity={0.2} />
+          <circle cx={-190} cy={150} r={30} fill="#fff" opacity={0.2} />
+          <circle cx={-250} cy={205} r={17} fill="#fff" opacity={0.2} />
+          <Baby cx={0} cy={0} s={0.68} armUp={ok2} />
         </g>
       )}
-      {tabTip > 0.01 && exit5 < 0.99 && <L.Tablet cx={Math.max(TL.x0 + 30, bandEnd)} cy={TL.y + TL.h / 2 + 37 - exit5 * 160} s={0.5 * tabTip} op={tabTip * (1 - exit5)} />}
-      {/* kalimat 6-7 */}
-      <L.BloodTube cx={800} cy={680} s={0.8 * tube} op={tube} level={0.7} />
-      {tubeVirus > 0.01 && <FlatVirus cx={800} cy={622} r={13 * tubeVirus} rot={t * 20} />}
-      <L.CheckBadge cx={MX + 195} cy={BELLY_Y - 40} s={0.75 * ok6} op={ok6} />
-      <L.Calendar cx={470} cy={640} s={0.95 * cal7} op={cal7} marks={[24]} markColor="#FF9EC4" />
-      <L.SpeechBubble cx={820} cy={485} s={0.75 * q7} op={q7} tail="l" text="?" w={170} />
-      {/* kalimat 8 */}
-      {tab8o > 0.01 && <L.Tablet cx={tab8x} cy={tab8y} s={0.9 * (1 - 0.6 * fly8)} op={tab8o} rot={-30} />}
-      <L.CheckBadge cx={640} cy={1225} s={0.5 * ok8} op={ok8} />
-      <L.Clock cx={880} cy={640} s={0.95 * clock} op={clock} frac={cfrac} hour={12 * cfrac} />
-      {/* kalimat 9-10 */}
-      <L.SpeechBubble cx={470} cy={520} s={0.9 * q9} op={q9} tail="l" text="?" w={170} />
-      {bottle > 0.01 && <L.BabyBottle cx={bx10} cy={by10} s={0.8 * bottle} op={Math.min(1, bottle)} rot={0} />}
-      <Drop x={640} y={880} s={0.85 * asi} color="#FFE9A8" op={asi} t={t} />
-      <L.CrossBadge cx={705} cy={845} s={0.55 * asiX} op={asiX} />
-      <L.CheckBadge cx={640} cy={1100} s={0.5 * ok10} op={ok10} />
-      {/* kalimat 11 */}
-      <L.SpeechBubble cx={450} cy={600} s={0.8 * bubM} op={bubM} tail="l" w={260} />
-      <L.SpeechBubble cx={790} cy={600} s={0.8 * bubD} op={bubD} tail="r" w={260} />
-      {/* kalimat 12 */}
-      <L.Blister cx={330} cy={590} s={0.85 * blis} op={blis} taken={taken} />
-      <L.Calendar cx={790} cy={640} s={0.9 * cal12} op={cal12} marks={marks12} markColor="#72E3D3" />
-      {/* kalimat 13 */}
-      {tabArv > 0.01 && <L.Tablet cx={lerp(MX + 140, MX + 10, flyA)} cy={lerp(LENS_Y - 40, LENS_Y, flyA)} s={0.95 * tabArv * (1 - 0.6 * flyA)} op={tabArv * (1 - 0.7 * flyA)} rot={-30} />}
-      <L.LineChart cx={540} cy={560} s={0.75 * chart} op={chart} w={500} h={380} points={[0.92, 0.78, 0.6, 0.42, 0.26, 0.14, 0.07, 0.04]} progress={prog13} color={LIB_COL.bad} smooth />
-      <L.Heart cx={540} cy={1075} s={0.5 * heart13} op={heart13} color="#FF9EC4" />
-      {/* kalimat 14 */}
-      <L.Calendar cx={660} cy={640} s={0.95 * cal14} op={cal14} marks={mark14} markColor="#72E3D3" />
-      <L.SpeechBubble cx={400} cy={600} s={0.7 * bubM14} op={bubM14} tail="l" w={190} />
-      <L.SpeechBubble cx={900} cy={600} s={0.7 * bubD14} op={bubD14} tail="r" w={190} />
-    </>
+      <L.SpeechBubble cx={880} cy={470} s={0.9 * qa} op={qa} tail="l" text="?" w={170} />
+      <L.CheckBadge cx={870} cy={500} s={0.85 * ok2} op={ok2} />
+
+      {/* B: meja konsultasi + papan */}
+      <Board x={1620} y={620}>
+        <g opacity={1 - b4}>
+          <line x1={-220} y1={120} x2={220} y2={120} stroke="#EAF2FB" strokeWidth={6} strokeLinecap="round" opacity={0.7} />
+          <rect x={-70} y={120 - 220 * risk} width={140} height={220 * risk} rx={14} fill="#FF6B4D" />
+        </g>
+        <g opacity={b4}>
+          <FlatVirus cx={vx - 1620} cy={10} r={42} rot={t * 30} />
+          <L.Shield cx={25} cy={10} s={0.85 + 0.12 * Math.sin(Math.PI * pr(t, CL(4, 1) + 0.65, CL(4, 1) + 1.05))} />
+          <Baby cx={200} cy={10} s={0.55} />
+        </g>
+      </Board>
+      <Seat x={1370} face={1} />
+      <Seat x={1880} face={-1} s={DS} />
+
+      {/* C: jalan tahapan */}
+      <g>
+        {t > t5 && (
+          <>
+            <rect x={2360} y={548} width={Math.max(0, bandEnd - 2360)} height={52} rx={26} fill="#72E3D3" />
+            {bandEnd > 2620 && <text x={2392} y={584} fontFamily={FONT} fontWeight={800} fontSize={32} fill="#063F38">terapi ARV</text>}
+            <L.Tablet cx={bandEnd} cy={574} s={0.75} />
+          </>
+        )}
+        <Sign x={2540} label="sebelum kehamilan" color="#F4D77E" op={s1}>
+          <L.Tablet cx={2540} cy={700} s={0.8} rot={-25} />
+        </Sign>
+        <Sign x={3040} label="kehamilan" color="#F4A6C8" op={s2}>
+          <L.Heart cx={3040} cy={700} s={0.4} color="#D9648F" />
+        </Sign>
+        <Sign x={3540} label="menyusui" color="#FFE9A8" op={s3}>
+          <L.BabyBottle cx={3540} cy={694} s={0.36} />
+        </Sign>
+      </g>
+
+      {/* D: menjelang persalinan */}
+      <Seat x={4290} face={1} />
+      {ok6 + cal7 > 0.01 && (
+      <Board x={4500} y={560} w={560} h={300}>
+        <g transform={`translate(-30 10) scale(${cal7})`} opacity={Math.min(1, cal7)}>
+          <L.Calendar cx={0} cy={0} s={0.95} marks={[24]} markColor="#D9648F" />
+        </g>
+        <L.CheckBadge cx={0} cy={0} s={1.1 * ok6} op={ok6} />
+      </Board>
+      )}
+      {t > T(7) && (
+        <>
+          <Table x={4890} w={170} />
+          <L.BloodTube cx={4890} cy={GROUND - 280} s={0.7 * tube7} op={Math.min(1, tube7)} level={0.7} />
+          <L.SpeechBubble cx={4900} cy={900} s={0.65 * tube7} op={Math.min(1, tube7)} tail="l" text="?" w={170} />
+        </>
+      )}
+
+      {/* E: kamar bayi */}
+      <L.Crib cx={5720} cy={GROUND - 230} />
+      {babyShow && t < T(10) && held < 0.01 && <Baby cx={babyWorld.x} cy={babyWorld.y} s={babyWorld.s} pose="duduk" />}
+      <L.Crib cx={5720} cy={GROUND - 230} front />
+      <L.CheckBadge cx={5720} cy={830} s={0.65 * ok8} op={ok8} />
+      <L.Clock cx={5720} cy={590} s={1.15 * clock} op={Math.min(1, clock)} frac={cfrac} hour={12 * cfrac} />
+
+      {/* F: menyusui */}
+      <Seat x={6740} face={1} />
+      <Seat x={7170} face={-1} s={DS} />
+      {asi > 0.01 && (
+      <Board x={6960} y={590} w={500} h={300}>
+        <Drop x={0} y={0} s={1.05 * asi} t={t} />
+        <L.CrossBadge cx={90} cy={-70} s={0.75 * asiX} op={Math.min(1, asiX)} />
+      </Board>
+      )}
+      <L.SpeechBubble cx={6800} cy={770} s={0.7 * q9} op={q9} tail="l" text="?" w={170} />
+
+      {/* G: rutin di rumah */}
+      <Table x={7870} w={180} top={GROUND - 210} />
+      {!holdGlass && <L.Glass cx={7900} cy={GROUND - 262} s={0.8} fill={0.8 - 0.12 * taken} />}
+      <Board x={8100} y={590} w={660} h={310}>
+        <L.Blister cx={-160} cy={10} s={0.95} taken={taken} />
+        <L.Calendar cx={170} cy={10} s={0.95} marks={marks} markColor="#72E3D3" />
+      </Board>
+      <L.Crib cx={8300} cy={GROUND - 230} />
+      {t >= T(10) && held <= 0.99 && held < 0.01 && <Baby cx={babyWorld.x} cy={babyWorld.y} s={babyWorld.s} pose="duduk" />}
+      <L.Crib cx={8300} cy={GROUND - 230} front />
+
+      {/* H: hasil dan rencana */}
+      <Seat x={8970} face={1} />
+      <Seat x={9630} face={-1} s={DS} />
+      <Board x={9300} y={590} w={640} h={360}>
+        {chartOp > 0.01 && (
+          <L.LineChart cx={0} cy={0} s={1} op={chartOp} w={560} h={320} points={[0.92, 0.78, 0.6, 0.42, 0.26, 0.14, 0.07, 0.04]} progress={prog} color="#FF6B4D" smooth />
+        )}
+        <L.Calendar cx={0} cy={0} s={1.15 * cal14} op={Math.min(1, cal14)} marks={t > T(14) + 0.9 ? [0] : []} markColor="#72E3D3" />
+      </Board>
+
+      {/* tokoh */}
+      <g transform={flipAt(dx, dFace)}>
+        <ActorSide cx={dx} cy={dcy} s={DS} role="purple" pose={dPose} between={dBetween} />
+      </g>
+      <g transform={flipAt(mx, mFace)}>
+        <ActorSide cx={mx} cy={mcy} s={MS} role="pink" pose={mPose} belly={belly} between={mBetween} />
+      </g>
+      {/* bayi saat diangkat / ditaruh */}
+      {babyShow && held >= 0.01 && !babyOnMom && <Baby cx={babyWorld.x} cy={babyWorld.y} s={babyWorld.s} />}
+
+      {/* bicara */}
+      <Talk t={t} a={T(11) + 0.2} b={T(11) + 1.6} x={6830} y={790} tail="l" />
+      <Talk t={t} a={T(11) + 1.3} b={TE(11) + 0.3} x={7110} y={790} tail="r" />
+      <Talk t={t} a={T(14) + 0.7} b={T(14) + 2.1} x={9050} y={870} tail="l" />
+      <Talk t={t} a={T(14) + 1.9} b={T(14) + 3.4} x={9550} y={870} tail="r" />
+    </g>
   );
 };
 
 const PILLS: { a: number; b: number; text: string; k: KK; x: number; y: number; size?: number }[] = [
-  { a: CL(3, 1) + 1.7, b: CL(3, 1) + 3.5, text: 'ARV', k: 'arv', x: 690, y: 760, size: 44 },
-  { a: CL(3, 1) + 3.8, b: T(4) - 0.3, text: 'sangat rendah', k: 'neutral', x: 690, y: 760, size: 38 },
-  { a: CL(6, 1) + 0.3, b: T(7) - 0.2, text: 'viral load rendah', k: 'neutral', x: 790, y: 500, size: 36 },
-  { a: CL(7, 1) + 0.3, b: CL(7, 1) + 2.5, text: 'caesar terencana', k: 'neutral', x: 470, y: 470, size: 36 },
-  { a: CL(7, 1) + 2.4, b: T(8) - 0.3, text: 'minggu ke-38', k: 'neutral', x: 470, y: 470, size: 38 },
-  { a: CL(8, 1) + 0.6, b: CL(8, 1) + 2.4, text: 'obat', k: 'arv', x: 610, y: 1050, size: 40 },
-  { a: CL(8, 2) + 0.5, b: T(9) - 0.2, text: 'enam jam pertama', k: 'neutral', x: 840, y: 470, size: 36 },
-  { a: CL(9, 1) + 0.5, b: T(10) - 0.2, text: 'menyusui', k: 'neutral', x: 470, y: 690, size: 40 },
-  { a: T(10) + 2.2, b: T(11) - 0.2, text: 'air susu ibu (ASI)', k: 'neutral', x: 650, y: 740, size: 34 },
-  { a: T(12) + 1.4, b: T(13) - 0.3, text: 'kepatuhan minum obat', k: 'neutral', x: 330, y: 440, size: 34 },
-  { a: T(12) + 2.6, b: T(13) - 0.3, text: 'pemantauan rutin', k: 'neutral', x: 790, y: 440, size: 34 },
-  { a: CL(13, 1) + 0.5, b: T(14) - 0.3, text: 'risiko penularan', k: 'neutral', x: 540, y: 350, size: 38 },
-  { a: CL(13, 1) + 3.8, b: T(14) - 0.3, text: 'kurang dari satu persen', k: 'arv', x: 720, y: 772, size: 36 },
-  { a: CL(14, 1) + 0.6, b: CLOSE - 0.2, text: 'sejak awal', k: 'neutral', x: 660, y: 470, size: 40 },
+  { a: CL(3, 1) + 0.6, b: CL(3, 1) + 3.2, text: 'risiko penularan', k: 'neutral', x: 540, y: 400, size: 38 },
+  { a: CL(3, 1) + 3.3, b: T(4) - 0.2, text: 'sangat rendah', k: 'neutral', x: 540, y: 400, size: 40 },
+  { a: CL(6, 1) + 0.3, b: T(7) - 0.2, text: 'viral load rendah', k: 'neutral', x: 690, y: 790, size: 36 },
+  { a: CL(7, 1) + 0.2, b: CL(7, 1) + 2.5, text: 'caesar terencana', k: 'neutral', x: 540, y: 360, size: 38 },
+  { a: CL(7, 1) + 2.4, b: T(8) - 0.3, text: 'minggu ke-38', k: 'neutral', x: 540, y: 360, size: 40 },
+  { a: CL(8, 1) + 0.6, b: CL(8, 1) + 2.6, text: 'obat', k: 'arv', x: 560, y: 720, size: 42 },
+  { a: CL(8, 2) + 0.4, b: T(9), text: 'enam jam pertama', k: 'neutral', x: 540, y: 400, size: 38 },
+  { a: T(10) + 2.1, b: T(11) - 0.1, text: 'air susu ibu (ASI)', k: 'neutral', x: 600, y: 390, size: 36 },
+  { a: T(12) + 1.3, b: T(13) - 0.5, text: 'kepatuhan minum obat', k: 'neutral', x: 370, y: 385, size: 34 },
+  { a: T(12) + 2.6, b: T(13) - 0.5, text: 'pemantauan rutin', k: 'neutral', x: 760, y: 385, size: 34 },
+  { a: CL(13, 1) + 0.4, b: CL(13, 1) + 3.5, text: 'risiko penularan', k: 'neutral', x: 540, y: 360, size: 38 },
+  { a: CL(13, 1) + 3.7, b: T(14) - 0.3, text: 'kurang dari satu persen', k: 'arv', x: 540, y: 360, size: 38 },
+  { a: T(14) + 1.0, b: CLOSE - 0.2, text: 'sejak awal', k: 'neutral', x: 540, y: 360, size: 42 },
 ];
 const Pills: React.FC<{ t: number }> = ({ t }) => (
   <>
@@ -601,7 +690,7 @@ export const S2E13Full: React.FC = () => {
             <Stage t={t} />
           </svg>
           <Pills t={t} />
-          <LegendBox t={t} a={0.5} b={5.0} items={[['#FF9C85', 'Virus HIV']]} />
+          <LegendBox t={t} a={0.8} b={5.0} items={[['#FF9C85', 'Virus HIV']]} />
         </AbsoluteFill>
       )}
       {subOn && cue && (

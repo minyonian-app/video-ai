@@ -1,9 +1,9 @@
 {
  "code": "S2E13",
- "duration": 69.25,
+ "duration": 68.88,
  "speech": [
   0,
-  69.08
+  68.67
  ],
  "noiseDb": -38,
  "minPause": 0.15,
@@ -44,19 +44,19 @@
    "n": 3,
    "text": "Dengan penanganan yang tepat, risiko penularan HIV dari ibu ke bayi bisa ditekan hingga sangat rendah.",
    "a": 4.27,
-   "b": 10.66,
-   "pauseAfter": 0.26,
+   "b": 10.65,
+   "pauseAfter": 0.27,
    "clauses": [
     {
      "text": "Dengan penanganan yang tepat,",
      "a": 4.27,
-     "b": 5.75,
+     "b": 5.72,
      "anchored": false
     },
     {
      "text": "risiko penularan HIV dari ibu ke bayi bisa ditekan hingga sangat rendah.",
-     "a": 5.75,
-     "b": 10.66,
+     "a": 5.72,
+     "b": 10.65,
      "anchored": false
     }
    ],
@@ -65,13 +65,13 @@
   {
    "n": 4,
    "text": "Tujuannya sederhana, mencegah virus sampai ke bayi.",
-   "a": 10.91,
+   "a": 10.93,
    "b": 14.39,
    "pauseAfter": 0.34,
    "clauses": [
     {
      "text": "Tujuannya sederhana,",
-     "a": 10.91,
+     "a": 10.93,
      "b": 12.17,
      "anchored": true
     },
@@ -116,12 +116,12 @@
     {
      "text": "Saat persalinan,",
      "a": 24.04,
-     "b": 24.74,
+     "b": 24.6,
      "anchored": false
     },
     {
      "text": "ketika hasil pengecekan viral load rendah,",
-     "a": 24.74,
+     "a": 24.6,
      "b": 27.64,
      "anchored": false
     },
@@ -146,12 +146,12 @@
     {
      "text": "Namun,",
      "a": 30.12,
-     "b": 30.3,
+     "b": 30.13,
      "anchored": false
     },
     {
      "text": "operasi caesar terencana sekitar minggu ke-38 dianjurkan jika viral load tidak diketahui.",
-     "a": 30.3,
+     "a": 30.13,
      "b": 37.16,
      "anchored": false
     }
@@ -168,12 +168,12 @@
     {
      "text": "Setelah lahir,",
      "a": 37.47,
-     "b": 37.99,
+     "b": 37.77,
      "anchored": false
     },
     {
      "text": "bayi yang terpapar HIV perlu mendapat obat,",
-     "a": 37.99,
+     "a": 37.77,
      "b": 41.22,
      "anchored": false
     },
@@ -196,12 +196,12 @@
     {
      "text": "Lalu,",
      "a": 44.08,
-     "b": 43.47,
+     "b": 43.21,
      "anchored": false
     },
     {
      "text": "bagaimana dengan menyusui?",
-     "a": 43.47,
+     "a": 43.21,
      "b": 46.22,
      "anchored": false
     }
@@ -212,13 +212,13 @@
    "n": 10,
    "text": "Penggunaan pengganti ASI menghilangkan risiko penularan melalui ASI.",
    "a": 46.49,
-   "b": 51.06,
+   "b": 50.65,
    "pauseAfter": 0.27,
    "clauses": [
     {
      "text": "Penggunaan pengganti ASI menghilangkan risiko penularan melalui ASI.",
      "a": 46.49,
-     "b": 51.06,
+     "b": 50.65,
      "anchored": true
     }
    ],
@@ -227,14 +227,14 @@
   {
    "n": 11,
    "text": "Pilihan ini perlu dibahas bersama dokter.",
-   "a": 51.32,
-   "b": 53.87,
+   "a": 50.91,
+   "b": 53.46,
    "pauseAfter": 0.25,
    "clauses": [
     {
      "text": "Pilihan ini perlu dibahas bersama dokter.",
-     "a": 51.32,
-     "b": 53.87,
+     "a": 50.91,
+     "b": 53.46,
      "anchored": true
     }
    ],
@@ -243,14 +243,14 @@
   {
    "n": 12,
    "text": "Langkah tersebut membutuhkan kepatuhan minum obat dan pemantauan rutin.",
-   "a": 54.12,
-   "b": 58.17,
+   "a": 53.71,
+   "b": 57.76,
    "pauseAfter": 0.32,
    "clauses": [
     {
      "text": "Langkah tersebut membutuhkan kepatuhan minum obat dan pemantauan rutin.",
-     "a": 54.12,
-     "b": 58.17,
+     "a": 53.71,
+     "b": 57.76,
      "anchored": true
     }
    ],
@@ -259,20 +259,20 @@
   {
    "n": 13,
    "text": "Dengan ARV, risiko penularan dari ibu ke bayi dapat turun hingga kurang dari satu persen.",
-   "a": 58.48,
-   "b": 64.44,
+   "a": 58.07,
+   "b": 64.03,
    "pauseAfter": 0.23,
    "clauses": [
     {
      "text": "Dengan ARV,",
-     "a": 58.48,
-     "b": 59.21,
+     "a": 58.07,
+     "b": 58.85,
      "anchored": false
     },
     {
      "text": "risiko penularan dari ibu ke bayi dapat turun hingga kurang dari satu persen.",
-     "a": 59.21,
-     "b": 64.44,
+     "a": 58.85,
+     "b": 64.03,
      "anchored": false
     }
    ],
@@ -283,20 +283,20 @@
   {
    "n": 14,
    "text": "Karena itu, konsultasikan rencana kehamilan dengan dokter sejak awal.",
-   "a": 64.67,
-   "b": 69.08,
+   "a": 64.26,
+   "b": 68.67,
    "pauseAfter": 0,
    "clauses": [
     {
      "text": "Karena itu,",
-     "a": 64.67,
-     "b": 65.19,
+     "a": 64.26,
+     "b": 64.8,
      "anchored": false
     },
     {
      "text": "konsultasikan rencana kehamilan dengan dokter sejak awal.",
-     "a": 65.19,
-     "b": 69.08,
+     "a": 64.8,
+     "b": 68.67,
      "anchored": false
     }
    ],

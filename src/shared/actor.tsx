@@ -263,9 +263,9 @@ export const Actor: React.FC<P & { role?: ActorRole; pose?: Pose; debug?: boolea
 };
 
 // ================= TAMPAK SAMPING =================
-export const ActorSide: React.FC<P & { role?: ActorRole; pose?: SidePose; debug?: boolean; coat?: boolean; hair?: ActorHair; hairColor?: string }> = ({
+export const ActorSide: React.FC<P & { role?: ActorRole; pose?: SidePose; debug?: boolean; coat?: boolean; hair?: ActorHair; hairColor?: string; belly?: number; between?: React.ReactNode }> = ({
   cx, cy, s = 1, rot = 0, op = 1, role = 'blue', pose = {}, debug = false, coat = role === 'purple',
-  hair = role === 'pink' ? 'ponytail' : 'none', hairColor,
+  hair = role === 'pink' ? 'ponytail' : 'none', hairColor, belly = 0, between,
 }) => {
   const c = ACTOR_COL[role];
   const p0 = { ...NEUTRAL_SIDE, ...pose };
@@ -331,6 +331,11 @@ export const ActorSide: React.FC<P & { role?: ActorRole; pose?: SidePose; debug?
             <circle cx={68} cy={-124} r={5} fill="#8A97B3" />
           </>
         )}
+        {/* perut hamil: belly 0..1 (lapisan tambahan di depan badan) */}
+        {belly > 0.02 && <ellipse cx={44 + 14 * belly} cy={-66} rx={22 + 44 * belly} ry={34 + 36 * belly} fill={skin} />}
+        {belly > 0.02 && <ellipse cx={56 + 24 * belly} cy={-92} rx={12 * belly} ry={18 * belly} fill="#fff" opacity={0.18} />}
+        {/* isi yang dipegang / menempel di badan, digambar di bawah lengan dekat */}
+        {between}
         {arm(p.armN, limb, skin)}
         <g transform={`translate(2 ${SZ.headPivotY}) rotate(${p.head})`}>
           <Head skin={skin} dx={6} side hair={hair} hairCol={hairColor ?? mix(c.main, '#3B1238', 0.5)} />

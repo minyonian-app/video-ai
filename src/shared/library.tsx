@@ -1250,3 +1250,23 @@ export const Toilet: React.FC<P> = (p) => (
     <rect x={-96} y={52} width={120} height={7} rx={3.5} fill="#B3C7DC" opacity={0.35} />
   </G>
 );
+
+// Boks bayi (tampak depan). Pusat = tengah lebar di permukaan kasur; kaki sampai cy + 230. front=false: rangka belakang + kasur; front=true: pagar depan.
+export const Crib: React.FC<P & { front?: boolean }> = ({ front = false, ...p }) => (
+  <G {...p}>
+    {front ? (
+      <>
+        <rect x={-190} y={-52} width={380} height={18} rx={9} fill="#FFD27A" />
+        {[-150, -90, -30, 30, 90, 150].map((x) => <rect key={x} x={x - 7} y={-44} width={14} height={104} rx={7} fill="#FFD27A" />)}
+        <rect x={-190} y={48} width={380} height={26} rx={13} fill="#FFD27A" />
+        {[-190, 168].map((x) => <rect key={x} x={x} y={-96} width={22} height={326} rx={11} fill="#F2BC5E" />)}
+      </>
+    ) : (
+      <>
+        <rect x={-180} y={-90} width={360} height={140} rx={24} fill="#FFD27A" opacity={0.35} />
+        <rect x={-178} y={-4} width={356} height={50} rx={20} fill={LIB_COL.light} />
+      </>
+    )}
+  </G>
+);
+

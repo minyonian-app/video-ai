@@ -10,6 +10,8 @@ Cara memakai: pemilik cukup bilang "ingat insight revisi" atau "terapkan INSIGHT
 - Hanya karakter modular `src/shared/actor.tsx`; jangan membuat tokoh sendiri. (S2E5)
 - Gerak tokoh harus wajar: lengan menekuk natural, tangan menggenggam benda di tempat yang benar (sendok digenggam di tengah gagang). Tidak ada benda melayang antar dua orang. (S2E5)
 - Bayi dan anak kecil memakai komponen `Baby` (`src/shared/actor.tsx`: kepala besar, badan bulat, anggota badan pendek gemuk, popok, tanpa wajah), BUKAN `Actor` dewasa yang diperkecil. Redesain bayi yang lebih realistis (bermuka, anatomi detail, pose samping) ditolak: tetap gaya `Baby`. (S2E13)
+- Bayi tidak boleh melayang masuk/keluar perut. Hamil = perut ibu membesar (`ActorSide` `belly`); setelah lahir bayi ada di boks atau digendong. (S2E13)
+- Tokoh tidak boleh berdiri di posisi yang sama sepanjang video: tiap beberapa kalimat pindah tempat dan ganti aksi (jalan, duduk, membungkuk, menggendong, minum, menunjuk). (S2E13)
 
 ## Tampilan
 - Lantai = area gelap dari garis tanah ke bawah layar, tanpa garis tipis; adegan abstrak tanpa lantai. (README)
@@ -32,6 +34,7 @@ Cara memakai: pemilik cukup bilang "ingat insight revisi" atau "terapkan INSIGHT
 ## Narasi dan suara
 - Jangan mengubah `narasi_final`. Bila mp3 diganti pemilik (mis. singkatan diucapkan penuh), subtitle dan label mengikuti ucapan, lalu sinkron ulang dan koreksi klausa manual. (S2E5)
 - Cairan tubuh yang tidak menular (air liur dst.) digambar statis dan disilang, jangan dianimasikan berpindah dari orang ke orang. (S2E5)
+- Singkatan yang dibaca sebagai kata (mis. ASI) harus terdengar "asi", bukan dieja "A-E-S-I": periksa audionya; saat memasukkan teks ke ElevenLabs tulis "asi". Kalau sudah terlanjur dieja, potong vokal ejaan dari mp3 (contoh: `scripts/fix_asi_s2e13.py`). (S2E13)
 
 ## Proses
 - Revisi menimpa versi lama; jangan membuat versi alternatif berdampingan. (S2E4, S2E5)
@@ -43,6 +46,7 @@ Cara memakai: pemilik cukup bilang "ingat insight revisi" atau "terapkan INSIGHT
 - Penanda posisi, virus, dan tokoh tetap satu objek yang sama sepanjang bagian itu; yang berubah hanya posisi, ukuran, dan pose. (S2E11)
 - Tutup lensa (veil) dipakai untuk "tidak terlihat dari luar" vs "terlihat di dalam", jangan memunculkan tokoh baru hanya untuk menunjukkan perbedaan itu. (S2E11)
 - Jangan menaruh pill atau label di atas objek yang sedang bergerak (hati, penunjuk waktu, perisai); cek dengan still di momen puncak aksi. (S2E11)
+- Panggung bersambung boleh berupa satu dunia memanjang: kamera menggeser antar tempat sementara tokoh berjalan ke sana; jangan cuma satu latar diam dengan benda keluar masuk. (S2E13)
 
 ## Thumbnail (dari revisi S2E11)
 - Thumbnail TIDAK memakai pill/tulisan di bawah ilustrasi; teks hanya judul episode. Berlaku untuk semua thumbnail berikutnya (aturan "boleh satu pill label" di README tidak dipakai lagi). (S2E11)
