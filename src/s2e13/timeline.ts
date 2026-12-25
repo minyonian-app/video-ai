@@ -5,10 +5,11 @@ import type { SyncSeg } from './sync';
 import { toSegs, makeCues } from '../shared/cues';
 export type { Seg, Cue } from '../shared/cues';
 
-// koreksi manual: klausa kalimat 9 ("Lalu," / "bagaimana dengan menyusui?") dari retime terbalik waktunya
+// koreksi manual: klausa pendek pembuka kalimat 7 ("Namun,") dan 9 ("Lalu,") dari retime terlalu pendek / terbalik waktunya
+const PEMBUKA: Record<number, number> = { 7: 0.7, 9: 0.4 }; // durasi klausa pertama (dtk)
 export const SYNC_SEGS: SyncSeg[] = RAW.map((s) =>
-  s.n === 9
-    ? { ...s, clauses: [{ ...s.clauses[0], a: s.a, b: s.a + 0.4 }, { ...s.clauses[1], a: s.a + 0.4, b: s.b }] }
+  PEMBUKA[s.n]
+    ? { ...s, clauses: [{ ...s.clauses[0], a: s.a, b: s.a + PEMBUKA[s.n] }, { ...s.clauses[1], a: s.a + PEMBUKA[s.n], b: s.b }] }
     : s,
 );
 export const EP_DUR = SYNC_DUR; // suara + jeda + ekor diam 8 dtk

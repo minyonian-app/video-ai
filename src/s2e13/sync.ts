@@ -113,12 +113,12 @@ export const SYNC_SEGS: SyncSeg[] = [
    {
     "text": "Saat persalinan,",
     "a": 25.46,
-    "b": 26.02,
+    "b": 26,
     "anchored": false
    },
    {
     "text": "ketika hasil pengecekan viral load rendah,",
-    "a": 26.02,
+    "a": 26,
     "b": 29.06,
     "anchored": false
    },
@@ -141,12 +141,12 @@ export const SYNC_SEGS: SyncSeg[] = [
    {
     "text": "Namun,",
     "a": 31.71,
-    "b": 31.72,
+    "b": 31.47,
     "anchored": false
    },
    {
     "text": "operasi caesar terencana sekitar minggu ke-38 dianjurkan jika viral load tidak diketahui.",
-    "a": 31.72,
+    "a": 31.47,
     "b": 38.75,
     "anchored": false
    }
@@ -163,12 +163,12 @@ export const SYNC_SEGS: SyncSeg[] = [
    {
     "text": "Setelah lahir,",
     "a": 39.25,
-    "b": 39.55,
+    "b": 39.52,
     "anchored": false
    },
    {
     "text": "bayi yang terpapar HIV perlu mendapat obat,",
-    "a": 39.55,
+    "a": 39.52,
     "b": 43,
     "anchored": false
    },
@@ -191,12 +191,12 @@ export const SYNC_SEGS: SyncSeg[] = [
    {
     "text": "Lalu,",
     "a": 46.38,
-    "b": 45.51,
+    "b": 45.48,
     "anchored": false
    },
    {
     "text": "bagaimana dengan menyusui?",
-    "a": 45.51,
+    "a": 45.48,
     "b": 48.52,
     "anchored": false
    }
@@ -206,14 +206,14 @@ export const SYNC_SEGS: SyncSeg[] = [
   "n": 10,
   "text": "Penggunaan pengganti ASI menghilangkan risiko penularan melalui ASI.",
   "sa": 46.49,
-  "sb": 50.65,
+  "sb": 50.59,
   "a": 48.92,
-  "b": 53.08,
+  "b": 53.02,
   "clauses": [
    {
     "text": "Penggunaan pengganti ASI menghilangkan risiko penularan melalui ASI.",
     "a": 48.92,
-    "b": 53.08,
+    "b": 53.02,
     "anchored": true
    }
   ]
@@ -221,15 +221,15 @@ export const SYNC_SEGS: SyncSeg[] = [
  {
   "n": 11,
   "text": "Pilihan ini perlu dibahas bersama dokter.",
-  "sa": 50.91,
-  "sb": 53.46,
-  "a": 53.53,
-  "b": 56.08,
+  "sa": 50.86,
+  "sb": 53.4,
+  "a": 53.47,
+  "b": 56.01,
   "clauses": [
    {
     "text": "Pilihan ini perlu dibahas bersama dokter.",
-    "a": 53.53,
-    "b": 56.08,
+    "a": 53.47,
+    "b": 56.01,
     "anchored": true
    }
   ]
@@ -237,15 +237,15 @@ export const SYNC_SEGS: SyncSeg[] = [
  {
   "n": 12,
   "text": "Langkah tersebut membutuhkan kepatuhan minum obat dan pemantauan rutin.",
-  "sa": 53.71,
-  "sb": 57.76,
-  "a": 56.43,
-  "b": 60.48,
+  "sa": 53.66,
+  "sb": 57.7,
+  "a": 56.36,
+  "b": 60.4,
   "clauses": [
    {
     "text": "Langkah tersebut membutuhkan kepatuhan minum obat dan pemantauan rutin.",
-    "a": 56.43,
-    "b": 60.48,
+    "a": 56.36,
+    "b": 60.4,
     "anchored": true
    }
   ]
@@ -253,21 +253,21 @@ export const SYNC_SEGS: SyncSeg[] = [
  {
   "n": 13,
   "text": "Dengan ARV, risiko penularan dari ibu ke bayi dapat turun hingga kurang dari satu persen.",
-  "sa": 58.07,
-  "sb": 64.03,
-  "a": 60.88,
-  "b": 66.84,
+  "sa": 58.02,
+  "sb": 63.98,
+  "a": 60.8,
+  "b": 66.76,
   "clauses": [
    {
     "text": "Dengan ARV,",
-    "a": 60.88,
-    "b": 61.66,
+    "a": 60.8,
+    "b": 61.59,
     "anchored": false
    },
    {
     "text": "risiko penularan dari ibu ke bayi dapat turun hingga kurang dari satu persen.",
-    "a": 61.66,
-    "b": 66.84,
+    "a": 61.59,
+    "b": 66.76,
     "anchored": false
    }
   ]
@@ -275,26 +275,26 @@ export const SYNC_SEGS: SyncSeg[] = [
  {
   "n": 14,
   "text": "Karena itu, konsultasikan rencana kehamilan dengan dokter sejak awal.",
-  "sa": 64.26,
-  "sb": 68.67,
-  "a": 67.54,
-  "b": 71.95,
+  "sa": 64.21,
+  "sb": 68.61,
+  "a": 67.46,
+  "b": 71.86,
   "clauses": [
    {
     "text": "Karena itu,",
-    "a": 67.54,
-    "b": 68.08,
+    "a": 67.46,
+    "b": 68,
     "anchored": false
    },
    {
     "text": "konsultasikan rencana kehamilan dengan dokter sejak awal.",
-    "a": 68.08,
-    "b": 71.95,
+    "a": 68,
+    "b": 71.86,
     "anchored": false
    }
   ]
  }
 ];
-export const AUDIO_END = 71.95; // akhir ucapan terakhir (waktu video)
+export const AUDIO_END = 71.86; // akhir ucapan terakhir (waktu video)
 export const TAIL = 8; // ekor diam setelah ucapan terakhir
-export const SYNC_DUR = 79.95;
+export const SYNC_DUR = 79.86;

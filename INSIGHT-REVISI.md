@@ -37,7 +37,7 @@ Cara memakai: pemilik cukup bilang "ingat insight revisi" atau "terapkan INSIGHT
 ## Narasi dan suara
 - Jangan mengubah `narasi_final`. Bila mp3 diganti pemilik (mis. singkatan diucapkan penuh), subtitle dan label mengikuti ucapan, lalu sinkron ulang dan koreksi klausa manual. (S2E5)
 - Cairan tubuh yang tidak menular (air liur dst.) digambar statis dan disilang, jangan dianimasikan berpindah dari orang ke orang. (S2E5)
-- Singkatan yang dibaca sebagai kata (mis. ASI) harus terdengar "asi", bukan dieja "A-E-S-I": periksa audionya; saat memasukkan teks ke ElevenLabs tulis "asi". Kalau sudah terlanjur dieja, potong vokal ejaan dari mp3 (contoh: `scripts/fix_asi_s2e13.py`). (S2E13)
+- Singkatan yang dibaca sebagai kata (mis. ASI) harus terdengar "asi", bukan dieja "A-E-S-I": periksa audionya; saat memasukkan teks ke ElevenLabs tulis "asi". Kalau sudah terlanjur dieja, memotong vokal ejaan saja TIDAK cukup (masih terdengar "A-E-S-I"): ganti dengan bunyi asli dari kata lain di rekaman yang sama (contoh: `scripts/fix_asi_s2e13.py`, "as" dari "operasi"). (S2E13)
 
 ## Proses
 - Revisi menimpa versi lama; jangan membuat versi alternatif berdampingan. (S2E4, S2E5)
